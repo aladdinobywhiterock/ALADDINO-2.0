@@ -50,3 +50,13 @@
 ## Règle de séquencement
 
 Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0, MAIN-LEAD prépare la spécification sémantique Phase 1 sous tickets atomiques, puis la fait relire. Aucun code applicatif connecté ne doit être produit sur la base de suppositions d'environnement.
+
+## Complément — PHASE0-002 : vérification indépendante et clarification de la topologie
+- **Statut :** TODO — à prendre après transmission de cette fiche aux agents locaux.
+- **Pilote :** MAIN-LEAD.
+- **Agents sollicités :** Antigravity pour l'inventaire local et la collecte de preuves ; DeepSeekHarness pour une contre-vérification indépendante des constats accessibles ; MAIN-AUDIT pour la revue critique.
+- **Mission :** exécuter les instructions de `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md` en lecture seule.
+- **Point bloquant :** le rôle PC-A du poste Windows n'est PAS confirmé. Ne pas le traiter comme décision acquise. Les PC-B/PC-C et leur existence restent inconnus.
+- **Sortie attendue :** rapport de vérification séparant FACT_VERIFIED, FACT_REPORTED, INFERENCE et UNKNOWN ; liste des divergences ; preuves non sensibles ; mise à jour proposée des artefacts Phase 0.
+- **Interdictions :** aucun benchmark, installation, modification de configuration, scan de ports, ouverture réseau, lecture de secrets, changement local, push sur main, merge ou déploiement.
+- **Critère de clôture :** revue MAIN-AUDIT et décisions humaines consignées ; aucune case cochée sur simple déclaration d'un agent.
