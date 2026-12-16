@@ -13,6 +13,8 @@
 
 ## Reprise
 
+- **Maintenance du processus :** correction mineure du contrat des agents en cours de proposition sur la branche `ai/OPS-001-fix-agent-instructions` (OPS-001). Aucun changement du périmètre produit.
+
 - **Dernière tâche produit terminée :** aucune.
 - **Tâche active :** aucune.
 - **Prochaine tâche recommandée :** `AUDIT-001` — [issue #1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1), recueillir les objectifs, utilisateurs, parcours et exigences avant de choisir une architecture.
