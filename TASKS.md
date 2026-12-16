@@ -23,15 +23,16 @@
   - [x] Cinq workloads proposés et versionnés (non mesurés).
   - [x] Inventaire environnement vierge, questions ouvertes, modèle de menace initial et critères de sortie créés.
 - **Reste à faire :**
-  - [ ] Recueillir l'inventaire réel des PC, OS, ressources, runtimes, modèles et interfaces selon `docs/00_BASELINE/LOCAL_COLLECTION_TASK.md`.
-  - [ ] Cartographier permissions, staging, zone canonique et réseau sans lire ni transmettre de secrets.
-  - [ ] Confirmer les sources de données et contraintes contractuelles.
+  - [x] Recevoir un premier rapport Antigravity sur un poste ; synthèse publiée dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md`.
+  - [ ] Reproduire indépendamment les constats et inventorier les autres nœuds éventuels.
+  - [ ] Compléter la cartographie permissions, staging/canonique et réseau ; le rapport courant laisse ces éléments UNKNOWN.
+  - [ ] Confirmer les sources de données et contraintes contractuelles (Polymarket, RPC/on-chain, Bubblemaps non vérifiés).
   - [ ] Mesurer les workloads ou documenter précisément les limites de mesure.
   - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT.
   - [ ] Obtenir les décisions humaines nécessaires et consigner les preuves.
 - **Critères de sortie :** voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
 - **Limites d'autorisation :** cette tâche autorise l'audit et la documentation en staging/branche PR. Elle n'autorise aucune installation, ouverture de port, création de secret, migration, transaction, écriture sur les PC ou zone canonique, merge, déploiement ou diffusion externe.
-- **Preuves :** branche et commits consignés dans la PR associée ; inventaires locaux encore attendus.
+- **Preuves :** rapport Antigravity daté 2026-12-16T16:18:21Z dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md` ; validation indépendante et sorties brutes encore attendues.
 
 ## Tâches en attente
 
