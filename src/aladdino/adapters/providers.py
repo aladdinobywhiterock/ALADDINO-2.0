@@ -18,6 +18,7 @@ from .base import (
     ModelRequest,
     ModelResponse,
 )
+from .endpoint_validator import validate_endpoint
 from .http_transport import default_http_json_transport
 from .security_guard import resolve_secret_from_env
 
@@ -55,6 +56,17 @@ class DeepSeekHarnessAdapter(ModelAdapter):
                 supports_cancellation=False,
                 detail="Endpoint DeepSeek Harness non configuré",
             )
+        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        if not ok:
+            return ModelCapability(
+                model_id=model_id,
+                provider=self.provider_name,
+                model_name=model_name,
+                available=False,
+                capabilities=tuple(config.get("capabilities", ())),
+                supports_cancellation=False,
+                detail=f"Endpoint refusé ({reason})",
+            )
         try:
             self._transport(
                 "GET",
@@ -69,7 +81,7 @@ class DeepSeekHarnessAdapter(ModelAdapter):
                 model_name=model_name,
                 available=True,
                 capabilities=tuple(config.get("capabilities", ())),
-                supports_cancellation=True,
+                supports_cancellation=False,
                 detail="available",
             )
         except Exception as exc:
@@ -95,20 +107,27 @@ class DeepSeekHarnessAdapter(ModelAdapter):
             raise AdapterUnavailableError(
                 "DeepSeek Harness indisponible: aucun endpoint documenté configuré"
             )
+        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        if not ok:
+            raise AdapterUnavailableError(f"Endpoint refusé ({reason})")
         token = resolve_secret_from_env(config, required=False)
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         timeout = int(request.timeout_seconds or config.get("timeout_seconds", 30))
+
+        payload: dict[str, Any] = {
+            "request_id": request.request_id,
+            "model": config["model_name"],
+            "prompt": request.prompt,
+            "system_prompt": request.system_prompt,
+        }
+        if request.structured_schema is not None:
+            payload["structured_schema"] = request.structured_schema
 
         t0 = time.perf_counter()
         raw = self._transport(
             "POST",
             f"{endpoint}/v1/tasks/invoke",
-            {
-                "request_id": request.request_id,
-                "model": config["model_name"],
-                "prompt": request.prompt,
-                "system_prompt": request.system_prompt,
-            },
+            payload,
             headers,
             timeout,
         )
@@ -189,9 +208,22 @@ class RemoteApiAdapter(ModelAdapter):
     def probe_capabilities(self, config: dict[str, Any]) -> ModelCapability:
         model_id = str(config["id"])
         model_name = str(config["model_name"])
+        endpoint = str(config.get("endpoint") or "").strip()
+        if endpoint:
+            ok, reason = validate_endpoint(endpoint, allow_loopback=False, resolve_dns=True)
+            if not ok:
+                return ModelCapability(
+                    model_id=model_id,
+                    provider=self.provider_name,
+                    model_name=model_name,
+                    available=False,
+                    capabilities=tuple(config.get("capabilities", ())),
+                    supports_cancellation=False,
+                    detail=f"Endpoint refusé ({reason})",
+                )
         try:
             secret = resolve_secret_from_env(config, required=True)
-            available = bool(secret and config.get("endpoint"))
+            available = bool(secret and endpoint)
             detail = "configured" if available else "endpoint manquant"
         except Exception as exc:
             available = False
@@ -202,7 +234,7 @@ class RemoteApiAdapter(ModelAdapter):
             model_name=model_name,
             available=available,
             capabilities=tuple(config.get("capabilities", ())),
-            supports_cancellation=True,
+            supports_cancellation=False,
             detail=detail,
         )
 
@@ -219,6 +251,9 @@ class RemoteApiAdapter(ModelAdapter):
         endpoint = str(config.get("endpoint") or "").strip()
         if not endpoint:
             raise AdapterUnavailableError("Endpoint distant manquant")
+        ok, reason = validate_endpoint(endpoint, allow_loopback=False, resolve_dns=True)
+        if not ok:
+            raise AdapterUnavailableError(f"Endpoint refusé ({reason})")
 
         transport = self._custom_transport or (
             lambda m, u, b, h, t: default_http_json_transport(
@@ -234,6 +269,14 @@ class RemoteApiAdapter(ModelAdapter):
             "model": config["model_name"],
             "messages": messages,
         }
+        if request.structured_schema is not None:
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "aladdino_response",
+                    "schema": request.structured_schema,
+                },
+            }
         headers = {"Authorization": f"Bearer {secret}"}
         timeout = int(request.timeout_seconds or config.get("timeout_seconds", 30))
 

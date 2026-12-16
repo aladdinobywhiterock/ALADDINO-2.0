@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from aladdino.adapters.endpoint_validator import validate_endpoint
 from aladdino.adapters.registry import ModelRegistry, create_model_operation_handler
 from aladdino.adapters.security_guard import AdapterSecurityError, resolve_secret_from_env
 from aladdino.domain.models import (
@@ -255,7 +256,34 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return False
         return True
 
+    def _check_origin(self) -> bool:
+        """Reject cross-origin browser POSTs (CSRF defense).
+
+        Browsers always send Origin on cross-origin POST.  If Origin is present
+        it must be a loopback origin; if absent, we treat the client as a
+        non-browser (urllib/curl) and rely on the Host check + local binding.
+        """
+        origin = self.headers.get("Origin")
+        if origin is None:
+            return True
+        if origin == "null":
+            self._send_json(403, {"error": "Origin 'null' refusé"})
+            return False
+        parsed = urlsplit(origin)
+        if parsed.scheme not in ("http", "https"):
+            self._send_json(403, {"error": "Origin scheme non autorisé"})
+            return False
+        host = (parsed.hostname or "").lower()
+        if host not in ("127.0.0.1", "localhost", "::1"):
+            self._send_json(403, {"error": "Origin non autorisé"})
+            return False
+        return True
+
     def _read_json_body(self) -> dict[str, Any] | None:
+        ct = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ct != "application/json":
+            self._send_json(415, {"error": "Content-Type: application/json requis"})
+            return None
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
@@ -346,6 +374,8 @@ class ControlApiHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         if not self._check_host():
             return
+        if not self._check_origin():
+            return
         path = urlsplit(self.path).path
 
         if path == "/api/demo/seed":
@@ -397,6 +427,16 @@ class ControlApiHandler(BaseHTTPRequestHandler):
 
             if path == "/api/models":
                 resolve_secret_from_env(body, required=False)
+                endpoint = body.get("endpoint")
+                if endpoint:
+                    provider = str(body.get("provider", ""))
+                    allow_loopback = provider in ("ollama", "deepseek_harness")
+                    ok, reason = validate_endpoint(
+                        str(endpoint), allow_loopback=allow_loopback, resolve_dns=False
+                    )
+                    if not ok:
+                        self._send_json(400, {"error": f"Endpoint refusé: {reason}"})
+                        return
                 self.app.registry.register_model_config(body)
                 self.app.store.upsert_model_config(body)
                 self.app.store.record_audit(

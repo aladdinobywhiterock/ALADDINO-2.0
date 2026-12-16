@@ -17,6 +17,7 @@ from .base import (
     ModelRequest,
     ModelResponse,
 )
+from .endpoint_validator import validate_endpoint
 from .http_transport import default_http_json_transport
 
 
@@ -36,6 +37,18 @@ class OllamaAdapter(ModelAdapter):
         model_id = str(config["id"])
         timeout = min(int(config.get("probe_timeout_seconds", config.get("timeout_seconds", 2))), 2)
 
+        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        if not ok:
+            return ModelCapability(
+                model_id=model_id,
+                provider=self.provider_name,
+                model_name=model_name,
+                available=False,
+                capabilities=tuple(config.get("capabilities", ())),
+                supports_cancellation=False,
+                detail=f"Endpoint refusé ({reason})",
+            )
+
         try:
             tags_resp = self._transport("GET", f"{endpoint}/api/tags", None, {}, timeout)
         except Exception as exc:
@@ -45,7 +58,7 @@ class OllamaAdapter(ModelAdapter):
                 model_name=model_name,
                 available=False,
                 capabilities=tuple(config.get("capabilities", ())),
-                supports_cancellation=True,
+                supports_cancellation=False,
                 detail=str(exc),
             )
 
@@ -61,7 +74,7 @@ class OllamaAdapter(ModelAdapter):
             model_name=model_name,
             available=found,
             capabilities=tuple(config.get("capabilities", ())),
-            supports_cancellation=True,
+            supports_cancellation=False,
             detail="available" if found else f"Modèle absent d'Ollama: {model_name}",
         )
 
@@ -75,6 +88,9 @@ class OllamaAdapter(ModelAdapter):
             raise AdapterCancelledError(f"Requête annulée avant envoi: {request.request_id}")
 
         endpoint = str(config.get("endpoint") or "http://127.0.0.1:11434").rstrip("/")
+        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        if not ok:
+            raise AdapterUnavailableError(f"Endpoint refusé ({reason})")
         model_name = str(config["model_name"])
         timeout = int(request.timeout_seconds or config.get("timeout_seconds", 30))
 
@@ -89,7 +105,9 @@ class OllamaAdapter(ModelAdapter):
             "stream": False,
         }
         if request.structured_schema is not None:
-            body["format"] = "json"
+            # Ollama >= 0.5 accepts a JSON schema object in 'format' for enforced output.
+            # Older versions accept 'json' only.  We pass the schema directly.
+            body["format"] = request.structured_schema
 
         t0 = time.perf_counter()
         raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout)

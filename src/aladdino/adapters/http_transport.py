@@ -12,6 +12,18 @@ from .base import AdapterTimeoutError, AdapterUnavailableError
 from .security_guard import redact_secrets
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse all HTTP redirects to prevent SSRF via 3xx hop."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        raise urllib.error.HTTPError(
+            req.get_full_url(), code, f"Redirect non autorisé vers {newurl}", headers, fp
+        )
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
+
+
 def default_http_json_transport(
     method: str,
     url: str,
@@ -20,7 +32,10 @@ def default_http_json_transport(
     timeout_seconds: int,
     extra_secrets: tuple[str, ...] = (),
 ) -> dict[str, Any]:
-    """Perform a JSON HTTP request using Python stdlib urllib without leaking secrets."""
+    """Perform a JSON HTTP request using Python stdlib urllib without leaking secrets.
+
+    Redirects are refused (defense against SSRF via 3xx hop).
+    """
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req_headers = {"Accept": "application/json", **headers}
     if body is not None:
@@ -28,7 +43,7 @@ def default_http_json_transport(
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method.upper())
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+        with _NO_REDIRECT_OPENER.open(req, timeout=timeout_seconds) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             return json.loads(raw) if raw.strip() else {}
     except (TimeoutError, socket.timeout) as exc:
