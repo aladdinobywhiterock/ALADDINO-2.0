@@ -229,3 +229,11 @@ Avant de céder la main, l'agent doit :
 - **Limites résiduelles :** `decided_by` déclaratif ; CSRF Origin seul sans session ; isolation processus DEV-008 PoC opt-in ; `supports_cancellation=False` sur adaptateurs HTTP.
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
 - **Prochaine action recommandée :** CI GitHub sur HEAD, puis décision humaine fusion PR #4.
+### 2026-12-16 — PR-004 review post-CI — SSRF durci + DNS rebinding + MessageBus borné — 42e6c64
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** corrections post-CI — politique réseau stricte, défense DNS rebinding (connexion IP épinglée), MessageBus concurrence bornée (Semaphore).
+- **Commit code/tests :** `42e6c64` — `fix(pr-004): strict private network policy, DNS rebinding defense (pinned IP), bounded MessageBus, DNS-patch test`.
+- **Fichiers modifiés :** `src/aladdino/adapters/endpoint_validator.py`, `http_transport.py`, `ollama_adapter.py`, `providers.py`, `src/aladdino/orchestration/message_bus.py`, `tests/test_model_adapters.py`, `tests/test_pr004_post_ci_ssrf.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → 87 passed in 19.88s (avant ce commit doc).
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
+- **Limites :** `decided_by` déclaratif ; pas de session/CSRF token ; semaphore MessageBus ne tue pas les threads — refuse les nouveaux ; isolation processus DEV-008 PoC opt-in ; `supports_cancellation=False` sur HTTP adapters.

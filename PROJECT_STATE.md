@@ -175,3 +175,10 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Validation réelle (ce commit doc) :** `python -m pytest -v tests` → 73 passed in 15.30s
 - **Doc cleanup :** corrigé les variables PowerShell non résolues dans les entrées historiques, les concaténations de résumé et les préfixes tronqués (chemins, noms de branche). Preuves historiques conservées.
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PR-004 review post-CI — `42e6c64`
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commit code/tests :** `42e6c64` (poussé).
+- **Corrections :** (1) politique réseau stricte — loopback conditionnel, RFC1918/link-local/multicast/reserved/metadata toujours refusés ; (2) DNS rebinding — `_do_pinned_request` connecte l'IP validée directement via `http.client` (Host + SNI préservés), adaptateurs épinglent ; (3) MessageBus borné — `Semaphore(max_handler_concurrency=8)`, refus explicite si saturation ; (4) test DNS patché `api.example.invalid` → 93.184.216.34.
+- **Validation réelle :** `python -m pytest -v tests` → 87 passed in 19.88s (avant ce commit doc).
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.

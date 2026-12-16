@@ -266,3 +266,16 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Limites résiduelles :** `decided_by` déclaratif (pas d'identité authentifiée) ; CSRF bloqué par Origin mais pas de session ; isolation processus DEV-008 reste PoC opt-in ; `supports_cancellation=False` sur adaptateurs HTTP.
 - **Prochaine action :** attendre CI GitHub sur HEAD, puis décision humaine sur fusion PR #4.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [x] PR-004 review post-CI — P1 durcissement SSRF + DNS rebinding + MessageBus borné
+- **Statut :** DONE code/tests — branche `ai/PHASE-DEV-005-task-runtime`, PR #4 ouverte, non fusionnée.
+- **Commit code/tests :** `42e6c64` — `fix(pr-004): strict private network policy, DNS rebinding defense (pinned IP), bounded MessageBus, DNS-patch test`.
+- **Corrections :**
+  - `endpoint_validator.py` : politique stricte — loopback autorisé seulement via `allow_loopback=True` ; RFC1918, link-local, multicast, reserved, cloud metadata **toujours** refusés. `validate_endpoint_and_resolve` renvoie les IPs résolues.
+  - `http_transport.py` : `_do_pinned_request` + `pinned_ips` kwarg. Connexion directe vers l'IP validée (`http.client`), Host header + TLS SNI préservés. Ferme la fenêtre de DNS rebinding entre validation et connexion.
+  - `ollama_adapter.py` + `providers.py` (DS, RA) : validation avant connexion, épinglage IP au transport (`_custom_transport` bool pour DS, `is not None` pour RA).
+  - `message_bus.py` : `max_handler_concurrency` (défaut 8) + `Semaphore` ; si tous les slots sont bloqués → `FAILED` explicite au lieu d'accumulation illimitée de threads.
+  - `tests/test_model_adapters.py` : monkeypatch `socket.getaddrinfo` pour `api.example.invalid` → DNS contrôlé (validation production intacte).
+  - `tests/test_pr004_post_ci_ssrf.py` : 11 nouveaux tests — réseaux privés/dangereux, loopback policy, IPs résolues, DNS failure, pinned IP conn_host=IP, changement DNS entre validation et connexion, MessageBus borné.
+- **Validation réelle (avant ce commit doc) :** `python -m pytest -v tests` → 87 passed in 19.88s
+- **Limites :** `decided_by` déclaratif ; pas de session/CSRF token (Origin+Content-Type seulement) ; semaphore MessageBus ne tue pas les threads bloqués — il refuse les nouveaux ; isolation processus DEV-008 PoC opt-in ; `supports_cancellation=False` sur HTTP adapters.
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
