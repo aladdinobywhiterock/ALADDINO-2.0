@@ -158,3 +158,31 @@ def test_demo_seed_tasks_errors_models_and_human_approval_flow(live_server):
     _, _, msgs_raw = _req(base_url, "GET", "/api/messages")
     audits = json.loads(msgs_raw)["audit_events"]
     assert any(e["event_type"] == "HUMAN_APPROVAL_DECIDED" for e in audits)
+
+
+def test_api_enforces_server_side_human_approval(live_server):
+    base_url, _ = live_server
+    _req(base_url, "POST", "/api/demo/seed", {})
+
+    code, _, raw = _req(
+        base_url,
+        "POST",
+        "/api/tasks",
+        {
+            "title": "Sensitive bypass attempt",
+            "operation_id": "sensitive_proposal",
+            "required_capabilities": ["analysis"],
+            "requires_human_approval": False,
+        },
+    )
+    assert code == 201
+    task = json.loads(raw)["task"]
+    tid = task["task_id"]
+    assert task["status"] == "BLOCKED"
+
+    code_run, _, _ = _req(base_url, "POST", f"/api/tasks/{tid}/run", {})
+    assert code_run == 409
+
+    _, _, apr_raw = _req(base_url, "GET", "/api/approvals")
+    approvals = json.loads(apr_raw)["approvals"]
+    assert any(a["task_id"] == tid and a["status"] == "PENDING" for a in approvals)

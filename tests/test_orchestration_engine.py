@@ -1,5 +1,6 @@
 """Unit tests for orchestration routing, dependencies, retries, timeouts, and message bus."""
 
+import threading
 import time
 from decimal import Decimal
 
@@ -7,7 +8,7 @@ import pytest
 
 from aladdino.domain.models import AgentRole, AgentStatus, MessageStatus, TaskStatus
 from aladdino.orchestration.coordinator import MainLeadCoordinator, NoEligibleAgentError
-from aladdino.orchestration.executor import DisallowedOperationError, OrchestratorEngine
+from aladdino.orchestration.executor import DisallowedOperationError, OrchestratorEngine, current_cancellation_event
 from aladdino.orchestration.message_bus import MessageBus
 from aladdino.storage.sqlite_store import SqliteStore
 
@@ -235,4 +236,90 @@ def test_execution_timeout_and_message_bus_errors(tmp_path):
     assert msg_pending.status == MessageStatus.SENT
     expired = bus.expire_timed_out_messages(now_iso="2099-01-01T00:00:00Z")
     assert any(m.message_id == msg_pending.message_id and m.status == MessageStatus.TIMED_OUT for m in expired)
+    store.close()
+
+
+def test_timeout_uses_cooperative_cancellation_and_quarantines_agent(tmp_path):
+    store, _, coord, engine = _make_stack(tmp_path)
+    coord.register_agent(
+        agent_id="slow-coop",
+        name="Slow Cooperative",
+        role=AgentRole.HAND_1M,
+        responsibilities="Slow cooperative work",
+        capabilities=("slow",),
+    )
+    started = threading.Event()
+    finished = threading.Event()
+    observed = {"event_set": False}
+
+    def cooperative(task, agent):
+        started.set()
+        ev = current_cancellation_event()
+        assert ev is not None
+        observed["event_set"] = ev.wait(timeout=1.0)
+        finished.set()
+        return {"ok": True}
+
+    engine.register_operation("coop_slow", cooperative)
+    t = coord.create_task(
+        title="Cooperative timeout",
+        description="Should receive cancellation event",
+        operation_id="coop_slow",
+        required_capabilities=("slow",),
+        timeout_seconds=0.05,
+        max_retries=3,
+    )
+    res = engine.execute_task(t.task_id)
+    assert res.status == TaskStatus.BLOCKED
+    assert "Timeout" in (res.last_error or "")
+    assert started.wait(1.0)
+    assert finished.wait(1.0)
+    assert observed["event_set"] is True
+    assert store.get_agent("slow-coop").status == AgentStatus.ERROR
+    store.close()
+
+
+def test_timed_out_non_cooperative_handler_quarantines_agent(tmp_path):
+    store, _, coord, engine = _make_stack(tmp_path)
+    coord.register_agent(
+        agent_id="stubborn-worker",
+        name="Stubborn",
+        role=AgentRole.HAND_1M,
+        responsibilities="Non cooperative work",
+        capabilities=("slow",),
+    )
+    release = threading.Event()
+    finished = threading.Event()
+
+    def stubborn(task, agent):
+        release.wait(timeout=2.0)
+        finished.set()
+        return {"ok": True}
+
+    engine.register_operation("stubborn_slow", stubborn)
+    t = coord.create_task(
+        title="Stubborn timeout",
+        description="Thread continues after timeout",
+        operation_id="stubborn_slow",
+        required_capabilities=("slow",),
+        timeout_seconds=0.05,
+        max_retries=0,
+    )
+    res = engine.execute_task(t.task_id)
+    assert res.status == TaskStatus.BLOCKED
+    assert not finished.is_set()
+    assert store.get_agent("stubborn-worker").status == AgentStatus.ERROR
+
+    t2 = coord.create_task(
+        title="Cannot reuse timed-out agent",
+        description="Agent must remain quarantined",
+        operation_id="stubborn_slow",
+        required_capabilities=("slow",),
+    )
+    with pytest.raises(NoEligibleAgentError):
+        coord.assign_task(t2.task_id)
+
+    release.set()
+    assert finished.wait(1.0)
+    assert store.get_agent("stubborn-worker").status == AgentStatus.ERROR
     store.close()

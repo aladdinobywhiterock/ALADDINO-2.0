@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import concurrent.futures
+import threading
 import time
+from contextvars import ContextVar
 from typing import Any, Callable
 
 from aladdino.domain.models import (
@@ -21,6 +23,30 @@ from .coordinator import MainLeadCoordinator
 from .message_bus import MessageBus
 
 OperationHandler = Callable[[TaskRecord, AgentRecord], dict[str, Any]]
+
+NON_SENSITIVE_OPERATIONS = frozenset({"echo_analysis"})
+
+_CANCELLATION_EVENT: ContextVar[threading.Event | None] = ContextVar(
+    "aladdino_cancellation_event", default=None
+)
+
+
+def current_cancellation_event() -> threading.Event | None:
+    """Return the cooperative cancellation event for the current handler."""
+    return _CANCELLATION_EVENT.get()
+
+
+def _invoke_handler(
+    handler: OperationHandler,
+    task: TaskRecord,
+    agent: AgentRecord,
+    cancel_event: threading.Event,
+) -> dict[str, Any]:
+    token = _CANCELLATION_EVENT.set(cancel_event)
+    try:
+        return handler(task, agent)
+    finally:
+        _CANCELLATION_EVENT.reset(token)
 
 
 class DisallowedOperationError(PermissionError):
@@ -65,6 +91,10 @@ class OrchestratorEngine:
                 f"Opération non autorisée (hors allowlist): {task.operation_id}"
             )
 
+        requires_gate = task.requires_human_approval or task.operation_id not in NON_SENSITIVE_OPERATIONS
+        if requires_gate and not self.coordinator._has_approved_gate(task_id):
+            raise PermissionError(f"Approbation humaine requise pour {task_id}")
+
         if task.assigned_agent_id is None:
             task = self.coordinator.assign_task(task_id)
 
@@ -99,11 +129,13 @@ class OrchestratorEngine:
         error_msg: str | None = None
         output: dict[str, Any] | None = None
 
+        cancel_event = threading.Event()
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
         try:
-            future = pool.submit(handler, task, agent)
+            future = pool.submit(_invoke_handler, handler, task, agent, cancel_event)
             output = future.result(timeout=task.timeout_seconds)
         except concurrent.futures.TimeoutError:
+            cancel_event.set()
             future.cancel()
             pool.shutdown(wait=False)
             exec_status = ExecutionStatus.TIMED_OUT
@@ -132,8 +164,14 @@ class OrchestratorEngine:
             )
         )
 
-        # Free agent unless handler crashed because agent itself is unavailable
-        self.store.update_agent_status(agent.agent_id, AgentStatus.AVAILABLE)
+        if exec_status == ExecutionStatus.TIMED_OUT:
+            self.store.update_agent_status(
+                agent.agent_id,
+                AgentStatus.ERROR,
+                f"Timeout après {task.timeout_seconds}s; handler peut encore s'exécuter",
+            )
+        else:
+            self.store.update_agent_status(agent.agent_id, AgentStatus.AVAILABLE)
 
         if exec_status == ExecutionStatus.SUCCEEDED:
             done_task = self.store.update_task(
