@@ -149,3 +149,10 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Corrections revue :** (1) API publique `multiprocessing.Process` + `mp.Queue` (fin du `pool._processes` privé) ; (2) rejet amont des lambdas **et** closures via `__qualname__` + vérification d'importabilité ; (3) test de délai resserré à `< 5s` ; nouveau test `test_process_isolation_rejects_closure`.
 - **Résultat rapporté :** `python -m pytest -v tests` → `45 passed`.
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PHASE-DEV-008 — corrections IPC (revue)
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Corrections :** (1) IPC drain-before-join (débloque payloads > pipe buffer) ; (2) try/except spawn + garde-fou exécuteur → FAILED/BLOCKED/AVAILABLE sans résidu ; (3) identité du handler vérifiée (`is not handler` → refus) ; (4) doc `EXECUTOR_ISOLATION.md` réécrite sans mentions ProcessPoolExecutor / `pool._processes`.
+- **Tests ajoutés :** large payload (2 MB), startup failure, identity mismatch.
+- **Résultat rapporté (exécuté avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.

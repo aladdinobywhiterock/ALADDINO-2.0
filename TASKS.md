@@ -226,3 +226,15 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - Test de délai resserré (`elapsed < 5.0s`, ex-10s) ; ajout test `test_process_isolation_rejects_closure`.
 - **Résultat rapporté :** `python -m pytest -v tests` → `45 passed`.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [x] PHASE-DEV-008 — corrections IPC & cohérence (revue)
+- **Statut :** DONE (branche `ai/PHASE-DEV-005-task-runtime`, opt-in, défaut inchangé)
+- **Corrections :**
+  - IPC sans deadlock : `queue.get(timeout=...)` **avant** `proc.join()` ; drainage du pipe unblock le feeder thread pour les payloads > buffer.
+  - Échec de démarrage : try/except autour de `get_context`/`Queue`/`Process`/`start` + try/except défensif côté `execute_task` → état terminal cohérent (FAILED + BLOCKED + AVAILABLE).
+  - Identité du handler : `getattr(module, func_name) is not handler` → refus explicite (`mismatch`).
+  - Terminaison en 3 paliers conservée (`terminate` → `join(2s)` → `kill` → `join(1s)`).
+  - `EXECUTOR_ISOLATION.md` : réécrit sans mention résiduelle de ProcessPoolExecutor / pool._processes.
+- **Tests ajoutés :** `test_process_isolation_large_payload`, `test_process_startup_failure_clean_state`, `test_handler_identity_mismatch`.
+- **Résultat rapporté (exécuté juste avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
+- **Limites inchangées :** pas de sandbox OS, pas de propagation de l'événement coopératif, spawn ~200–500 ms, handlers `server.py` closures → refactor requis pour `isolation="process"`.
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
