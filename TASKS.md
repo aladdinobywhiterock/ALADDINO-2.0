@@ -36,3 +36,12 @@ Ne pas créer de tickets techniques détaillés avant validation du brief produi
 5. sécurité, tests, documentation et déploiement.
 
 Chaque nouvelle tâche doit inclure un ID unique, un objectif, le périmètre, les dépendances, les critères d'acceptation et la preuve attendue. Découper les tâches trop larges. Ne jamais cocher une tâche future sur la base de cette liste indicative.
+
+
+## Maintenance du processus
+
+### [x] OPS-001 — Corriger une coquille dans le contrat des agents
+- **Statut :** DONE
+- **Résultat :** correction de la syntaxe du statut `DONE` dans la procédure d'exécution de `AGENTS.md`.
+- **Validation :** contenu relu ; aucune suite de tests produit n'est concernée.
+- **Preuve :** branche `ai/OPS-001-fix-agent-instructions` ; PR à créer.
