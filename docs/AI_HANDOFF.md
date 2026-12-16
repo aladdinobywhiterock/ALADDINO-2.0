@@ -47,3 +47,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-baseline-audit` ; PR à créer après synchronisation des fichiers de transmission.
 - **Risques ou points d'attention :** ne pas déclarer la Phase 0 terminée ; environnement local, réseau, permissions et validation indépendante restent à obtenir. Pas d'installation, merge ni action canonique.
 - **Prochaine action recommandée :** exécuter la fiche de collecte locale en lecture seule avec DeepSeekHarness / Antigravity, puis revue MAIN-AUDIT.
+
+### 2026-12-16 — PHASE0-001 — IN_PROGRESS (complément)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** ajout d'une mission de collecte locale en lecture seule, prête à être transmise à DeepSeekHarness et Antigravity.
+- **Fichiers modifiés :** `docs/00_BASELINE/LOCAL_COLLECTION_TASK.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** vérification du contenu de la branche et de la PR #3 via API GitHub ; le diff contient les livrables attendus.
+- **Résultat / preuves :** mission locale documentée ; aucun accès local direct ni commande locale exécutée par MAIN-LEAD.
+- **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3.
+- **Risques ou points d'attention :** ne pas transmettre de secret ; ne pas lancer de benchmark ou modification de configuration.
+- **Prochaine action recommandée :** faire exécuter la mission de collecte en lecture seule par les agents locaux et remettre le rapport à MAIN-LEAD.
