@@ -18,7 +18,7 @@ from .base import (
     ModelRequest,
     ModelResponse,
 )
-from .endpoint_validator import validate_endpoint
+from .endpoint_validator import validate_endpoint_and_resolve
 from .http_transport import default_http_json_transport
 from .security_guard import resolve_secret_from_env
 
@@ -29,8 +29,9 @@ class DeepSeekHarnessAdapter(ModelAdapter):
     provider_name = "deepseek_harness"
 
     def __init__(self, transport: HttpTransport | None = None) -> None:
+        self._custom_transport = transport is not None
         self._transport = transport or (
-            lambda m, u, b, h, t: default_http_json_transport(m, u, b, h, t)
+            lambda m, u, b, h, t, **kw: default_http_json_transport(m, u, b, h, t, **kw)
         )
 
     def _resolve_endpoint(self, config: dict[str, Any]) -> str | None:
@@ -56,7 +57,7 @@ class DeepSeekHarnessAdapter(ModelAdapter):
                 supports_cancellation=False,
                 detail="Endpoint DeepSeek Harness non configuré",
             )
-        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        ok, reason, ips = validate_endpoint_and_resolve(endpoint, allow_loopback=True, resolve_dns=True)
         if not ok:
             return ModelCapability(
                 model_id=model_id,
@@ -68,13 +69,23 @@ class DeepSeekHarnessAdapter(ModelAdapter):
                 detail=f"Endpoint refusé ({reason})",
             )
         try:
-            self._transport(
-                "GET",
-                f"{endpoint}/health",
-                None,
-                {},
-                min(int(config.get("probe_timeout_seconds", config.get("timeout_seconds", 2))), 2),
-            )
+            if self._custom_transport:
+                self._transport(
+                    "GET",
+                    f"{endpoint}/health",
+                    None,
+                    {},
+                    min(int(config.get("probe_timeout_seconds", config.get("timeout_seconds", 2))), 2),
+                )
+            else:
+                self._transport(
+                    "GET",
+                    f"{endpoint}/health",
+                    None,
+                    {},
+                    min(int(config.get("probe_timeout_seconds", config.get("timeout_seconds", 2))), 2),
+                    pinned_ips=ips,
+                )
             return ModelCapability(
                 model_id=model_id,
                 provider=self.provider_name,
@@ -107,7 +118,7 @@ class DeepSeekHarnessAdapter(ModelAdapter):
             raise AdapterUnavailableError(
                 "DeepSeek Harness indisponible: aucun endpoint documenté configuré"
             )
-        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        ok, reason, ips = validate_endpoint_and_resolve(endpoint, allow_loopback=True, resolve_dns=True)
         if not ok:
             raise AdapterUnavailableError(f"Endpoint refusé ({reason})")
         token = resolve_secret_from_env(config, required=False)
@@ -124,13 +135,23 @@ class DeepSeekHarnessAdapter(ModelAdapter):
             payload["structured_schema"] = request.structured_schema
 
         t0 = time.perf_counter()
-        raw = self._transport(
-            "POST",
-            f"{endpoint}/v1/tasks/invoke",
-            payload,
-            headers,
-            timeout,
-        )
+        if self._custom_transport:
+            raw = self._transport(
+                "POST",
+                f"{endpoint}/v1/tasks/invoke",
+                payload,
+                headers,
+                timeout,
+            )
+        else:
+            raw = self._transport(
+                "POST",
+                f"{endpoint}/v1/tasks/invoke",
+                payload,
+                headers,
+                timeout,
+                pinned_ips=ips,
+            )
         latency_ms = int((time.perf_counter() - t0) * 1000)
         usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
         return ModelResponse(
@@ -210,7 +231,7 @@ class RemoteApiAdapter(ModelAdapter):
         model_name = str(config["model_name"])
         endpoint = str(config.get("endpoint") or "").strip()
         if endpoint:
-            ok, reason = validate_endpoint(endpoint, allow_loopback=False, resolve_dns=True)
+            ok, reason, _ = validate_endpoint_and_resolve(endpoint, allow_loopback=False, resolve_dns=True)
             if not ok:
                 return ModelCapability(
                     model_id=model_id,
@@ -251,15 +272,11 @@ class RemoteApiAdapter(ModelAdapter):
         endpoint = str(config.get("endpoint") or "").strip()
         if not endpoint:
             raise AdapterUnavailableError("Endpoint distant manquant")
-        ok, reason = validate_endpoint(endpoint, allow_loopback=False, resolve_dns=True)
+        ok, reason, ips = validate_endpoint_and_resolve(endpoint, allow_loopback=False, resolve_dns=True)
         if not ok:
             raise AdapterUnavailableError(f"Endpoint refusé ({reason})")
 
-        transport = self._custom_transport or (
-            lambda m, u, b, h, t: default_http_json_transport(
-                m, u, b, h, t, extra_secrets=(secret or "",)
-            )
-        )
+
         messages: list[dict[str, str]] = []
         if request.system_prompt:
             messages.append({"role": "system", "content": request.system_prompt})
@@ -281,7 +298,18 @@ class RemoteApiAdapter(ModelAdapter):
         timeout = int(request.timeout_seconds or config.get("timeout_seconds", 30))
 
         t0 = time.perf_counter()
-        raw = transport("POST", endpoint, body, headers, timeout)
+        if self._custom_transport is not None:
+            raw = self._custom_transport("POST", endpoint, body, headers, timeout)
+        else:
+            raw = default_http_json_transport(
+                "POST",
+                endpoint,
+                body,
+                headers,
+                timeout,
+                extra_secrets=(secret or ""),
+                pinned_ips=ips,
+            )
         if cancel_event is not None and cancel_event.is_set():
             raise AdapterCancelledError(f"Requête annulée: {request.request_id}")
         latency_ms = int((time.perf_counter() - t0) * 1000)

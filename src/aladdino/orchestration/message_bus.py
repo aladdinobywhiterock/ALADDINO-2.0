@@ -20,9 +20,13 @@ MessageHandler = Callable[[MessageRecord], None]
 class MessageBus:
     """Routes structured correlated messages with durable history and timeout handling."""
 
-    def __init__(self, store: SqliteStore) -> None:
+    def __init__(self, store: SqliteStore, max_handler_concurrency: int = 8) -> None:
         self.store = store
         self._handlers: dict[str, MessageHandler] = {}
+        if max_handler_concurrency < 1:
+            raise ValueError("max_handler_concurrency must be >= 1")
+        self._max_handler_concurrency = max_handler_concurrency
+        self._handler_semaphore = threading.Semaphore(max_handler_concurrency)
 
     def register_handler(self, recipient_id: str, handler: MessageHandler) -> None:
         self._handlers[recipient_id] = handler
@@ -59,9 +63,26 @@ class MessageBus:
         if handler is None:
             return msg
 
+        # Bounded concurrency: acquire a handler slot before spawning.  If all
+        # slots are blocked (threads that never finished), refuse explicitly.
+        if not self._handler_semaphore.acquire(blocking=False):
+            refused = MessageRecord(
+                **{
+                    **msg.__dict__,
+                    "status": MessageStatus.FAILED,
+                    "error_detail": (
+                        f"Trop de handlers bloqués simultanément "
+                        f"(limite={self._max_handler_concurrency})"
+                    ),
+                }
+            )
+            self.store.save_message(refused)
+            return refused
+
         # Run the handler in a worker thread so timeout_seconds is enforced even
         # when the handler blocks.  Only this method writes to the DB, so a late
         # completion of the thread cannot overwrite a TIMED_OUT state.
+        # The worker owns the semaphore slot and releases it in ``finally``.
         outcome: dict[str, Any] = {"status": None, "error": None}
 
         def _run() -> None:
@@ -74,6 +95,8 @@ class MessageBus:
             except Exception as exc:
                 outcome["status"] = "failed"
                 outcome["error"] = str(exc)
+            finally:
+                self._handler_semaphore.release()
 
         worker = threading.Thread(target=_run, daemon=True)
         worker.start()
@@ -81,7 +104,8 @@ class MessageBus:
 
         if worker.is_alive():
             # Handler is still blocked — mark TIMED_OUT and return immediately.
-            # The worker's eventual completion does NOT touch the store.
+            # The worker will release its semaphore slot when it eventually
+            # finishes (or never, if the process exits).
             timed_out = MessageRecord(
                 **{
                     **msg.__dict__,

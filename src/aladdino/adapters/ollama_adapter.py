@@ -17,7 +17,7 @@ from .base import (
     ModelRequest,
     ModelResponse,
 )
-from .endpoint_validator import validate_endpoint
+from .endpoint_validator import validate_endpoint_and_resolve
 from .http_transport import default_http_json_transport
 
 
@@ -27,8 +27,9 @@ class OllamaAdapter(ModelAdapter):
     provider_name = "ollama"
 
     def __init__(self, transport: HttpTransport | None = None) -> None:
+        self._custom_transport = transport is not None
         self._transport = transport or (
-            lambda m, u, b, h, t: default_http_json_transport(m, u, b, h, t)
+            lambda m, u, b, h, t, **kw: default_http_json_transport(m, u, b, h, t, **kw)
         )
 
     def probe_capabilities(self, config: dict[str, Any]) -> ModelCapability:
@@ -37,7 +38,7 @@ class OllamaAdapter(ModelAdapter):
         model_id = str(config["id"])
         timeout = min(int(config.get("probe_timeout_seconds", config.get("timeout_seconds", 2))), 2)
 
-        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        ok, reason, ips = validate_endpoint_and_resolve(endpoint, allow_loopback=True, resolve_dns=True)
         if not ok:
             return ModelCapability(
                 model_id=model_id,
@@ -50,7 +51,10 @@ class OllamaAdapter(ModelAdapter):
             )
 
         try:
-            tags_resp = self._transport("GET", f"{endpoint}/api/tags", None, {}, timeout)
+            if self._custom_transport:
+                tags_resp = self._transport("GET", f"{endpoint}/api/tags", None, {}, timeout)
+            else:
+                tags_resp = self._transport("GET", f"{endpoint}/api/tags", None, {}, timeout, pinned_ips=ips)
         except Exception as exc:
             return ModelCapability(
                 model_id=model_id,
@@ -88,7 +92,7 @@ class OllamaAdapter(ModelAdapter):
             raise AdapterCancelledError(f"Requête annulée avant envoi: {request.request_id}")
 
         endpoint = str(config.get("endpoint") or "http://127.0.0.1:11434").rstrip("/")
-        ok, reason = validate_endpoint(endpoint, allow_loopback=True, resolve_dns=True)
+        ok, reason, ips = validate_endpoint_and_resolve(endpoint, allow_loopback=True, resolve_dns=True)
         if not ok:
             raise AdapterUnavailableError(f"Endpoint refusé ({reason})")
         model_name = str(config["model_name"])
@@ -110,7 +114,10 @@ class OllamaAdapter(ModelAdapter):
             body["format"] = request.structured_schema
 
         t0 = time.perf_counter()
-        raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout)
+        if self._custom_transport:
+            raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout)
+        else:
+            raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout, pinned_ips=ips)
         if cancel_event is not None and cancel_event.is_set():
             raise AdapterCancelledError(f"Requête annulée: {request.request_id}")
 

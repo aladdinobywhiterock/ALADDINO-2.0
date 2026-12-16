@@ -84,6 +84,20 @@ def test_deepseek_harness_and_antigravity_without_undocumented_endpoints():
 def test_remote_api_secret_env_redaction_and_cost_calculation(monkeypatch):
     monkeypatch.setenv("TEST_REMOTE_KEY", "sk-secretvalue123456")
 
+    # Controllable DNS resolver: api.example.invalid is not a real TLD so the
+    # production validator would reject the endpoint before the fake transport
+    # is called.  We simulate a public resolution to exercise transport,
+    # Authorization header, cost, and redaction paths.
+    import socket as _socket_mod
+    _orig_gai = _socket_mod.getaddrinfo
+
+    def _fake_getaddrinfo(host, port, *args, **kwargs):
+        if host == "api.example.invalid":
+            return [(_socket_mod.AF_INET, _socket_mod.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+        return _orig_gai(host, port, *args, **kwargs)
+
+    monkeypatch.setattr("socket.getaddrinfo", _fake_getaddrinfo)
+
     def fake_remote(method, url, body, headers, timeout):
         assert headers["Authorization"] == "Bearer sk-secretvalue123456"
         return {
