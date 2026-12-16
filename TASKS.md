@@ -23,7 +23,7 @@
   - [x] Cinq workloads proposés et versionnés (non mesurés).
   - [x] Inventaire environnement vierge, questions ouvertes, modèle de menace initial et critères de sortie créés.
 - **Reste à faire :**
-  - [ ] Recueillir l'inventaire réel des PC, OS, ressources, runtimes, modèles et interfaces.
+  - [ ] Recueillir l'inventaire réel des PC, OS, ressources, runtimes, modèles et interfaces selon `docs/00_BASELINE/LOCAL_COLLECTION_TASK.md`.
   - [ ] Cartographier permissions, staging, zone canonique et réseau sans lire ni transmettre de secrets.
   - [ ] Confirmer les sources de données et contraintes contractuelles.
   - [ ] Mesurer les workloads ou documenter précisément les limites de mesure.
