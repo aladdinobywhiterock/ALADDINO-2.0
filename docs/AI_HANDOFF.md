@@ -181,3 +181,10 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime`, commit code/tests `539a639` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
 - **Limites documentées :** `decided_by` non authentifié ; `RLock` intra-processus ; thread Python non tuable ; isolation processus différée ; pas de validation CI indépendante.
 - **Prochaine action recommandée :** revue humaine de `4fa94b0..539a639`, décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.
+### 2026-12-16 — CI pytest — job ajouté au workflow
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** ajout d'un job `tests` dans le workflow `AI handoff checklist` pour exécuter `pytest` en CI GitHub (Python 3.12).
+- **Fichiers modifiés :** `.github/workflows/ai-handoff-check.yml`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** aucune (pas de changement de code). Le job CI sera visible sur le prochain `synchronize` de PR #4.
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
+- **Prochaine action recommandée :** ouvrir PHASE-DEV-008 (isolation processus).

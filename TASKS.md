@@ -201,3 +201,8 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Résultat rapporté :** `python -m pytest -v tests` → `41 passed in 9.24s` (exécuté sur `539a639` avant ce commit doc).
 - **Limites résiduelles inchangées :** `decided_by` déclaratif (aucune authentification), `RLock` intra-processus uniquement, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel), CI GitHub sans job pytest (le résultat reste rapporté).
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [x] CI pytest — validation indépendante
+- **Statut :** DONE (branche `ai/PHASE-DEV-005-task-runtime`)
+- **Changement :** ajout d'un job `tests` dans `.github/workflows/ai-handoff-check.yml` (Python 3.12 + `pytest -v tests`).
+- **Note :** ce commit ne peut pas déclencher le job lui-même (le job tourne sur PR) ; la validation CI indépendante sera effective sur le prochain événement PR (`synchronize`).
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.

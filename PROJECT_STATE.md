@@ -128,3 +128,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
 - **Limites résiduelles :** `decided_by` déclaratif, `RLock` intra-processus, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel), pas de job pytest en CI GitHub — le résultat reste rapporté, pas validé CI.
 - **Prochaine action recommandée :** revue humaine de `4fa94b0..539a639`, puis décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.
+## Mise à jour CI pytest — workflow élargi
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime`.
+- **Changement :** `.github/workflows/ai-handoff-check.yml` gagne un second job `tests` (checkout, Python 3.12, pip install pytest, `python -m pytest -v tests`).
+- **Effet :** au prochain `synchronize`/`reopened` sur PR #4, les 41 tests (rapportés) seront exécutés par la CI GitHub, ce qui fournira une validation indépendante.
+- **Gouvernance :** `main` intacte ; PR #4 non fusionnée.
