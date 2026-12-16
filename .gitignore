@@ -1,23 +1,11 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-.pytest_cache/
-.venv/
-venv/
-
-# Secrets & local runtime data (never commit)
+graphify-out/
+.github.zip
+.dsh/
+node_modules/
 .env
 .env.*
-*.pem
-*.key
-*.p12
-*.db
-*.db-wal
-*.db-shm
-*.sqlite
-*.sqlite3
-data/
-logs/
-artifacts_local/
+dist/
+build/
+*.log

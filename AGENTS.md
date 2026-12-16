@@ -74,3 +74,15 @@ Commencer par lire les trois fichiers indiqués en section 1. Ensuite, annoncer 
 - éventuels blocages.
 
 Ne pas repartir de zéro si le registre et les preuves indiquent que le travail est déjà fait.
+
+## 8. Sobriété des sorties et consommation de tokens
+
+- Pendant l'exécution d'une tâche, ne pas produire de narration, de commentaire d'avancement, de résumé intermédiaire ni de répétition des étapes effectuées.
+- Ne pas expliquer ce que l'agent est en train de faire. L'utilisateur n'a pas besoin de voir le déroulé interne.
+- Privilégier le travail silencieux : écrire directement les fichiers/code nécessaires, ou ne produire aucune sortie conversationnelle tant qu'aucune décision ou intervention humaine n'est requise.
+- Ne pas afficher les tâches, sous-tâches, plans détaillés, raisonnements, journaux de progression ou contenus de fichiers dans la conversation, sauf demande explicite de l'utilisateur.
+- Éviter les appels modèle inutiles : ne pas demander de reformulation, validation ou résumé à un autre modèle si ce n'est pas nécessaire au critère d'acceptation.
+- Ne pas découper artificiellement une tâche en échanges successifs. Regrouper les lectures, modifications et vérifications utiles dans une seule exécution cohérente.
+- Ne pas répéter dans le message final les changements déjà visibles dans le diff ou le commit.
+- À la fin, fournir uniquement un compte rendu bref : résultat, fichiers/commit concernés, tests réellement exécutés et éventuel blocage. Si aucune information n'est nécessaire à l'utilisateur, ne rien envoyer.
+- Cette sobriété ne dispense jamais des mises à jour obligatoires dans le dépôt (registre, état et journal de transmission) ni de la traçabilité technique requise.
