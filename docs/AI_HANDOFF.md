@@ -67,3 +67,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3.
 - **Risques ou points d'attention :** données de collecte rapportées, non reproduites indépendamment ; PC-A reste une proposition ; isolation, réseau, sources et zones canoniques inconnus ; pas de merge autorisé.
 - **Prochaine action recommandée :** MAIN-AUDIT reproduit les constats non sensibles et le propriétaire tranche les décisions de topologie et de gouvernance.
+
+### 2026-12-16 — PHASE0-002 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), transmission à Antigravity et DeepSeekHarness ; revue attendue de MAIN-AUDIT.
+- **Résumé :** préparation d'une vérification indépendante et d'une clarification de la topologie à partir du rapport local existant. Cette entrée ne confirme pas le rôle PC-A.
+- **Fichiers modifiés :** `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md`, `TASKS.md`, `PROJECT_STATE.md`, `OPEN_QUESTIONS.md`, `DECISIONS.md`, `ENVIRONMENT_INVENTORY.md`.
+- **Validation exécutée :** lecture des versions actuelles de ces fichiers sur la branche PR #3 et inspection des PR/issues ouvertes ; aucune commande locale ni benchmark exécuté.
+- **Résultat / preuves :** les constats matériels restent FACT_REPORTED ; topologie, réseau inter-nœuds, permissions, zones canoniques et sources de données restent UNKNOWN.
+- **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3 ; SHA à renseigner après commits de ce lot.
+- **Risques ou points d'attention :** Antigravity et DeepSeekHarness partagent le même hôte/session selon le rapport ; leur indépendance technique n'est pas acquise. Aucun agent ne peut s'auto-approuver.
+- **Prochaine action recommandée :** transmettre la fiche `AGENT_HANDOFF_NEXT.md`, récupérer les rapports séparés, puis demander la revue MAIN-AUDIT.
