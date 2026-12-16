@@ -60,3 +60,13 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Sortie attendue :** rapport de vérification séparant FACT_VERIFIED, FACT_REPORTED, INFERENCE et UNKNOWN ; liste des divergences ; preuves non sensibles ; mise à jour proposée des artefacts Phase 0.
 - **Interdictions :** aucun benchmark, installation, modification de configuration, scan de ports, ouverture réseau, lecture de secrets, changement local, push sur main, merge ou déploiement.
 - **Critère de clôture :** revue MAIN-AUDIT et décisions humaines consignées ; aucune case cochée sur simple déclaration d'un agent.
+
+
+## Mise à jour PHASE0-002 — rapport Antigravity reçu
+
+- [x] Recevoir la reproduction Antigravity du poste Windows et consigner les méthodes, sorties expurgées, divergences et limites dans `docs/00_BASELINE/PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md`.
+- [ ] Contre-vérification documentaire distincte par DeepSeekHarness.
+- [ ] Revue indépendante MAIN-AUDIT ; aucune auto-validation Antigravity.
+- [ ] Clarifier le rôle PC-A et l'existence des éventuels PC-B/PC-C par décision/inventaire humain.
+- [ ] Clarifier l'usage des interfaces WSL/Hyper-V et VirtualBox et les règles firewall, sans scan ni modification.
+- **Statut global :** PHASE0-001 reste IN_PROGRESS ; cette livraison ne clôt pas la tâche et ne débloque pas Phase 1.
