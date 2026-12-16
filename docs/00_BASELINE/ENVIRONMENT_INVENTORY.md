@@ -60,3 +60,18 @@
 - Identifier les sources de données et accès lecture seule autorisés.
 - Déterminer les zones staging/canonique et le statut des dépôts locaux existants.
 - Faire reproduire les constats par MAIN-AUDIT et conserver les preuves non sensibles.
+
+
+## Reproduction Antigravity — PHASE0-002 (2026-12-16T16:33:50Z–16:34:52Z)
+
+Le rapport détaillé et les sorties expurgées sont consignés dans `PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md`. Les valeurs ci-dessous sont **FACT_VERIFIED par une seconde collecte Antigravity**, pas encore auditées indépendamment par MAIN-AUDIT.
+
+- RAM totale 31,77 GiB ; disponible 4,7 GiB à 16:34:41Z. Le premier relevé indiquait 1,4 GiB à 16:18:21Z : ces valeurs sont des instantanés volatils.
+- GPU NVIDIA RTX 2070 Max-Q : 8192 MiB confirmés par `nvidia-smi`. La propriété WMI `AdapterRAM` renvoie 4293918720 octets et n'est pas fiable pour la capacité VRAM dans ce cas.
+- C: libre 182003458048 octets ; V: libre 71139860480 octets.
+- Docker 29.9.2 ; avertissement d'accès refusé à son fichier de configuration. Ne pas tenter de lire/contourner les permissions.
+- Adaptateurs/liaisons : Realtek Ethernet 2 déconnecté ; Wi-Fi AX201 actif ; VirtualBox Host-Only #1/#2 actifs ; vEthernet WSL/Hyper-V actif.
+- Routes visibles : route par défaut Wi-Fi via 192.168.1.1 ; réseau Wi-Fi 192.168.1.0/24 ; VirtualBox 192.168.56.0/24 et 169.254.0.0/16 ; WSL/Hyper-V 192.168.112.0/20. Cela ne prouve ni connectivité inter-nœuds ni règles firewall effectives.
+- Workspace `V:\\10_PROJECTS\\ALADDINO 2.0` sans .git ; hashes ROADMAP/CHANGELOG locaux reproduits et blobs PR3 identifiés dans le rapport.
+- Le rôle PC-A reste NON CONFIRMÉ ; aucun autre nœud n'a été inventorié.
+- La qualification reste limitée à la collecte Antigravity. Contre-vérification DeepSeekHarness et revue MAIN-AUDIT encore attendues.
