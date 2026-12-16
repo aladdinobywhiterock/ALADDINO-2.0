@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from aladdino.domain.models import AgentRole, TaskStatus
+from aladdino.domain.models import AgentRole, AgentStatus, TaskStatus
 from aladdino.orchestration.coordinator import MainLeadCoordinator
 from aladdino.orchestration.executor import OrchestratorEngine
 from aladdino.orchestration.message_bus import MessageBus
@@ -122,4 +122,88 @@ def test_process_isolation_rejects_closure(tmp_path):
     assert res.status == TaskStatus.BLOCKED
     err = (res.last_error or "").lower()
     assert "closure" in err or "picklable" in err, res.last_error
+    store.close()
+
+def large_payload_handler(task, agent):
+    """Top-level handler returning ~2 MB — exercises IPC buffer draining."""
+    return {"blob": "x" * (2 * 1024 * 1024)}
+
+
+def test_process_isolation_large_payload(tmp_path):
+    """Large payload must not deadlock the parent/child IPC (queue drained first)."""
+    store, coord, engine = _make_engine(tmp_path)
+    _register_agent(coord)
+    engine.register_operation("big", large_payload_handler)
+    t = coord.create_task(
+        title="Big",
+        description="large payload stress test",
+        operation_id="big",
+        required_capabilities=("w",),
+        timeout_seconds=30,
+    )
+    res = engine.execute_task(t.task_id)
+    assert res.status == TaskStatus.DONE, res.last_error
+    assert isinstance(res.result, dict)
+    assert len(res.result["blob"]) == 2 * 1024 * 1024
+    store.close()
+
+
+def test_process_startup_failure_clean_state(tmp_path, monkeypatch):
+    """If spawn fails, execution is FAILED, task BLOCKED, agent AVAILABLE (no residue)."""
+    store, coord, engine = _make_engine(tmp_path)
+    _register_agent(coord)
+    engine.register_operation("quick", cooperative_quick)
+
+    import multiprocessing as mp
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("simulated spawn failure")
+
+    monkeypatch.setattr(mp, "get_context", boom)
+
+    t = coord.create_task(
+        title="Startup fail",
+        description="spawn KO",
+        operation_id="quick",
+        required_capabilities=("w",),
+        timeout_seconds=5,
+        max_retries=0,
+    )
+    res = engine.execute_task(t.task_id)
+    assert res.status == TaskStatus.BLOCKED
+    err = (res.last_error or "").lower()
+    assert "spawn" in err or "start" in err or "fail" in err, res.last_error
+
+    # No residual state: task not IN_PROGRESS, agent not BUSY
+    assert store.get_task(t.task_id).status == TaskStatus.BLOCKED
+    assert store.get_agent("a1").status == AgentStatus.AVAILABLE
+    store.close()
+
+
+def test_handler_identity_mismatch(tmp_path, monkeypatch):
+    """Module attribute != registered handler → explicit rejection."""
+    import sys
+
+    this_module = sys.modules[__name__]
+    store, coord, engine = _make_engine(tmp_path)
+    _register_agent(coord)
+    engine.register_operation("quick", cooperative_quick)
+
+    def imposter(task, agent):
+        return {"impostor": True}
+
+    monkeypatch.setattr(this_module, "cooperative_quick", imposter)
+
+    t = coord.create_task(
+        title="Mismatch",
+        description="module attribute swapped",
+        operation_id="quick",
+        required_capabilities=("w",),
+        timeout_seconds=5,
+        max_retries=0,
+    )
+    res = engine.execute_task(t.task_id)
+    assert res.status == TaskStatus.BLOCKED
+    err = (res.last_error or "").lower()
+    assert "mismatch" in err or "identity" in err, res.last_error
     store.close()
