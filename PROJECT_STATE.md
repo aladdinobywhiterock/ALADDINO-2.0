@@ -45,3 +45,15 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - Les rôles PC-A / PC-B / PC-C, l'existence d'autres machines, le réseau inter-nœuds et la séparation staging/canonique restent UNKNOWN.
 - PR #3 reste une proposition de documentation ouverte ; PR #2 reste ouverte ; aucune fusion ni modification de `main` n'est autorisée par cette mise à jour.
 - **Action suivante unique :** exécuter la fiche `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md` en lecture seule, puis faire relire les preuves par MAIN-AUDIT.
+
+
+## Mise à jour — rapport de reproduction Antigravity PHASE0-002
+
+- Rapport reçu et archivé : `docs/00_BASELINE/PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md`.
+- La seconde collecte reproduit les principales caractéristiques du poste et ajoute les routes IPv4, les adaptateurs virtuels et les limites de mesure VRAM/RAM.
+- La RAM disponible a varié de 1,4 GiB à 4,7 GiB entre deux instants ; ce n'est pas une mesure de capacité soutenue.
+- Qualification : FACT_VERIFIED par Antigravity pour les observations commandées ; pas encore de revue MAIN-AUDIT.
+- DeepSeekHarness n'a pas encore livré sa contre-vérification ; MAIN-AUDIT n'a pas encore rendu sa revue.
+- Le poste Windows n'est toujours pas désigné PC-A ; PC-B/PC-C, isolation, règles firewall et rôles des dossiers frères restent UNKNOWN.
+- **Prochaine action unique :** obtenir la contre-vérification DeepSeekHarness puis la revue MAIN-AUDIT, sans benchmark ni modification locale.
+- PHASE0-001 : IN_PROGRESS ; Phase 1 : BLOCKED ; PR #3 : ouverte et non fusionnée.
