@@ -132,10 +132,10 @@ Avant de céder la main, l'agent doit :
 ### 2026-12-16 — PHASE-DEV-006 — DONE
 - **Agent / modèle :** DeepSeek Harness.
 - **Résumé :** fiabilisation des timeouts (annulation coopérative, agent expiré mis en ERROR et non réutilisable), renforcement de l'approbation humaine côté serveur et côté exécuteur, ajout de tests de non-contournement API.
-- **Fichiers modifiés :** src/aladdino/orchestration/executor.py, src/aladdino/api/server.py, 	ests/test_orchestration_engine.py, 	ests/test_api_and_ui.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
+- **Fichiers modifiés :** src/aladdino/orchestration/executor.py, src/aladdino/api/server.py, 	tests/test_orchestration_engine.py, 	tests/test_api_and_ui.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
 - **Validation exécutée :** python -m pytest -v tests.
-- **Résultat / preuves :** $summary.
-- **Commit / PR :** branche i/PHASE-DEV-005-task-runtime, commit code/tests $h.
+- **Résultat / preuves :** 23 passed in 2.62s.
+- **Commit / PR :** branche ai/PHASE-DEV-005-task-runtime, commit code/tests 79049c7.
 - **Risques ou points d'attention :** un thread Python ne peut pas être tué ; l'agent expiré reste ERROR jusqu'à intervention/reprise explicite ; l'isolation par processus reste à étudier.
 - **Prochaine action recommandée :** revue humaine du diff et des tests, puis décision sur l'isolation par processus et la reprise des agents ERROR.
 ### 2026-12-16 — PHASE-DEV-006 — complément (correctif 961f211)
@@ -207,13 +207,25 @@ Avant de céder la main, l'agent doit :
 - **Agent / modèle :** DeepSeek Harness + utilisateur.
 - **Résumé :** corrections finales DEV-008 — IPC drain-before-join (`queue.get` avant `proc.join`), encapsulation spawn + garde-fou d'état terminal, vérification d'identité (`is not handler`), doc réécrite sans contradictions.
 - **Fichiers modifiés :** `src/aladdino/orchestration/executor.py`, `tests/test_dev008_process_isolation.py`, `docs/DEV/EXECUTOR_ISOLATION.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
-- **Validation exécutée :** `python -m pytest -v tests` → 48 passed in 10.08s- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
+- **Validation exécutée :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
 - **Limites :** pas de sandbox OS, pas de propagation de l'événement coopératif (terminate coupe), spawn ~200–500 ms, handlers `server.py` closures.
 - **Prochaine action recommandée :** revue humaine du diff, décision sur fusion PR #4.
 ### 2026-12-16 — PHASE-DEV-008 — finitions post-CI
 - **Agent / modèle :** DeepSeek Harness + utilisateur.
 - **Résumé :** fermeture explicite de la `multiprocessing.Queue` (`cancel_join_thread` + `close` en `finally`) ; docstring tests sans `ProcessPoolExecutor`.
 - **Fichiers modifiés :** `src/aladdino/orchestration/executor.py`, `tests/test_dev008_process_isolation.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
-- **Validation exécutée :** `python -m pytest -v tests` → 48 passed in 10.08s- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
+- **Validation exécutée :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
 - **Limites :** pas de sandbox OS, pas de propagation de l'événement coopératif (terminate coupe), spawn ~200–500 ms, handlers `server.py` closures.
 - **Prochaine action recommandée :** revue globale de PR #4 (67 fichiers), sans nouvelle fonctionnalité.
+### 2026-12-16 — PR-004 review globale — P1/P2 + doc cleanup
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** corrections issues de la revue globale PR-004 (réservation atomique, frontière API, SSRF, MessageBus timeout, contrats adaptateurs) + nettoyage documentaire.
+- **Commits code/tests associés :** `1f08557` (réservation + MessageBus), `9c0d4db` (SSRF + API security + contrats).
+- **Fichiers modifiés (ce commit doc) :** `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → 73 passed in 15.30s (avant ce commit doc).
+- **Doc cleanup :** corrigé les variables PowerShell non résolues historiques, les concaténations de résumé et les préfixes tronqués. Preuves historiques conservées.
+- **Limites résiduelles :** `decided_by` déclaratif ; CSRF Origin seul sans session ; isolation processus DEV-008 PoC opt-in ; `supports_cancellation=False` sur adaptateurs HTTP.
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
+- **Prochaine action recommandée :** CI GitHub sur HEAD, puis décision humaine fusion PR #4.

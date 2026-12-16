@@ -129,16 +129,16 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 
 ### [x] PHASE-DEV-005 — Vérification technique et intégration
 - **Statut :** DONE (branche dédiée, non fusionnée)
-- **Branche :** i/PHASE-DEV-005-task-runtime
+- **Branche :** ai/PHASE-DEV-005-task-runtime
 - **Commit :** 5c2d361
 - **Preuves :** python -m pytest -v tests (20 passed).
 - **Corrections :** approbation dérivée de operation_id côté serveur ; timeout du moteur borné sans prétendre tuer un thread Python.
 
 ### [x] PHASE-DEV-006 — Fiabilisation de l'exécution et synchronisation documentaire
 - **Statut :** DONE (branche dédiée, non fusionnée)
-- **Branche :** i/PHASE-DEV-005-task-runtime
-- **Commit code/tests :** $h
-- **Preuves :** python -m pytest -v tests ($summary).
+- **Branche :** ai/PHASE-DEV-005-task-runtime
+- **Commit code/tests :** 79049c7
+- **Preuves :** python -m pytest -v tests (23 passed in 2.62s).
 - **Corrections :** événement d'annulation coopérative exposé aux handlers ; agent expiré mis en ERROR et non réutilisable ; contrôle d'approbation renforcé côté exécuteur ; tests de contournement API ajoutés.
 - **Limite :** un thread Python ne peut pas être tué ; l'isolation par processus reste une option future.
 ## Complément PHASE-DEV-006 — 961f211
@@ -235,7 +235,8 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - Terminaison en 3 paliers conservée (`terminate` → `join(2s)` → `kill` → `join(1s)`).
   - `EXECUTOR_ISOLATION.md` : réécrit sans mention résiduelle de ProcessPoolExecutor / pool._processes.
 - **Tests ajoutés :** `test_process_isolation_large_payload`, `test_process_startup_failure_clean_state`, `test_handler_identity_mismatch`.
-- **Résultat rapporté (exécuté juste avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s- **Limites inchangées :** pas de sandbox OS, pas de propagation de l'événement coopératif, spawn ~200–500 ms, handlers `server.py` closures → refactor requis pour `isolation="process"`.
+- **Résultat rapporté (exécuté juste avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **Limites inchangées :** pas de sandbox OS, pas de propagation de l'événement coopératif, spawn ~200–500 ms, handlers `server.py` closures → refactor requis pour `isolation="process"`.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
 ### [x] PHASE-DEV-008 — finitions (queue lifecycle + docstring)
 - **Statut :** DONE (branche `ai/PHASE-DEV-005-task-runtime`, opt-in, défaut inchangé)
@@ -243,5 +244,25 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - `_run_in_process` : bloc `finally` qui appelle `queue.cancel_join_thread()` puis `queue.close()` → plus d'accumulation de FDs/feeder threads sur exécutions répétées (succès, timeout, échec spawn).
   - Nettoyage best-effort de la queue en cas d'échec avant `proc.start()`.
   - Docstring `tests/test_dev008_process_isolation.py` : mention résiduelle `ProcessPoolExecutor` corrigée en `multiprocessing.Process`.
-- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s- **CI GitHub :** run n°26 confirmé SUCCESS (jobs `Run pytest suite` et `Verify task handoff files`).
+- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **CI GitHub :** run n°26 confirmé SUCCESS (jobs `Run pytest suite` et `Verify task handoff files`).
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [~] PR-004 review globale — corrections P1/P2
+- **Statut :** EN COURS — code/tests poussés (`1f08557`, `9c0d4db`), CI GitHub à confirmer sur le commit HEAD.
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commit P1+P2 (`1f08557`) :**
+  - `SqliteStore.try_reserve_task(task_id, agent_id)` : UPDATE conditionnel `tasks WHERE status='TODO'` + `agents WHERE status='AVAILABLE'` en une transaction SQLite ; rollback si agent déjà BUSY.
+  - `OrchestratorEngine.execute_task` refuse `IN_PROGRESS` et passe par `try_reserve_task`.
+  - `MessageBus.send` : handler dans thread worker avec `join(timeout_seconds)` ; parent seul écrit l'état ; un handler tardif ne peut pas écraser `TIMED_OUT` par `DELIVERED`.
+  - Tests : `tests/test_pr004_task_reservation.py`, `tests/test_pr004_message_bus_timeout.py`.
+- **Commit P1+P2 (`9c0d4db`) :**
+  - Nouveau `src/aladdino/adapters/endpoint_validator.py` : rejet loopback/private/link-local/cloud-metadata/multicast/reserved ; loopback autorisé pour Ollama/DeepSeek Harness uniquement ; DNS vérifié.
+  - `http_transport._NoRedirectHandler` : tout 3xx lève `HTTPError`.
+  - `supports_cancellation=False` pour les adaptateurs HTTP (honnête : urllib ne peut pas annuler en vol).
+  - `structured_schema` transmis (ollama `format=<schema>`, remote_api `response_format`).
+  - `server.py` : `_check_origin()` (CSRF), `Content-Type: application/json` requis (415), validation endpoint sur `POST /api/models`.
+  - Tests : `tests/test_pr004_ssrf_and_api_security.py`.
+- **Validation réelle (ce commit doc) :** `python -m pytest -v tests` → 73 passed in 15.30s
+- **Limites résiduelles :** `decided_by` déclaratif (pas d'identité authentifiée) ; CSRF bloqué par Origin mais pas de session ; isolation processus DEV-008 reste PoC opt-in ; `supports_cancellation=False` sur adaptateurs HTTP.
+- **Prochaine action :** attendre CI GitHub sur HEAD, puis décision humaine sur fusion PR #4.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.

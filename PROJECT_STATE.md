@@ -70,10 +70,10 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 
 ## Mise à jour PHASE-DEV-006 — 79049c7
 
-- **Branche courante :** i/PHASE-DEV-005-task-runtime
-- **Dernier commit code/tests :** $h
+- **Branche courante :** ai/PHASE-DEV-005-task-runtime
+- **Dernier commit code/tests :** 79049c7
 - **Dernière tâche dev :** PHASE-DEV-006 — fiabilisation de l'exécution et synchronisation documentaire.
-- **Tests :** python -m pytest -v tests → $summary.
+- **Tests :** python -m pytest -v tests → 23 passed in 2.62s.
 - **Correction documentaire :** les mentions historiques de i/PHASE-DEV-004-web-ui et de 20 passed décrivent un état antérieur. L'état courant est celui de cette mise à jour ; les preuves historiques sont conservées.
 - **Gouvernance :** main intacte ; aucune PR fusionnée ; PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED.
 ## Complément PHASE-DEV-006 — 961f211
@@ -154,10 +154,24 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
 - **Corrections :** (1) IPC drain-before-join (débloque payloads > pipe buffer) ; (2) try/except spawn + garde-fou exécuteur → FAILED/BLOCKED/AVAILABLE sans résidu ; (3) identité du handler vérifiée (`is not handler` → refus) ; (4) doc `EXECUTOR_ISOLATION.md` réécrite sans mentions ProcessPoolExecutor / `pool._processes`.
 - **Tests ajoutés :** large payload (2 MB), startup failure, identity mismatch.
-- **Résultat rapporté (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+- **Résultat rapporté (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
 ## Mise à jour PHASE-DEV-008 — finitions post-CI
 
 - **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée (67 fichiers).
 - **Finitions :** fermeture explicite de la `multiprocessing.Queue` (`cancel_join_thread` + `close` dans un `finally`) sur tous les chemins (succès, timeout, échec spawn) ; docstring tests corrigée (plus de mention `ProcessPoolExecutor`).
-- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s- **CI GitHub :** run n°26 — 2 jobs SUCCESS.
+- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **CI GitHub :** run n°26 — 2 jobs SUCCESS.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PR-004 review globale — P1/P2
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commits :** `1f08557` (réservation atomique + MessageBus timeout), `9c0d4db` (SSRF guard + API security + contrats adaptateurs).
+- **Réservation atomique :** `SqliteStore.try_reserve_task` (UPDATE conditionnel en une transaction SQLite, rollback si agent BUSY). `OrchestratorEngine` refuse `IN_PROGRESS` et utilise ce point unique.
+- **MessageBus :** handler dans thread worker, `join(timeout_seconds)` ; parent seul écrit l'état → un handler tardif ne peut pas écraser `TIMED_OUT`.
+- **SSRF :** `endpoint_validator.validate_endpoint` + `_NoRedirectHandler`. Loopback uniquement pour Ollama/DeepSeek Harness. Redirections HTTP refusées.
+- **API security :** `_check_origin()` (CSRF), `Content-Type: application/json` requis, validation `endpoint` sur `POST /api/models`.
+- **Contrats adaptateurs :** `supports_cancellation=False` pour les adaptateurs HTTP ; `structured_schema` transmis aux fournisseurs qui le supportent.
+- **Validation réelle (ce commit doc) :** `python -m pytest -v tests` → 73 passed in 15.30s
+- **Doc cleanup :** corrigé les variables PowerShell non résolues dans les entrées historiques, les concaténations de résumé et les préfixes tronqués (chemins, noms de branche). Preuves historiques conservées.
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
