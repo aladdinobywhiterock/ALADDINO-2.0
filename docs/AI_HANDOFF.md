@@ -237,3 +237,15 @@ Avant de céder la main, l'agent doit :
 - **Validation exécutée :** `python -m pytest -v tests` → 87 passed in 19.88s (avant ce commit doc).
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
 - **Limites :** `decided_by` déclaratif ; pas de session/CSRF token ; semaphore MessageBus ne tue pas les threads — refuse les nouveaux ; isolation processus DEV-008 PoC opt-in ; `supports_cancellation=False` sur HTTP adapters.
+### 2026-12-16 — PR-004 post-CI — régression IPv6 loopback + CI #35 verte — f7ebbdd
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** correction de la classification IPv6 ``::1`` (testé ``is_loopback`` avant ``is_reserved``). Validation locale 91 passed ; validation CI indépendante run #35 (2 jobs SUCCESS).
+- **Chronologie :**
+  - ``0bc4036`` — ajout des 3 tests IPv6 (allow_loopback ``::1``, link-local ``fe80::/10``, IPv4-mapped metadata), code non corrigé → CI #33 rouge (87 passed, 1 failed).
+  - ``f7ebbdd`` — fix ``src/aladdino/adapters/endpoint_validator.py`` : ordre ``loopback`` avant ``reserved``.
+- **Fichiers modifiés (commit ``f7ebbdd``) :** ``src/aladdino/adapters/endpoint_validator.py`` (+15/−16).
+- **Validation exécutée localement :** ``python -m pytest -v tests`` → **91 passed in 19.85s** (avant ce commit doc).
+- **Validation CI :** GitHub Actions run #35 sur ``f7ebbdd`` — ``Run pytest suite`` SUCCESS, ``Verify task handoff files`` SUCCESS.
+- **Commit / PR :** branche ``ai/PHASE-DEV-005-task-runtime`` ; PR #4 ouverte, non fusionnée ; ``main`` intacte (``a7b5207``).
+- **Limites inchangées :** ``decided_by`` déclaratif ; pas de session/CSRF token ; semaphore MessageBus ne tue pas les threads bloqués ; isolation processus DEV-008 PoC opt-in ; ``supports_cancellation=False`` sur HTTP adapters.
+- **Prochaine action recommandée :** décision humaine sur la fusion de PR #4 (aucune fusion effectuée).

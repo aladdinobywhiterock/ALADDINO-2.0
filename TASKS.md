@@ -279,3 +279,13 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Validation réelle (avant ce commit doc) :** `python -m pytest -v tests` → 87 passed in 19.88s
 - **Limites :** `decided_by` déclaratif ; pas de session/CSRF token (Origin+Content-Type seulement) ; semaphore MessageBus ne tue pas les threads bloqués — il refuse les nouveaux ; isolation processus DEV-008 PoC opt-in ; `supports_cancellation=False` sur HTTP adapters.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [x] PR-004 post-CI — régression IPv6 loopback + validation CI #35
+- **Statut :** DONE — branche ``ai/PHASE-DEV-005-task-runtime``, PR #4 ouverte, non fusionnée.
+- **Chronologie :**
+  - ``0bc4036`` — tests IPv6 ajoutés (``::1`` allow_loopback, link-local, IPv4-mapped metadata) mais **code non corrigé** : la CI #33 a échoué (87 passed, 1 failed — ``test_validate_endpoint_allows_loopback_when_asked`` : ``::1`` classé ``reserved`` par ``ipaddress``).
+  - ``f7ebbdd`` — vrai correctif : dans ``_is_ip_blocked``, ``ip.is_loopback`` est testé **avant** ``ip.is_reserved`` (Python classifie ``::1`` comme les deux). 15 insertions / 16 suppressions dans ``src/aladdino/adapters/endpoint_validator.py``.
+- **Validation locale (avant ce commit doc) :** ``python -m pytest -v tests`` → **91 passed in 19.85s**.
+- **Validation CI GitHub :** run **#35** sur ``f7ebbdd`` → 2 jobs SUCCESS (``Run pytest suite`` + ``Verify task handoff files``). Validation indépendante actée.
+- **Note :** ``TASKS.md:279`` (``87 passed in 19.88s``) décrit l'état après ``42e6c64`` avant les 3 tests IPv6 ; le décompte courant est **91**.
+- **Limites inchangées :** ``decided_by`` déclaratif ; pas de session/CSRF token ; semaphore MessageBus refuse les nouveaux handlers mais ne tue pas les threads bloqués ; isolation processus DEV-008 PoC opt-in ; ``supports_cancellation=False`` sur HTTP adapters.
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.

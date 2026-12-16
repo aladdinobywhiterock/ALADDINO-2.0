@@ -182,3 +182,11 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Corrections :** (1) politique réseau stricte — loopback conditionnel, RFC1918/link-local/multicast/reserved/metadata toujours refusés ; (2) DNS rebinding — `_do_pinned_request` connecte l'IP validée directement via `http.client` (Host + SNI préservés), adaptateurs épinglent ; (3) MessageBus borné — `Semaphore(max_handler_concurrency=8)`, refus explicite si saturation ; (4) test DNS patché `api.example.invalid` → 93.184.216.34.
 - **Validation réelle :** `python -m pytest -v tests` → 87 passed in 19.88s (avant ce commit doc).
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PR-004 — régression IPv6 loopback corrigée — f7ebbdd
+
+- **Branche :** ``ai/PHASE-DEV-005-task-runtime`` — PR #4 ouverte, non fusionnée.
+- **HEAD :** ``f7ebbdd`` (précédent : ``0bc4036``, avant : ``0364425``).
+- **Chronologie :** ``0bc4036`` a ajouté 3 tests IPv6 mais sans corriger ``_is_ip_blocked`` → CI #33 rouge (87 passed, 1 failed). ``f7ebbdd`` réordonne ``ip.is_loopback`` avant ``ip.is_reserved`` → les 3 tests passent.
+- **Validation locale (avant ce commit doc) :** ``python -m pytest -v tests`` → **91 passed in 19.85s**.
+- **Validation CI GitHub :** run **#35** sur ``f7ebbdd`` — 2 jobs SUCCESS (``Run pytest suite`` + ``Verify task handoff files``). Validation indépendante obtenue.
+- **Gouvernance :** ``main`` intacte (``a7b5207``) ; PR #4 non fusionnée.
