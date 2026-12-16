@@ -188,3 +188,11 @@ Avant de céder la main, l'agent doit :
 - **Validation exécutée :** aucune (pas de changement de code). Le job CI sera visible sur le prochain `synchronize` de PR #4.
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
 - **Prochaine action recommandée :** ouvrir PHASE-DEV-008 (isolation processus).
+### 2026-12-16 — PHASE-DEV-008 — PoC isolation processus — livré
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** PoC `isolation="process"` sur `OrchestratorEngine` : `ProcessPoolExecutor` + `_process_worker` top-level + `terminate()` sur timeout. Défaut `"thread"` inchangé. Lambda/closure → `FAILED` explicite.
+- **Fichiers modifiés :** `src/aladdino/orchestration/executor.py`, `tests/test_dev008_process_isolation.py`, `docs/DEV/EXECUTOR_ISOLATION.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → `44 passed` (rapporté ; 41 + 3 nouveaux).
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
+- **Limites :** pas de propagation d'événement coopératif au sous-processus ; pas de pool réutilisable ; mêmes droits OS ; handlers `server.py` non picklables sans refactor.
+- **Prochaine action recommandée :** revue humaine du diff DEV-008, puis décision sur la fusion éventuelle de PR #4.

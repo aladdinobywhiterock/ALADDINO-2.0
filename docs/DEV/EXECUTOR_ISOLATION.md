@@ -64,3 +64,17 @@ propre fin de socket. C'est la limite structurelle du modèle « thread ».
 - `src/aladdino/adapters/base.py` — `AdapterCancelledError`.
 - Tests : `tests/test_orchestration_engine.py` (timeout coopératif / non coopératif),
   `tests/test_dev007_cooperative_cancel.py` (ce commit).
+## PoC livré — PHASE-DEV-008 (`isolation="process"`)
+
+- Option `isolation` sur `OrchestratorEngine` : `"thread"` (défaut, comportement inchangé) ou `"process"`.
+- En mode `process` :
+  - `ProcessPoolExecutor(max_workers=1)` + worker top-level `_process_worker` (importe `module.handler` par nom).
+  - Handler requis : **top-level picklable**. Lambdas, closures et bound methods renvoient `ExecutionStatus.FAILED` avec un message explicite (pas de tentative de sérialisation).
+  - Sur timeout : `proc.terminate()` de chaque worker (via `pool._processes`), `future.cancel()`, `pool.shutdown(wait=False)`. La main est rendue en ~1–2 s côté Windows même si le handler dort 30 s.
+  - L'événement coopératif `current_cancellation_event()` n'est **pas** propagé au sous-processus (barrière mémoire par conception) ; c'est `terminate()` qui coupe.
+- Limites du PoC :
+  - Les handlers actuels de `server.py` sont des **closures** → inutilisables en mode `process` sans refactor en fonctions top-level picklables.
+  - Pas de pool réutilisable : chaque exécution crée un pool (coût spawn Windows ~100–500 ms).
+  - Le sous-processus tourne dans le même interpréteur Python (pas de sandbox OS) : il voit les mêmes variables d'environnement et le même disque.
+- Défaut (`thread`) : inchangé — `ThreadPoolExecutor` + annulation coopérative + agent `ERROR` + tâche `BLOCKED` sur timeout.
+- Tests : `tests/test_dev008_process_isolation.py` (3 tests : succès, terminaison effective, refus lambda).

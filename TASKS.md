@@ -206,3 +206,14 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Changement :** ajout d'un job `tests` dans `.github/workflows/ai-handoff-check.yml` (Python 3.12 + `pytest -v tests`).
 - **Note :** ce commit ne peut pas déclencher le job lui-même (le job tourne sur PR) ; la validation CI indépendante sera effective sur le prochain événement PR (`synchronize`).
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [x] PHASE-DEV-008 — PoC isolation processus (flag `isolation="process"`)
+- **Statut :** DONE (branche `ai/PHASE-DEV-005-task-runtime`, opt-in, défaut inchangé)
+- **Changements :**
+  - `OrchestratorEngine.__init__(..., isolation: str = "thread")` — valeurs `"thread"` / `"process"`.
+  - `_process_worker` top-level + `_run_in_process` : `ProcessPoolExecutor`, `proc.terminate()` sur timeout.
+  - Handlers non picklables (lambda/closure) → `FAILED` explicite.
+  - `docs/DEV/EXECUTOR_ISOLATION.md` : section PoC.
+- **Tests :** `tests/test_dev008_process_isolation.py` (3 tests).
+- **Résultat rapporté :** `python -m pytest -v tests` → `44 passed` (rapporté ; 41 + 3 nouveaux).
+- **Limites :** pas de propagation d'événement coopératif au sous-processus, pas de pool réutilisable, mêmes droits OS que le parent, handlers `server.py` non picklables sans refactor.
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.

@@ -46,6 +46,14 @@ def _invoke_handler(
     finally:
         _CANCELLATION_EVENT.reset(token)
 
+def _process_worker(module_name: str, func_name: str, task, agent):
+    """Top-level ProcessPoolExecutor entry point (picklable by construction)."""
+    import importlib
+
+    module = importlib.import_module(module_name)
+    handler = getattr(module, func_name)
+    return handler(task, agent)
+
 
 class DisallowedOperationError(PermissionError):
     """Raised when a task requests an operation not present in the typed allowlist."""
@@ -59,11 +67,15 @@ class OrchestratorEngine:
         store: SqliteStore,
         coordinator: MainLeadCoordinator | None = None,
         bus: MessageBus | None = None,
+        isolation: str = "thread",
     ) -> None:
+        if isolation not in ("thread", "process"):
+            raise ValueError(f"isolation invalide: {isolation!r} (attendu: 'thread' ou 'process')")
         self.store = store
         self.bus = bus or MessageBus(store)
         self.coordinator = coordinator or MainLeadCoordinator(store, bus=self.bus)
         self._handlers: dict[str, OperationHandler] = {}
+        self.isolation = isolation
 
     def register_operation(self, operation_id: str, handler: OperationHandler) -> None:
         """Register an explicitly allowed typed operation handler."""
@@ -126,25 +138,28 @@ class OrchestratorEngine:
         error_msg: str | None = None
         output: dict[str, Any] | None = None
 
-        cancel_event = threading.Event()
-        pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-        try:
-            future = pool.submit(_invoke_handler, handler, task, agent, cancel_event)
-            output = future.result(timeout=task.timeout_seconds)
-        except concurrent.futures.TimeoutError:
-            cancel_event.set()
-            future.cancel()
-            pool.shutdown(wait=False)
-            exec_status = ExecutionStatus.TIMED_OUT
-            error_msg = f"Timeout après {task.timeout_seconds}s"
-        except Exception as exc:
-            pool.shutdown(wait=True)
-            exec_status = ExecutionStatus.FAILED
-            error_msg = str(exc)
+        if self.isolation == "process":
+            exec_status, error_msg, output = self._run_in_process(handler, task, agent)
         else:
-            pool.shutdown(wait=True)
-        finally:
-            duration_ms = int((time.perf_counter() - t0) * 1000)
+            cancel_event = threading.Event()
+            pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+            try:
+                future = pool.submit(_invoke_handler, handler, task, agent, cancel_event)
+                output = future.result(timeout=task.timeout_seconds)
+            except concurrent.futures.TimeoutError:
+                cancel_event.set()
+                future.cancel()
+                pool.shutdown(wait=False)
+                exec_status = ExecutionStatus.TIMED_OUT
+                error_msg = f"Timeout après {task.timeout_seconds}s"
+            except Exception as exc:
+                pool.shutdown(wait=True)
+                exec_status = ExecutionStatus.FAILED
+                error_msg = str(exc)
+            else:
+                pool.shutdown(wait=True)
+
+        duration_ms = int((time.perf_counter() - t0) * 1000)
 
         self.store.record_execution(
             TaskExecution(
@@ -221,6 +236,50 @@ class OrchestratorEngine:
             target_id=task_id,
         )
         return failed_task
+
+    def _run_in_process(
+        self, handler: OperationHandler, task: TaskRecord, agent: AgentRecord
+    ) -> tuple[ExecutionStatus, str | None, dict[str, Any] | None]:
+        """Run a handler in a child process so it can be terminated on timeout.
+
+        Only top-level, picklable handlers are supported.  Lambdas, closures and
+        bound methods are rejected with a clear FAILED status instead of trying
+        to serialise.
+        """
+        module_name = getattr(handler, "__module__", None)
+        func_name = getattr(handler, "__name__", None)
+        if not module_name or not func_name or func_name == "<lambda>":
+            return (
+                ExecutionStatus.FAILED,
+                "Handler non picklable pour isolation=process "
+                f"(module={module_name!r}, name={func_name!r}); utiliser une fonction top-level.",
+                None,
+            )
+        pool = concurrent.futures.ProcessPoolExecutor(max_workers=1)
+        try:
+            future = pool.submit(_process_worker, module_name, func_name, task, agent)
+            output = future.result(timeout=task.timeout_seconds)
+            pool.shutdown(wait=True)
+            return ExecutionStatus.SUCCEEDED, None, output
+        except concurrent.futures.TimeoutError:
+            for proc in list(getattr(pool, "_processes", {}).values()):
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+            try:
+                future.cancel()
+            except Exception:
+                pass
+            pool.shutdown(wait=False)
+            return (
+                ExecutionStatus.TIMED_OUT,
+                f"Timeout après {task.timeout_seconds}s (processus tué)",
+                None,
+            )
+        except Exception as exc:
+            pool.shutdown(wait=True)
+            return ExecutionStatus.FAILED, str(exc), None
 
     def run_next(self) -> TaskRecord | None:
         """Pick the highest-priority TODO task and execute it."""
