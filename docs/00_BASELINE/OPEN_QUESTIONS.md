@@ -33,3 +33,11 @@ Toutes les réponses ci-dessous sont inconnues tant qu'une preuve ou une décisi
 ## Dépôt
 21. La PR #2 doit-elle être fusionnée après revue ? Elle est actuellement ouverte et non fusionnée.
 22. La protection de `main` doit être vérifiée par un administrateur GitHub ; l'intégration de lecture n'a pas accès à cet état.
+
+
+## Compléments issus de PHASE0-002
+
+23. Quel rôle prévu pour les réseaux virtuels VirtualBox Host-Only et WSL/Hyper-V observés sur le poste ? Sont-ils destinés à l'isolation locale, à des tests ou à un autre usage ?
+24. Existe-t-il des règles firewall Windows/WSL/VirtualBox qui autorisent ou interdisent les flux entre ces interfaces ? À documenter par une méthode autorisée, sans scan ni modification.
+25. Quel est le rôle exact de chacun des dépôts/dossiers frères `ALADDINO`, `ALADDINO 1.0`, `ORCHESTRATOR`, `SANDBOX` et répertoires de test ? Leur contenu reste non inspecté.
+26. Qui peut fournir une vérification administrateur de la protection effective de `main` et des règlesets GitHub ?
