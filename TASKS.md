@@ -124,3 +124,20 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
 - **Preuves :** `python -m pytest -v tests` (`20 passed in 2.92s`).
 - **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.
+
+## PHASE-DEV-005 / PHASE-DEV-006 — fiabilisation
+
+### [x] PHASE-DEV-005 — Vérification technique et intégration
+- **Statut :** DONE (branche dédiée, non fusionnée)
+- **Branche :** i/PHASE-DEV-005-task-runtime
+- **Commit :** 5c2d361
+- **Preuves :** python -m pytest -v tests (20 passed).
+- **Corrections :** approbation dérivée de operation_id côté serveur ; timeout du moteur borné sans prétendre tuer un thread Python.
+
+### [x] PHASE-DEV-006 — Fiabilisation de l'exécution et synchronisation documentaire
+- **Statut :** DONE (branche dédiée, non fusionnée)
+- **Branche :** i/PHASE-DEV-005-task-runtime
+- **Commit code/tests :** $h
+- **Preuves :** python -m pytest -v tests ($summary).
+- **Corrections :** événement d'annulation coopérative exposé aux handlers ; agent expiré mis en ERROR et non réutilisable ; contrôle d'approbation renforcé côté exécuteur ; tests de contournement API ajoutés.
+- **Limite :** un thread Python ne peut pas être tué ; l'isolation par processus reste une option future.

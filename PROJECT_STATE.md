@@ -67,3 +67,12 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Tests :** `python -m pytest -v tests` → `20 passed in 2.92s`.
 - **Prochaine tâche unique recommandée :** revue humaine, octroi des droits de push GitHub (le compte `Vronnie1990` a reçu `403` sur `aladdinobywhiterock/ALADDINO-2.0.git`) puis création/revue des PR séquentielles.
 - **Gouvernance :** `PHASE0-001` et `AUDIT-001` restent ouverts ; aucune fusion effectuée sur `main`.
+
+## Mise à jour PHASE-DEV-006 — 79049c7
+
+- **Branche courante :** i/PHASE-DEV-005-task-runtime
+- **Dernier commit code/tests :** $h
+- **Dernière tâche dev :** PHASE-DEV-006 — fiabilisation de l'exécution et synchronisation documentaire.
+- **Tests :** python -m pytest -v tests → $summary.
+- **Correction documentaire :** les mentions historiques de i/PHASE-DEV-004-web-ui et de 20 passed décrivent un état antérieur. L'état courant est celui de cette mise à jour ; les preuves historiques sont conservées.
+- **Gouvernance :** main intacte ; aucune PR fusionnée ; PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED.

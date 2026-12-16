@@ -128,3 +128,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-004-web-ui` (issue de `ai/PHASE-DEV-003-model-adapters`).
 - **Risques ou points d'attention :** push vers GitHub bloqué côté credentials locaux (`Vronnie1990` → `403`) ; les PR restent à pousser/ouvrir après authentification autorisée sur `aladdinobywhiterock/ALADDINO-2.0.git`.
 - **Prochaine action recommandée :** pousser les 4 branches `ai/PHASE-DEV-001`..`004` avec un compte autorisé, ouvrir les 4 PR séquentielles et soumettre à revue humaine / `MAIN-AUDIT`.
+
+### 2026-12-16 — PHASE-DEV-006 — DONE
+- **Agent / modèle :** DeepSeek Harness.
+- **Résumé :** fiabilisation des timeouts (annulation coopérative, agent expiré mis en ERROR et non réutilisable), renforcement de l'approbation humaine côté serveur et côté exécuteur, ajout de tests de non-contournement API.
+- **Fichiers modifiés :** src/aladdino/orchestration/executor.py, src/aladdino/api/server.py, 	ests/test_orchestration_engine.py, 	ests/test_api_and_ui.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
+- **Validation exécutée :** python -m pytest -v tests.
+- **Résultat / preuves :** $summary.
+- **Commit / PR :** branche i/PHASE-DEV-005-task-runtime, commit code/tests $h.
+- **Risques ou points d'attention :** un thread Python ne peut pas être tué ; l'agent expiré reste ERROR jusqu'à intervention/reprise explicite ; l'isolation par processus reste à étudier.
+- **Prochaine action recommandée :** revue humaine du diff et des tests, puis décision sur l'isolation par processus et la reprise des agents ERROR.
