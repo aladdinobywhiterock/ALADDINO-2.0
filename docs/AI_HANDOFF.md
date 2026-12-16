@@ -37,3 +37,14 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** commits d'initialisation sur `main` : `dd4ba67`, `84a9d68`, `3c2a0cd`, `71c1547`, `9003263`, `0c43823` ; workflow `ai-handoff-check.yml` : `16bab5a` ; mise à jour du journal : `14199a8`. Issue de départ : [#1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1).
 - **Risques ou points d'attention :** périmètre produit, stack et fonctionnalités encore inconnus.
 - **Prochaine action recommandée :** prendre `AUDIT-001` et recueillir les exigences du propriétaire.
+
+
+### 2026-12-16 — OPS-001 — DONE
+- **Agent / modèle :** ChatGPT (orchestration)
+- **Résumé :** correction d'une coquille de syntaxe dans la règle de clôture des tâches de `AGENTS.md`.
+- **Fichiers modifiés :** `AGENTS.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** vérification du texte avant/après ; aucun test produit exécuté ou requis pour cette correction documentaire.
+- **Résultat / preuves :** la consigne indique désormais correctement le statut `DONE`.
+- **Commit / PR :** branche `ai/OPS-001-fix-agent-instructions` ; PR à créer.
+- **Risques ou points d'attention :** les protections de fusion de `main` restent à vérifier/activer par le propriétaire.
+- **Prochaine action recommandée :** obtenir les réponses du propriétaire pour `AUDIT-001`, puis faire produire le brief produit par l'agent d'exécution désigné.
