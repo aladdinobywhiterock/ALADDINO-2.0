@@ -44,4 +44,4 @@ Chaque nouvelle tâche doit inclure un ID unique, un objectif, le périmètre, l
 - **Statut :** DONE
 - **Résultat :** correction de la syntaxe du statut `DONE` dans la procédure d'exécution de `AGENTS.md`.
 - **Validation :** contenu relu ; aucune suite de tests produit n'est concernée.
-- **Preuve :** branche `ai/OPS-001-fix-agent-instructions` ; PR à créer.
+- **Preuve :** branche `ai/OPS-001-fix-agent-instructions` ; [PR #2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2).
