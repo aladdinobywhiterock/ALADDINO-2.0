@@ -24,8 +24,6 @@ from .message_bus import MessageBus
 
 OperationHandler = Callable[[TaskRecord, AgentRecord], dict[str, Any]]
 
-NON_SENSITIVE_OPERATIONS = frozenset({"echo_analysis"})
-
 _CANCELLATION_EVENT: ContextVar[threading.Event | None] = ContextVar(
     "aladdino_cancellation_event", default=None
 )
@@ -91,8 +89,7 @@ class OrchestratorEngine:
                 f"Opération non autorisée (hors allowlist): {task.operation_id}"
             )
 
-        requires_gate = task.requires_human_approval or task.operation_id not in NON_SENSITIVE_OPERATIONS
-        if requires_gate and not self.coordinator._has_approved_gate(task_id):
+        if task.requires_human_approval and not self.coordinator._has_approved_gate(task_id):
             raise PermissionError(f"Approbation humaine requise pour {task_id}")
 
         if task.assigned_agent_id is None:
