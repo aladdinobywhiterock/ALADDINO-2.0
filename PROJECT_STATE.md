@@ -30,7 +30,7 @@
 2. `CHANGELOG_ALADDINO_2.0.md` — historique des modifications de conception.
 3. `AGENTS.md` — contrat de travail multi-IA.
 4. `TASKS.md` — registre canonique.
-5. `docs/00_BASELINE/` — livrables Phase 0.
+5. `docs/00_BASELINE/` — livrables Phase 0, dont `LOCAL_COLLECTION_TASK.md` pour DeepSeekHarness / Antigravity.
 6. `docs/AI_HANDOFF.md` — journal append-only.
 
 ## Limites d'autorisation
