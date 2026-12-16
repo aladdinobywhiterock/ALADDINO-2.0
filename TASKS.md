@@ -190,3 +190,14 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - Un handler non coopératif survit toujours au timeout (voir `docs/DEV/EXECUTOR_ISOLATION.md`).
   - Isolation processus : différée (PHASE-DEV-008 TODO conditionnel).
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [x] PR-004 review — correctif concurrence décision d'approbation
+- **Statut :** DONE (branche `ai/PHASE-DEV-005-task-runtime`, PR #4 ouverte, non fusionnée)
+- **Commit code/tests :** `539a639` — `fix(pr-004): atomic approval decision (PENDING->decided), 409 on concurrent/late decide`
+- **Correction :**
+  - `SqliteStore.try_decide_approval(...)` : `UPDATE approvals SET status=?, ... WHERE approval_id=? AND status='PENDING'` atomique, retourne `True` ssi `rowcount == 1`.
+  - `MainLeadCoordinator.decide_approval(...)` : si `existing.status != PENDING` → `ApprovalAlreadyDecidedError` ; sinon transition atomique ; si `not transitioned` → `ApprovalAlreadyDecidedError`. Exception remonte à l'API → `409`.
+  - Test de concurrence HTTP durci : exactement **1 × 200** et **5 × 409** sur 6 requêtes simultanées ; décision persistée et audit unique alignés sur le gagnant.
+  - Nouveau test unitaire `test_decide_approval_rejects_already_decided` (double décide direct → exception + état inchangé).
+- **Résultat rapporté :** `python -m pytest -v tests` → `41 passed in 9.24s` (exécuté sur `539a639` avant ce commit doc).
+- **Limites résiduelles inchangées :** `decided_by` déclaratif (aucune authentification), `RLock` intra-processus uniquement, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel), CI GitHub sans job pytest (le résultat reste rapporté).
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.

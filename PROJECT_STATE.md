@@ -118,3 +118,13 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
 - **Limites résiduelles :** `decided_by` déclaratif, `RLock` intra-processus uniquement, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel).
 - **Prochaine action recommandée :** revue humaine du diff `a16a748..07c1156`, puis décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.
+## Mise à jour PR-004 — atomicité décision — 539a639
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commit code/tests :** `539a639` — décision d'approbation atomique (`PENDING → decided`), `409` sur décision concurrente ou déjà traitée.
+- **Fichiers modifiés :** `src/aladdino/orchestration/coordinator.py`, `src/aladdino/storage/sqlite_store.py`, `tests/test_pr004_review_fixes.py` (+121/−8).
+- **Tests rapportés :** `python -m pytest -v tests` → `41 passed in 9.24s` (exécuté avant ce commit doc).
+- **Comportement concurrent :** sur 6 requêtes simultanées `/api/approvals/{id}/decide`, exactement 1 gagne (`200`), 5 reçoivent `409`. Décision persistée et audit `HUMAN_APPROVAL_DECIDED` correspondent au seul gagnant.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Limites résiduelles :** `decided_by` déclaratif, `RLock` intra-processus, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel), pas de job pytest en CI GitHub — le résultat reste rapporté, pas validé CI.
+- **Prochaine action recommandée :** revue humaine de `4fa94b0..539a639`, puis décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.

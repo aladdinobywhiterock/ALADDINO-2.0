@@ -173,3 +173,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime`, commit code/tests `07c1156` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
 - **Limites documentées :** `decided_by` non authentifié (déclaration client) ; `RLock` intra-processus uniquement ; thread Python non tuable ; isolation processus différée.
 - **Prochaine action recommandée :** revue humaine de `a16a748..07c1156`, décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.
+### 2026-12-16 — PR-004 review — atomicité décision — 539a639
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** décision d'approbation rendue atomique (`UPDATE ... WHERE status='PENDING'`), `ApprovalAlreadyDecidedError` remontée en `409`, test de concurrence HTTP durci (1 × 200, 5 × 409, audit unique), test unitaire du double décide.
+- **Fichiers modifiés :** `src/aladdino/orchestration/coordinator.py`, `src/aladdino/storage/sqlite_store.py`, `tests/test_pr004_review_fixes.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → `41 passed in 9.24s` (avant ce commit doc ; résultat rapporté, pas de job pytest en CI GitHub).
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime`, commit code/tests `539a639` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
+- **Limites documentées :** `decided_by` non authentifié ; `RLock` intra-processus ; thread Python non tuable ; isolation processus différée ; pas de validation CI indépendante.
+- **Prochaine action recommandée :** revue humaine de `4fa94b0..539a639`, décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.
