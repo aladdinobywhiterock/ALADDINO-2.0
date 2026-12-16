@@ -302,57 +302,74 @@ class OrchestratorEngine:
             )
             proc.start()
         except Exception as exc:
+            # Best-effort cleanup of a partially created queue.
+            try:
+                queue.close()  # type: ignore[has-type]
+            except Exception:
+                pass
             return (
                 ExecutionStatus.FAILED,
                 f"process start failed: {type(exc).__name__}: {exc}",
                 None,
             )
 
-        # Read queue FIRST: draining unblocks the child's feeder thread so it can exit
-        # even when the payload exceeds the pipe buffer (deadlock fix).
-        result = None
         try:
-            result = queue.get(timeout=task.timeout_seconds)
-        except Exception:
+            # Read queue FIRST: draining unblocks the child's feeder thread so it can exit
+            # even when the payload exceeds the pipe buffer (deadlock fix).
             result = None
+            try:
+                result = queue.get(timeout=task.timeout_seconds)
+            except Exception:
+                result = None
 
-        if result is None:
+            if result is None:
+                if proc.is_alive():
+                    proc.terminate()
+                    proc.join(timeout=2.0)
+                    if proc.is_alive():
+                        try:
+                            proc.kill()
+                        except Exception:
+                            pass
+                        proc.join(timeout=1.0)
+                    return (
+                        ExecutionStatus.TIMED_OUT,
+                        f"Timeout après {task.timeout_seconds}s (processus tué)",
+                        None,
+                    )
+                return (
+                    ExecutionStatus.FAILED,
+                    f"Worker terminé sans résultat (exitcode={proc.exitcode})",
+                    None,
+                )
+
+            # Result received — reap the child cleanly.
+            proc.join(timeout=2.0)
             if proc.is_alive():
                 proc.terminate()
-                proc.join(timeout=2.0)
+                proc.join(timeout=1.0)
                 if proc.is_alive():
                     try:
                         proc.kill()
                     except Exception:
                         pass
                     proc.join(timeout=1.0)
-                return (
-                    ExecutionStatus.TIMED_OUT,
-                    f"Timeout après {task.timeout_seconds}s (processus tué)",
-                    None,
-                )
-            return (
-                ExecutionStatus.FAILED,
-                f"Worker terminé sans résultat (exitcode={proc.exitcode})",
-                None,
-            )
 
-        # Result received — reap the child cleanly.
-        proc.join(timeout=2.0)
-        if proc.is_alive():
-            proc.terminate()
-            proc.join(timeout=1.0)
-            if proc.is_alive():
-                try:
-                    proc.kill()
-                except Exception:
-                    pass
-                proc.join(timeout=1.0)
-
-        ok, payload = result
-        if ok:
-            return (ExecutionStatus.SUCCEEDED, None, payload)
-        return (ExecutionStatus.FAILED, str(payload), None)
+            ok, payload = result
+            if ok:
+                return (ExecutionStatus.SUCCEEDED, None, payload)
+            return (ExecutionStatus.FAILED, str(payload), None)
+        finally:
+            # Explicit lifecycle: cancel any pending feeder then close the queue so FDs
+            # don't accumulate across repeated executions.
+            try:
+                queue.cancel_join_thread()
+            except Exception:
+                pass
+            try:
+                queue.close()
+            except Exception:
+                pass
 
     def run_next(self) -> TaskRecord | None:
         """Pick the highest-priority TODO task and execute it."""

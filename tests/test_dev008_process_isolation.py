@@ -1,4 +1,4 @@
-"""PHASE-DEV-008 — ProcessPoolExecutor isolation PoC (opt-in flag)."""
+"""PHASE-DEV-008 — multiprocessing.Process isolation PoC (opt-in flag)."""
 
 from __future__ import annotations
 
