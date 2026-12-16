@@ -45,6 +45,6 @@ Avant de céder la main, l'agent doit :
 - **Fichiers modifiés :** `AGENTS.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
 - **Validation exécutée :** vérification du texte avant/après ; aucun test produit exécuté ou requis pour cette correction documentaire.
 - **Résultat / preuves :** la consigne indique désormais correctement le statut `DONE`.
-- **Commit / PR :** branche `ai/OPS-001-fix-agent-instructions` ; PR à créer.
+- **Commit / PR :** branche `ai/OPS-001-fix-agent-instructions` ; [PR #2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2).
 - **Risques ou points d'attention :** les protections de fusion de `main` restent à vérifier/activer par le propriétaire.
 - **Prochaine action recommandée :** obtenir les réponses du propriétaire pour `AUDIT-001`, puis faire produire le brief produit par l'agent d'exécution désigné.
