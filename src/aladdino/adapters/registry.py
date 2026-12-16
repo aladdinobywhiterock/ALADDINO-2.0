@@ -90,8 +90,9 @@ class ModelRegistry:
         request: ModelRequest,
         *,
         fallback_model_ids: tuple[str, ...] = (),
+        external_cancel_event: threading.Event | None = None,
     ) -> ModelResponse:
-        cancel_ev = threading.Event()
+        cancel_ev = external_cancel_event if external_cancel_event is not None else threading.Event()
         self._cancel_events[request.request_id] = cancel_ev
         candidates = (request.model_id,) + fallback_model_ids
         last_error: Exception | None = None
@@ -142,9 +143,15 @@ def create_model_operation_handler(registry: ModelRegistry):
     """Create a typed OrchestratorEngine handler delegating safely to ModelRegistry."""
 
     def _handler(task: TaskRecord, agent: AgentRecord) -> dict[str, Any]:
+        from aladdino.adapters.base import AdapterCancelledError
+        from aladdino.orchestration.executor import current_cancellation_event
+
+        cancel_ev = current_cancellation_event()
         model_id = str(task.payload.get("model_id") or agent.model_id or "")
         if not model_id:
             raise AdapterUnavailableError(f"Aucun model_id spécifié pour {task.task_id}")
+        if cancel_ev is not None and cancel_ev.is_set():
+            raise AdapterCancelledError(f"Tâche annulée avant invocation: {task.task_id}")
         prompt = str(task.payload.get("prompt") or task.description)
         fallback = tuple(task.payload.get("fallback_model_ids") or ())
         req = ModelRequest(
@@ -154,7 +161,9 @@ def create_model_operation_handler(registry: ModelRegistry):
             structured_schema=task.payload.get("structured_schema"),
             timeout_seconds=int(task.timeout_seconds),
         )
-        resp = registry.invoke(req, fallback_model_ids=fallback)
+        resp = registry.invoke(req, fallback_model_ids=fallback, external_cancel_event=cancel_ev)
+        if cancel_ev is not None and cancel_ev.is_set():
+            raise AdapterCancelledError(f"Tâche annulée après invocation: {task.task_id}")
         return {
             "provider": resp.provider,
             "model_id": resp.model_id,
