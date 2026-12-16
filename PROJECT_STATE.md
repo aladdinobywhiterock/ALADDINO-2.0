@@ -81,3 +81,20 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **HEAD :** `961f211` sur `ai/PHASE-DEV-005-task-runtime` (poussé).
 - **Tests :** `python -m pytest -v tests` → `23 passed in 2.62s`.
 - **Note historique :** les sections PHASE-DEV-006 datées de `f7f3c57` référençaient `79049c7` et un compte de tests antérieur ; ce complément les corrige sans supprimer les preuves.
+## Mise à jour PHASE-DEV-007 — ca68c01
+
+- **Branche courante :** `ai/PHASE-DEV-005-task-runtime`
+- **HEAD poussé :** `ca68c01` (origin : `origin/ai/PHASE-DEV-005-task-runtime`)
+- **Dernière tâche dev :** PHASE-DEV-007 — annulation coopérative des handlers & décision documentée sur l'isolation processus.
+- **Commits de la phase :** `35631af` (registry), `2c01869` (server.py), `ca68c01` (tests + doc).
+- **Tests :** `python -m pytest -v tests` → `27 passed in 2.55s` (résultat rapporté ; aucune nouvelle exécution lors de cette synchro documentaire).
+- **Livrables :**
+  - `docs/DEV/PHASE-DEV-007.md` — brief.
+  - `docs/DEV/EXECUTOR_ISOLATION.md` — décision thread / process / subprocess, limites résiduelles.
+  - `tests/test_dev007_cooperative_cancel.py` — 4 tests coopératifs.
+- **Limites connues (documentées, non corrigées dans DEV-007) :**
+  - Thread non tuable : handler non coopératif survit au timeout ; agent `ERROR` + tâche `BLOCKED`.
+  - `urllib` ne consulte pas l'événement en cours de connexion.
+  - Isolation processus : **différée**, PoC non livré ; voir `EXECUTOR_ISOLATION.md` pour le déclencheur de révision.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 ouverte, non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Prochaine action recommandée :** revue humaine de `ffd4375..ca68c01`, puis décision sur PHASE-DEV-008 (isolation processus) et sur la reprise des agents `ERROR`.

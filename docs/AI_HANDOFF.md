@@ -146,3 +146,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** `961f211` sur `ai/PHASE-DEV-005-task-runtime`.
 - **Défauts résiduels :** (1) annulation coopérative non consommée par les handlers du serveur ; (2) appel direct à `engine.execute_task` sur tâche `requires_human_approval=False` non gaté (acceptable : API = façade externe) ; (3) docs référençaient `79049c7` (corrigé par ce complément).
 - **Prochaine action recommandée :** revue humaine du diff `5c2d361..961f211` et décision sur l'isolation par processus.
+### 2026-12-16 — PHASE-DEV-007 — DONE
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** extension de l'annulation coopérative aux handlers du serveur (`echo_analysis`, `sensitive_proposal`, `model_invoke` via `ModelRegistry.invoke(..., external_cancel_event=...)`) ; décision documentée de différer l'isolation processus.
+- **Fichiers modifiés :** `src/aladdino/adapters/registry.py`, `src/aladdino/api/server.py`, `tests/test_dev007_cooperative_cancel.py`, `docs/DEV/EXECUTOR_ISOLATION.md`, `docs/DEV/PHASE-DEV-007.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → `27 passed in 2.55s` (résultat rapporté, aucune nouvelle exécution lors de la synchro documentaire).
+- **Commits / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; `35631af`, `2c01869`, `ca68c01` ; PR #4 ouverte, non fusionnée.
+- **Limites documentées :** thread Python non tuable ; `urllib` ne consulte pas l'événement en cours de connexion ; isolation processus différée (déclencheur de révision dans `EXECUTOR_ISOLATION.md`).
+- **Prochaine action recommandée :** revue humaine de `ffd4375..ca68c01`, puis décision sur PHASE-DEV-008 (isolation processus) et reprise des agents `ERROR`.

@@ -147,3 +147,29 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Correctif :** gate d'approbation resserré aux tâches explicitement marquées `requires_human_approval=True`. L'API (`server.py:361`) dérive ce flag de `operation_id != "echo_analysis"`.
 - **Tests réels :** `python -m pytest -v tests` → `23 passed in 2.62s`.
 - **Limite :** un thread Python ne peut pas être tué ; `current_cancellation_event()` est exposé mais les handlers `echo_analysis` / `sensitive_proposal` / `model_invoke` ne le consultent pas encore.
+## PHASE-DEV-007 — Annulation coopérative des handlers & décision d'isolation
+
+### [x] PHASE-DEV-007 — Annulation coopérative + documentation isolation processus
+- **Statut :** DONE (branche dédiée, non fusionnée)
+- **Branche :** `ai/PHASE-DEV-005-task-runtime`
+- **HEAD final :** `ca68c01`
+- **Commits :**
+  - `35631af` — feat(dev-007) : `ModelRegistry.invoke(..., external_cancel_event=...)` + handler `model_invoke` consulte `current_cancellation_event()` avant/après invocation.
+  - `2c01869` — fix(dev-007) : handlers `echo_analysis` et `sensitive_proposal` de `AladdinoControlApp` consultent l'événement d'annulation.
+  - `ca68c01` — test(dev-007) : 4 tests coopératifs (`tests/test_dev007_cooperative_cancel.py`) + `docs/DEV/EXECUTOR_ISOLATION.md` + brief `docs/DEV/PHASE-DEV-007.md`.
+- **Critères d'acceptation :**
+  - [x] `current_cancellation_event()` consulté avant/après I/O dans les trois handlers API (`echo_analysis`, `sensitive_proposal`, `model_invoke`).
+  - [x] `ModelRegistry.invoke` accepte un événement externe et le propage aux adaptateurs (`cancel_event=cancel_ev`).
+  - [x] `docs/DEV/EXECUTOR_ISOLATION.md` : tableau comparatif thread / `ProcessPoolExecutor` / `subprocess` JSON + décision explicite.
+  - [x] Tests : `test_registry_invoke_honors_external_cancel_event`, `test_model_handler_raises_when_event_already_set`, `test_model_handler_propagates_event_to_registry`, `test_echo_and_sensitive_handlers_raise_when_event_set`.
+- **Preuves rapportées :** `python -m pytest -v tests` → `27 passed in 2.55s` (résultat rapporté, aucune nouvelle exécution dans cette synchro documentaire).
+- **Limites documentées (reportées) :**
+  - Un thread Python ne peut pas être tué : un handler non coopératif survit au timeout, mais l'agent passe en `ERROR` (quarantaine) et la tâche en `BLOCKED`.
+  - `urllib` ne consulte pas l'événement en cours de connexion ; atténuation par `timeout_seconds` court côté adaptateur.
+  - Isolation par processus (`ProcessPoolExecutor` / `subprocess` JSON) : **différée** — PoC non livré, décision argumentée dans `docs/DEV/EXECUTOR_ISOLATION.md`. Déclencheur de révision : handler bloquant > 2× `timeout_seconds` en ignorant l'événement.
+- **Agent / date :** DeepSeek Harness / utilisateur — 2026-12-16.
+
+### [ ] PHASE-DEV-008 — (proposée) Isolation processus conditionnelle
+- **Statut :** TODO / non planifiée.
+- **Condition d'ouverture :** un handler enregistré via `engine.register_operation` bloque > 2× `timeout_seconds` en ignorant `current_cancellation_event()`.
+- **Piste :** flag `isolation="process"` sur `OrchestratorEngine`, rendu des handlers picklables, test `p.terminate()`.
