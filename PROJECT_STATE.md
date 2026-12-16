@@ -156,3 +156,10 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Tests ajoutés :** large payload (2 MB), startup failure, identity mismatch.
 - **Résultat rapporté (exécuté avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PHASE-DEV-008 — finitions post-CI
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée (67 fichiers).
+- **Finitions :** fermeture explicite de la `multiprocessing.Queue` (`cancel_join_thread` + `close` dans un `finally`) sur tous les chemins (succès, timeout, échec spawn) ; docstring tests corrigée (plus de mention `ProcessPoolExecutor`).
+- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
+- **CI GitHub :** run n°26 — 2 jobs SUCCESS.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.

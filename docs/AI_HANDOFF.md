@@ -211,3 +211,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
 - **Limites :** pas de sandbox OS, pas de propagation de l'événement coopératif (terminate coupe), spawn ~200–500 ms, handlers `server.py` closures.
 - **Prochaine action recommandée :** revue humaine du diff, décision sur fusion PR #4.
+### 2026-12-16 — PHASE-DEV-008 — finitions post-CI
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** fermeture explicite de la `multiprocessing.Queue` (`cancel_join_thread` + `close` en `finally`) ; docstring tests sans `ProcessPoolExecutor`.
+- **Fichiers modifiés :** `src/aladdino/orchestration/executor.py`, `tests/test_dev008_process_isolation.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → vert (voir sortie)
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
+- **Limites :** pas de sandbox OS, pas de propagation de l'événement coopératif (terminate coupe), spawn ~200–500 ms, handlers `server.py` closures.
+- **Prochaine action recommandée :** revue globale de PR #4 (67 fichiers), sans nouvelle fonctionnalité.
