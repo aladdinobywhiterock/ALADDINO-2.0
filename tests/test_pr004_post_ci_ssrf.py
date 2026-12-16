@@ -179,3 +179,25 @@ def test_message_bus_default_max_concurrency_is_8(tmp_path):
     bus = MessageBus(store)
     assert bus._max_handler_concurrency == 8
     store.close()
+
+def test_ipv6_loopback_allowed_when_flag_set():
+    """Regression: ::1 must be allowed with allow_loopback=True (was reserved)."""
+    ok, reason = validate_endpoint("http://[::1]:11434/", allow_loopback=True)
+    assert ok, f"expected ok, got reason={reason}"
+    ok2, reason2 = validate_endpoint("http://[::1]:11434/", allow_loopback=False)
+    assert not ok2
+    assert "loopback" in reason2, reason2
+
+
+def test_ipv6_link_local_still_blocked():
+    """fe80::/10 must remain rejected regardless of allow_loopback."""
+    ok, reason = validate_endpoint("http://[fe80::1]/", allow_loopback=True)
+    assert not ok
+    assert "link_local" in reason or "reserved" in reason, reason
+
+
+def test_ipv6_mapped_ipv4_metadata_still_blocked():
+    """::ffff:169.254.169.254 (IPv4-mapped) must still be caught."""
+    ok, reason = validate_endpoint("http://[::ffff:169.254.169.254]/", allow_loopback=True)
+    assert not ok
+    assert "cloud_metadata" in reason or "link_local" in reason, reason
