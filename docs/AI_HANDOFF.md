@@ -74,6 +74,6 @@ Avant de céder la main, l'agent doit :
 - **Fichiers modifiés :** `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md`, `TASKS.md`, `PROJECT_STATE.md`, `OPEN_QUESTIONS.md`, `DECISIONS.md`, `ENVIRONMENT_INVENTORY.md`.
 - **Validation exécutée :** lecture des versions actuelles de ces fichiers sur la branche PR #3 et inspection des PR/issues ouvertes ; aucune commande locale ni benchmark exécuté.
 - **Résultat / preuves :** les constats matériels restent FACT_REPORTED ; topologie, réseau inter-nœuds, permissions, zones canoniques et sources de données restent UNKNOWN.
-- **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3 ; SHA à renseigner après commits de ce lot.
+- **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3 ; commit de création de la fiche de mission : `a33bfd9374eb94f3ea81fa6facefa703796ec4d1`.
 - **Risques ou points d'attention :** Antigravity et DeepSeekHarness partagent le même hôte/session selon le rapport ; leur indépendance technique n'est pas acquise. Aucun agent ne peut s'auto-approuver.
 - **Prochaine action recommandée :** transmettre la fiche `AGENT_HANDOFF_NEXT.md`, récupérer les rapports séparés, puis demander la revue MAIN-AUDIT.
