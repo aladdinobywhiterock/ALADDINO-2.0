@@ -98,3 +98,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-001-foundation` (créée depuis `ai/PHASE0-001-baseline-audit`).
 - **Risques ou points d'attention :** le compte Git local `Vronnie1990` n'a pas de droit d'écriture sur `aladdinobywhiterock/ALADDINO-2.0.git` (`403` au dry-run) ; les choix futurs multi-nœuds restent marqués `PROPOSAL`.
 - **Prochaine action recommandée :** exécuter `PHASE-DEV-002` (moteur central d'orchestration) sur une branche dédiée issue de `ai/PHASE-DEV-001-foundation`.
+
+### 2026-12-16 — PHASE-DEV-002 — DONE
+- **Agent / modèle :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High))
+- **Résumé :** implémentation du moteur central d'orchestration (domaine métier, FSM, persistance SQLite WAL + migrations v1/v2, reprise après redémarrage, `MainLeadCoordinator`, `OrchestratorEngine`, `MessageBus` corrélé, documentation et exemple local).
+- **Fichiers modifiés :** `src/aladdino/domain/{models,state_machine}.py`, `src/aladdino/storage/{migrations,sqlite_store}.py`, `src/aladdino/orchestration/{message_bus,coordinator,executor}.py`, `docs/DEV/ENGINE_INTERFACES.md`, `examples/run_local_orchestration.py`, `tests/test_{state_machine,persistence_migrations,orchestration_engine}.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` et `python examples/run_local_orchestration.py`.
+- **Résultat / preuves :** `13 passed in 1.41s` ; exécution locale bout en bout `T1 -> T2` avec 4 messages enregistrés.
+- **Commit / PR :** branche `ai/PHASE-DEV-002-orchestration-engine` (issue de `ai/PHASE-DEV-001-foundation`).
+- **Risques ou points d'attention :** moteur découplé des fournisseurs ; l'intégration réelle des modèles (`Ollama`, `DeepSeek Harness`, `Antigravity`, APIs distantes) est portée par `PHASE-DEV-003`.
+- **Prochaine action recommandée :** exécuter `PHASE-DEV-003` (couche d'intégration des modèles IA) sur une branche dédiée issue de `ai/PHASE-DEV-002-orchestration-engine`.

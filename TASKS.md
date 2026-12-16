@@ -85,3 +85,16 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
 - **Preuves :** `python -m pytest -v tests/test_foundation_smoke.py` (`3 passed in 0.71s`).
 - **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.
+
+### [x] PHASE-DEV-002 — Moteur central d'orchestration
+- **Statut :** DONE (sur branche dédiée, en attente de revue/PR)
+- **Dépendance :** `PHASE-DEV-001`
+- **Branche de travail :** `ai/PHASE-DEV-002-orchestration-engine` (créée depuis `ai/PHASE-DEV-001-foundation`).
+- **Critères d'acceptation :**
+  - [x] Domaine métier (`AgentRecord`, `TaskRecord`, `TaskExecution`, `MessageRecord`, `HumanApprovalRecord`) et FSM déterministe implémentés (`src/aladdino/domain/`).
+  - [x] Stockage SQLite WAL, migrations versionnées (`v1`, `v2`) et reprise après redémarrage implémentés (`src/aladdino/storage/`).
+  - [x] `MainLeadCoordinator`, `OrchestratorEngine` (allowlist, timeouts, retries, séparation `1M`/`2M`) et `MessageBus` corrélé implémentés (`src/aladdino/orchestration/`).
+  - [x] Documentation `docs/DEV/ENGINE_INTERFACES.md` et exemple `examples/run_local_orchestration.py` livrés.
+  - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
+- **Preuves :** `python -m pytest -v tests` (`13 passed in 1.41s`) et exécution `examples/run_local_orchestration.py`.
+- **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.

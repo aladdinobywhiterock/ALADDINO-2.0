@@ -62,7 +62,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 
 - **Branche de travail :** `ai/PHASE-DEV-001-foundation` (issue de `ai/PHASE0-001-baseline-audit` ; `main` intact).
 - **Stack retenue sur la base de l'existant inspecté :** Python `3.12.10` (`requires-python >= 3.10`), cœur bibliothèque standard + `pytest 9.1.1` (voir `docs/DEV/COMPONENT_INVENTORY.md` et `docs/DEV/ARCHITECTURE.md`).
-- **Dernière tâche dev terminée :** `PHASE-DEV-001` (squelette 6 couches `src/aladdino/`, config non sensible, documentation `docs/DEV/`, smoke tests `3 passed`).
-- **Tests :** `python -m pytest -v tests/test_foundation_smoke.py` → `3 passed in 0.71s`.
-- **Prochaine tâche unique recommandée :** `PHASE-DEV-002` — Moteur central d'orchestration (sur branche dédiée issue de `ai/PHASE-DEV-001-foundation`).
-- **Gouvernance :** `PHASE0-001` et `AUDIT-001` restent ouverts ; le push GitHub depuis ce poste dépend des droits du compte Git configuré (`403` observé pour `Vronnie1990` lors du dry-run initial).
+- **Dernière tâche dev terminée :** `PHASE-DEV-002` — Moteur central d'orchestration (`domain`, `storage` SQLite WAL + migrations, `orchestration` coordinateur/exécuteur/bus).
+- **Branche courante :** `ai/PHASE-DEV-002-orchestration-engine` (issue de `ai/PHASE-DEV-001-foundation`).
+- **Tests :** `python -m pytest -v tests` → `13 passed in 1.41s` (`test_foundation_smoke.py`, `test_state_machine.py`, `test_persistence_migrations.py`, `test_orchestration_engine.py`).
+- **Prochaine tâche unique recommandée :** `PHASE-DEV-003` — Couche d'intégration des modèles IA (sur branche dédiée issue de `ai/PHASE-DEV-002-orchestration-engine`).
+- **Gouvernance :** `PHASE0-001` et `AUDIT-001` restent ouverts ; aucune fusion effectuée sur `main`.
