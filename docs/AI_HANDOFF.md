@@ -57,3 +57,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3.
 - **Risques ou points d'attention :** ne pas transmettre de secret ; ne pas lancer de benchmark ou modification de configuration.
 - **Prochaine action recommandée :** faire exécuter la mission de collecte en lecture seule par les agents locaux et remettre le rapport à MAIN-LEAD.
+
+### 2026-12-16 — PHASE0-001 — rapport local Antigravity reçu
+- **Agent / modèle :** rapport produit par Antigravity ; consolidation par MAIN-LEAD.
+- **Résumé :** collecte factuelle déclarée en lecture seule sur un poste Windows 11 Famille ; aucun changement local, installation, ouverture de port ou benchmark déclaré.
+- **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md`, `ENVIRONMENT_INVENTORY.md`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Validation exécutée :** le rapport fourni a été structuré dans le dépôt de travail ; PR #2 et #3 contrôlées comme ouvertes/non fusionnées et mergeable au moment de la vérification.
+- **Résultat / preuves :** Windows 11, i7-10750H, 31,77 GB RAM, RTX 2070 Max-Q 8 GiB ; Antigravity, DeepSeek Harness et Ollama cohabitent sur le même hôte ; 1,4 GB RAM libre au relevé ; workloads non mesurés ; sources de données non vérifiées.
+- **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3.
+- **Risques ou points d'attention :** données de collecte rapportées, non reproduites indépendamment ; PC-A reste une proposition ; isolation, réseau, sources et zones canoniques inconnus ; pas de merge autorisé.
+- **Prochaine action recommandée :** MAIN-AUDIT reproduit les constats non sensibles et le propriétaire tranche les décisions de topologie et de gouvernance.
