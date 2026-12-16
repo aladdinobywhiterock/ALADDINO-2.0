@@ -17,11 +17,12 @@
 ## Reprise
 
 - **Tâche active :** `PHASE0-001` — audit de baseline et collecte des preuves locales.
-- **Prochaine action :** faire exécuter l'inventaire local en lecture seule par DeepSeekHarness / Antigravity, puis faire une revue MAIN-AUDIT.
+- **Dernier apport :** rapport Antigravity sur un poste Windows 11 ; voir `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md`.
+- **Prochaine action :** revue MAIN-AUDIT, confirmation de la topologie et collecte des inconnues (réseau, isolation, sources de données, zones canoniques).
 - **Phase actuelle :** Phase 0, IN_PROGRESS.
 - **Phase 1 :** BLOCKED jusqu'à validation des critères de sortie Phase 0.
 - **Tests :** aucun test applicatif exécuté ; aucun code applicatif présent dans l'arborescence main inspectée.
-- **Risques :** topologie PC, OS, ressources, interfaces de modèles, réseau, permissions et sources de données restent non vérifiés.
+- **Risques :** un seul poste observé ; Antigravity et DeepSeek Harness partagent hôte/session ; 1,4 GB de RAM libre au relevé (instantané) ; topologie, isolation, réseau, permissions et sources de données restent incomplets.
 - **GitHub :** protections de main non vérifiées (lecture API refusée à l'intégration). Ne pas prétendre que main est protégée.
 
 ## Fichiers de référence
