@@ -18,7 +18,7 @@
 
 - **Tâche active :** `PHASE0-001` — audit de baseline et collecte des preuves locales.
 - **Dernier apport :** rapport Antigravity sur un poste Windows 11 ; voir `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md`.
-- **Prochaine action :** revue MAIN-AUDIT, confirmation de la topologie et collecte des inconnues (réseau, isolation, sources de données, zones canoniques).
+- **Prochaine action :** vérification indépendante des constats locaux, clarification de la topologie, revue MAIN-AUDIT et décisions humaines.
 - **Phase actuelle :** Phase 0, IN_PROGRESS.
 - **Phase 1 :** BLOCKED jusqu'à validation des critères de sortie Phase 0.
 - **Tests :** aucun test applicatif exécuté ; aucun code applicatif présent dans l'arborescence main inspectée.
@@ -37,3 +37,11 @@
 ## Limites d'autorisation
 
 Le travail actuellement engagé porte sur audit, documentation et préparation de PR. Aucune installation, migration, modification des PC, ouverture réseau, création de secret, transaction, merge ou mise en production n'est autorisée par défaut. Toute opération réservée exige un GO humain spécifique et conforme à la roadmap.
+
+## Mise à jour de coordination — 2026-12-16
+
+- Le rapport Antigravity reste une **collecte rapportée** : les sorties brutes ne sont pas jointes et la reproduction indépendante n'est pas terminée.
+- Le PC Windows décrit est un **poste observé**, pas encore un PC-A officiellement désigné.
+- Les rôles PC-A / PC-B / PC-C, l'existence d'autres machines, le réseau inter-nœuds et la séparation staging/canonique restent UNKNOWN.
+- PR #3 reste une proposition de documentation ouverte ; PR #2 reste ouverte ; aucune fusion ni modification de `main` n'est autorisée par cette mise à jour.
+- **Action suivante unique :** exécuter la fiche `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md` en lecture seule, puis faire relire les preuves par MAIN-AUDIT.
