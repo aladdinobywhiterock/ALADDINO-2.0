@@ -13,3 +13,7 @@
 | DEC-0009 | Existence et rôles PC-B / PC-C | UNKNOWN | Aucun inventaire vérifié à ce jour | Rapport indépendant et inventaires des autres nœuds éventuels |
 
 Les propositions de conception ne deviennent des décisions approuvées qu'après enregistrement de l'autorité, date, portée et preuve d'approbation.
+
+
+| DEC-0010 | Reproduction de l'inventaire du poste Windows | REPORTED_TO_MAIN_AUDIT | Une seconde collecte Antigravity a reproduit les principaux constats matériels, logiciels, disques et routes ; preuves expurgées consignées dans PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md. Pas encore de revue indépendante. | Rapport PHASE0-002 ; contre-vérification DeepSeekHarness et revue MAIN-AUDIT à obtenir |
+| DEC-0011 | WSL/Hyper-V et VirtualBox comme mécanisme d'isolation ALADDINO | UNKNOWN | Interfaces et routes virtuelles présentes, mais leur finalité et leur configuration de sécurité ne sont pas établies. | Réponse propriétaire et inventaire autorisé |
