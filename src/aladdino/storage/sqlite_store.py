@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import sqlite3
+import threading
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -29,20 +31,38 @@ from aladdino.domain.state_machine import (
 from .migrations import apply_migrations
 
 
+def _synchronized(method):
+    """Serialize access to the shared SQLite connection across ThreadingHTTPServer threads."""
+    @functools.wraps(method)
+    def _inner(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return _inner
+
+
 class SqliteStore:
-    """Thread-safe SQLite repository with WAL persistence and versioned migrations."""
+    """Thread-safe SQLite repository with WAL persistence and versioned migrations.
+
+    A reentrant ``threading.RLock`` serializes every public method that touches
+    the shared ``sqlite3.Connection``.  ``check_same_thread=False`` only
+    disables Python's same-thread check; it does **not** guarantee transactional
+    safety across threads.
+    """
 
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
         if str(self.db_path) != ":memory:":
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
         self._conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self.applied_migrations = apply_migrations(self._conn)
 
+    @_synchronized
     def close(self) -> None:
         self._conn.close()
 
+    @_synchronized
     def schema_versions(self) -> list[int]:
         rows = self._conn.execute(
             "SELECT version FROM schema_migrations ORDER BY version ASC"
@@ -51,6 +71,7 @@ class SqliteStore:
 
     # --- Audit trail ---
 
+    @_synchronized
     def record_audit(
         self,
         event_type: str,
@@ -67,6 +88,7 @@ class SqliteStore:
                 (event_type, actor, target_id, json.dumps(detail, sort_keys=True), utc_now_iso()),
             )
 
+    @_synchronized
     def list_audit_events(self, limit: int = 100) -> list[dict[str, Any]]:
         rows = self._conn.execute(
             "SELECT * FROM audit_events ORDER BY event_id DESC LIMIT ?",
@@ -86,6 +108,7 @@ class SqliteStore:
 
     # --- Agents ---
 
+    @_synchronized
     def upsert_agent(self, agent: AgentRecord) -> AgentRecord:
         with self._conn:
             self._conn.execute(
@@ -125,16 +148,19 @@ class SqliteStore:
             )
         return self.get_agent(agent.agent_id)  # type: ignore[return-value]
 
+    @_synchronized
     def get_agent(self, agent_id: str) -> AgentRecord | None:
         row = self._conn.execute(
             "SELECT * FROM agents WHERE agent_id = ?", (agent_id,)
         ).fetchone()
         return self._row_to_agent(row) if row else None
 
+    @_synchronized
     def list_agents(self) -> list[AgentRecord]:
         rows = self._conn.execute("SELECT * FROM agents ORDER BY agent_id ASC").fetchall()
         return [self._row_to_agent(r) for r in rows]
 
+    @_synchronized
     def update_agent_status(
         self, agent_id: str, status: AgentStatus, last_error: str | None = None
     ) -> AgentRecord:
@@ -152,6 +178,7 @@ class SqliteStore:
 
     # --- Tasks ---
 
+    @_synchronized
     def create_task(self, task: TaskRecord) -> TaskRecord:
         existing_deps = self._all_dependencies_map()
         for dep_id in task.depends_on:
@@ -200,6 +227,7 @@ class SqliteStore:
                 )
         return self.get_task(task.task_id)  # type: ignore[return-value]
 
+    @_synchronized
     def get_task(self, task_id: str) -> TaskRecord | None:
         row = self._conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
         if not row:
@@ -207,6 +235,7 @@ class SqliteStore:
         deps = self._get_dependencies(task_id)
         return self._row_to_task(row, deps)
 
+    @_synchronized
     def list_tasks(self, status: TaskStatus | None = None) -> list[TaskRecord]:
         if status is not None:
             rows = self._conn.execute(
@@ -220,6 +249,7 @@ class SqliteStore:
         deps_map = self._all_dependencies_map()
         return [self._row_to_task(r, deps_map.get(r["task_id"], ())) for r in rows]
 
+    @_synchronized
     def update_task(
         self,
         task_id: str,
@@ -274,6 +304,7 @@ class SqliteStore:
 
     # --- Executions ---
 
+    @_synchronized
     def record_execution(self, execution: TaskExecution) -> None:
         with self._conn:
             self._conn.execute(
@@ -305,6 +336,7 @@ class SqliteStore:
                 ),
             )
 
+    @_synchronized
     def list_executions(self, task_id: str | None = None) -> list[TaskExecution]:
         if task_id is not None:
             rows = self._conn.execute(
@@ -335,6 +367,7 @@ class SqliteStore:
 
     # --- Messages ---
 
+    @_synchronized
     def save_message(self, msg: MessageRecord) -> None:
         with self._conn:
             self._conn.execute(
@@ -364,6 +397,7 @@ class SqliteStore:
                 ),
             )
 
+    @_synchronized
     def list_messages(self, correlation_id: str | None = None) -> list[MessageRecord]:
         if correlation_id is not None:
             rows = self._conn.execute(
@@ -394,6 +428,7 @@ class SqliteStore:
 
     # --- Human Approvals ---
 
+    @_synchronized
     def save_approval(self, approval: HumanApprovalRecord) -> HumanApprovalRecord:
         with self._conn:
             self._conn.execute(
@@ -424,12 +459,14 @@ class SqliteStore:
             )
         return self.get_approval(approval.approval_id)  # type: ignore[return-value]
 
+    @_synchronized
     def get_approval(self, approval_id: str) -> HumanApprovalRecord | None:
         row = self._conn.execute(
             "SELECT * FROM approvals WHERE approval_id = ?", (approval_id,)
         ).fetchone()
         return self._row_to_approval(row) if row else None
 
+    @_synchronized
     def list_approvals(self) -> list[HumanApprovalRecord]:
         rows = self._conn.execute(
             "SELECT * FROM approvals ORDER BY created_at DESC"
@@ -438,6 +475,7 @@ class SqliteStore:
 
     # --- Model Configs ---
 
+    @_synchronized
     def upsert_model_config(self, cfg: dict[str, Any]) -> None:
         with self._conn:
             self._conn.execute(
@@ -474,6 +512,7 @@ class SqliteStore:
                 ),
             )
 
+    @_synchronized
     def list_model_configs(self) -> list[dict[str, Any]]:
         rows = self._conn.execute("SELECT * FROM model_configs ORDER BY model_id ASC").fetchall()
         return [
@@ -495,6 +534,7 @@ class SqliteStore:
 
     # --- Helpers ---
 
+    @_synchronized
     def _get_dependencies(self, task_id: str) -> tuple[str, ...]:
         rows = self._conn.execute(
             "SELECT depends_on_task_id FROM task_dependencies WHERE task_id = ? ORDER BY depends_on_task_id",
@@ -502,6 +542,7 @@ class SqliteStore:
         ).fetchall()
         return tuple(str(r["depends_on_task_id"]) for r in rows)
 
+    @_synchronized
     def _all_dependencies_map(self) -> dict[str, tuple[str, ...]]:
         rows = self._conn.execute(
             "SELECT task_id, depends_on_task_id FROM task_dependencies ORDER BY depends_on_task_id"

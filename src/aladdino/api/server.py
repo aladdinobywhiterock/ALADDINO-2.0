@@ -361,16 +361,20 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                 deps = tuple(body.get("depends_on") or ())
                 caps = tuple(body.get("required_capabilities") or ())
                 pref_role = AgentRole(body["preferred_role"]) if body.get("preferred_role") else None
+                op_id = str(body.get("operation_id") or "echo_analysis")
+                server_required_approval = op_id not in ("echo_analysis",)
+                client_requested_approval = body.get("requires_human_approval") is True
+                requires_approval = server_required_approval or client_requested_approval
                 created = self.app.coordinator.create_task(
                     title=str(body["title"]),
                     description=str(body.get("description") or ""),
-                    operation_id=str(body.get("operation_id") or "echo_analysis"),
+                    operation_id=op_id,
                     priority=int(body.get("priority", 50)),
                     required_capabilities=caps,
                     preferred_role=pref_role,
                     depends_on=deps,
                     payload=body.get("payload") or {},
-                    requires_human_approval=(str(body.get("operation_id") or "echo_analysis") not in ("echo_analysis",)),
+                    requires_human_approval=requires_approval,
                     is_demo=bool(body.get("is_demo", False)),
                 )
                 self._send_json(201, {"task": created, "stage": "PROPOSITION"})
@@ -412,13 +416,30 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                         {"error": "Confirmation humaine explicite requise (confirm=true)"},
                     )
                     return
+                approved_raw = body.get("approved")
+                if not isinstance(approved_raw, bool):
+                    self._send_json(
+                        400,
+                        {"error": "approved doit être un booléen JSON (true/false), pas une chaîne ni un nombre"},
+                    )
+                    return
                 updated = self.app.coordinator.decide_approval(
                     approval_id,
-                    approved=bool(body["approved"]),
+                    approved=approved_raw,
                     decided_by=str(body.get("decided_by") or "HUMAIN"),
                     note=str(body.get("note") or ""),
                 )
-                self._send_json(200, {"approval": updated, "stage": "VALIDATION"})
+                self._send_json(
+                    200,
+                    {
+                        "approval": updated,
+                        "stage": "VALIDATION",
+                        "notice": (
+                            "decided_by n'est pas authentifié — c'est une déclaration client, "
+                            "pas une identité vérifiée."
+                        ),
+                    },
+                )
                 return
 
             self._send_json(404, {"error": "Endpoint POST inconnu"})
