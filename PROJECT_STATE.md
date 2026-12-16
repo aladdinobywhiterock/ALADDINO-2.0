@@ -1,32 +1,38 @@
 # ALADDINO 2.0 — État du projet
 
-> Résumé de reprise inter-IA. Lire ce fichier après `AGENTS.md`. Garder ce document court : il pointe vers le registre et le journal au lieu de recopier leur contenu.
+> Résumé de reprise inter-IA. La roadmap maître et le registre des tâches restent les références détaillées.
 
-## État vérifié
+## État vérifié au 2026-12-16
 
 - **Dépôt :** `aladdinobywhiterock/ALADDINO-2.0`
-- **Branche de référence :** `main`
-- **État initial observé le :** 2026-12-16
-- **Contenu initial :** dépôt quasiment vide ; seul `README.md` existait avec le titre du projet.
-- **Fonctionnalités produit :** aucune fonctionnalité vérifiée à ce stade.
-- **Stack technique :** non déterminée ; ne pas en supposer une.
+- **Branche par défaut :** `main`
+- **Branche de travail actuelle :** `ai/PHASE0-001-baseline-audit`
+- **HEAD main observé avant ce lot :** `a7b52078b842d55677f560836d28ee64f699b19e`
+- **PR #2 :** ouverte, non fusionnée.
+- **Code applicatif sur main :** aucun code ou manifeste applicatif repéré dans l'arborescence inspectée.
+- **Stack :** non déterminée.
+- **Roadmap :** v2.0.0 fournie par le propriétaire ; statut PROPOSITION / NON APPROUVÉE.
+- **Changelog :** v2.0.0 fourni par le propriétaire ; statut PROPOSITION / NON APPROUVÉE.
 
 ## Reprise
 
-- **Dernière tâche produit terminée :** aucune.
-- **Tâche active :** aucune.
-- **Prochaine tâche recommandée :** `AUDIT-001` — [issue #1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1), recueillir les objectifs, utilisateurs, parcours et exigences avant de choisir une architecture.
-- **Contrôle PR :** workflow `.github/workflows/ai-handoff-check.yml` créé ; il exige la mise à jour des trois fichiers de transmission dans chaque PR. Pour bloquer réellement les fusions, activer les protections de branche/règles GitHub et exiger le check `AI handoff checklist / Verify task handoff files`. Aucun ruleset n'est actuellement listé par l'API GitHub ; la lecture des protections de branche est refusée à l'intégration, donc leur état n'a pas pu être confirmé ni modifié.
-- **Tests :** aucun test de projet disponible/identifié à l'initialisation.
-- **Blocages / décisions attendues :** le périmètre fonctionnel du produit doit être confirmé par le propriétaire du projet.
+- **Tâche active :** `PHASE0-001` — audit de baseline et collecte des preuves locales.
+- **Prochaine action :** faire exécuter l'inventaire local en lecture seule par DeepSeekHarness / Antigravity, puis faire une revue MAIN-AUDIT.
+- **Phase actuelle :** Phase 0, IN_PROGRESS.
+- **Phase 1 :** BLOCKED jusqu'à validation des critères de sortie Phase 0.
+- **Tests :** aucun test applicatif exécuté ; aucun code applicatif présent dans l'arborescence main inspectée.
+- **Risques :** topologie PC, OS, ressources, interfaces de modèles, réseau, permissions et sources de données restent non vérifiés.
+- **GitHub :** protections de main non vérifiées (lecture API refusée à l'intégration). Ne pas prétendre que main est protégée.
 
-## Fichiers de pilotage
+## Fichiers de référence
 
-1. `AGENTS.md` — règles obligatoires pour toutes les IA.
-2. `TASKS.md` — registre canonique des tâches et checklist.
-3. `docs/AI_HANDOFF.md` — journal append-only des transmissions.
-4. `.github/PULL_REQUEST_TEMPLATE.md` — contrôle des PR.
+1. `ROADMAP_ALADDINO_2.0.md` — roadmap maître (proposition).
+2. `CHANGELOG_ALADDINO_2.0.md` — historique des modifications de conception.
+3. `AGENTS.md` — contrat de travail multi-IA.
+4. `TASKS.md` — registre canonique.
+5. `docs/00_BASELINE/` — livrables Phase 0.
+6. `docs/AI_HANDOFF.md` — journal append-only.
 
-## Règle de mise à jour
+## Limites d'autorisation
 
-À chaque tâche terminée ou bloquée, mettre à jour ce résumé et le journal. Ne pas marquer une tâche terminée sur la seule base d'une intention ou d'une modification non vérifiée.
+Le travail actuellement engagé porte sur audit, documentation et préparation de PR. Aucune installation, migration, modification des PC, ouverture réseau, création de secret, transaction, merge ou mise en production n'est autorisée par défaut. Toute opération réservée exige un GO humain spécifique et conforme à la roadmap.
