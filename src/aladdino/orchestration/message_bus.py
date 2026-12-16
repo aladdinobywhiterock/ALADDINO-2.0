@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
@@ -58,24 +59,63 @@ class MessageBus:
         if handler is None:
             return msg
 
-        try:
-            handler(msg)
-        except TimeoutError as exc:
-            failed = MessageRecord(
-                **{**msg.__dict__, "status": MessageStatus.TIMED_OUT, "error_detail": str(exc)}
-            )
-            self.store.save_message(failed)
-            return failed
-        except Exception as exc:
-            failed = MessageRecord(
-                **{**msg.__dict__, "status": MessageStatus.FAILED, "error_detail": str(exc)}
-            )
-            self.store.save_message(failed)
-            return failed
+        # Run the handler in a worker thread so timeout_seconds is enforced even
+        # when the handler blocks.  Only this method writes to the DB, so a late
+        # completion of the thread cannot overwrite a TIMED_OUT state.
+        outcome: dict[str, Any] = {"status": None, "error": None}
 
-        delivered = MessageRecord(**{**msg.__dict__, "status": MessageStatus.DELIVERED})
-        self.store.save_message(delivered)
-        return delivered
+        def _run() -> None:
+            try:
+                handler(msg)
+                outcome["status"] = "delivered"
+            except TimeoutError as exc:
+                outcome["status"] = "timed_out"
+                outcome["error"] = str(exc)
+            except Exception as exc:
+                outcome["status"] = "failed"
+                outcome["error"] = str(exc)
+
+        worker = threading.Thread(target=_run, daemon=True)
+        worker.start()
+        worker.join(timeout=timeout_seconds)
+
+        if worker.is_alive():
+            # Handler is still blocked — mark TIMED_OUT and return immediately.
+            # The worker's eventual completion does NOT touch the store.
+            timed_out = MessageRecord(
+                **{
+                    **msg.__dict__,
+                    "status": MessageStatus.TIMED_OUT,
+                    "error_detail": f"Délai d'attente dépassé ({timeout_seconds}s); handler bloqué",
+                }
+            )
+            self.store.save_message(timed_out)
+            return timed_out
+
+        status = outcome.get("status")
+        if status == "delivered":
+            delivered = MessageRecord(**{**msg.__dict__, "status": MessageStatus.DELIVERED})
+            self.store.save_message(delivered)
+            return delivered
+        if status == "timed_out":
+            failed = MessageRecord(
+                **{
+                    **msg.__dict__,
+                    "status": MessageStatus.TIMED_OUT,
+                    "error_detail": outcome.get("error") or "Timeout handler",
+                }
+            )
+            self.store.save_message(failed)
+            return failed
+        failed = MessageRecord(
+            **{
+                **msg.__dict__,
+                "status": MessageStatus.FAILED,
+                "error_detail": outcome.get("error") or "Handler failed",
+            }
+        )
+        self.store.save_message(failed)
+        return failed
 
     def expire_timed_out_messages(self, now_iso: str | None = None) -> list[MessageRecord]:
         """Mark SENT messages past expires_at as TIMED_OUT."""

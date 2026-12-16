@@ -99,6 +99,8 @@ class OrchestratorEngine:
             return task
         if task.status == TaskStatus.BLOCKED:
             raise RuntimeError(f"Tâche {task_id} bloquée: {task.last_error or 'dépendances/approbation'}")
+        if task.status == TaskStatus.IN_PROGRESS:
+            raise RuntimeError(f"Tâche {task_id} déjà en cours d'exécution (IN_PROGRESS)")
 
         if task.operation_id not in self._handlers:
             raise DisallowedOperationError(
@@ -122,10 +124,13 @@ class OrchestratorEngine:
         started_at = utc_now_iso()
         t0 = time.perf_counter()
 
-        self.store.update_agent_status(agent.agent_id, AgentStatus.BUSY)
-        self.store.update_task(
-            task_id, status=TaskStatus.IN_PROGRESS, attempt_count=attempt, clear_error=True
-        )
+        # Atomic reservation: task TODO -> IN_PROGRESS + agent AVAILABLE -> BUSY in one txn.
+        if not self.store.try_reserve_task(task_id, agent.agent_id):
+            raise RuntimeError(
+                f"Réservation concurrente échouée pour task={task_id} / agent={agent.agent_id} "
+                "(tâche déjà IN_PROGRESS ou agent déjà BUSY)"
+            )
+        self.store.update_task(task_id, attempt_count=attempt, clear_error=True)
         self.store.record_execution(
             TaskExecution(
                 execution_id=exec_id,

@@ -161,6 +161,37 @@ class SqliteStore:
         return [self._row_to_agent(r) for r in rows]
 
     @_synchronized
+    def try_reserve_task(self, task_id: str, agent_id: str) -> bool:
+        """Atomically reserve a task for execution and lock its agent as BUSY.
+
+        Succeeds iff task is TODO and agent is AVAILABLE.  Both transitions happen
+        in one SQLite transaction; if the agent claim fails the task claim is rolled
+        back.  Returns True on success, False otherwise.
+        """
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE tasks SET status = ?, updated_at = ? "
+                "WHERE task_id = ? AND status = ?",
+                (TaskStatus.IN_PROGRESS.value, utc_now_iso(), task_id, TaskStatus.TODO.value),
+            )
+            if cur.rowcount != 1:
+                return False
+            cur2 = self._conn.execute(
+                "UPDATE agents SET status = ?, updated_at = ? "
+                "WHERE agent_id = ? AND status = ?",
+                (AgentStatus.BUSY.value, utc_now_iso(), agent_id, AgentStatus.AVAILABLE.value),
+            )
+            if cur2.rowcount != 1:
+                # Roll back the task claim so state stays coherent.
+                self._conn.execute(
+                    "UPDATE tasks SET status = ?, updated_at = ? "
+                    "WHERE task_id = ? AND status = ?",
+                    (TaskStatus.TODO.value, utc_now_iso(), task_id, TaskStatus.IN_PROGRESS.value),
+                )
+                return False
+        return True
+
+    @_synchronized
     def update_agent_status(
         self, agent_id: str, status: AgentStatus, last_error: str | None = None
     ) -> AgentRecord:
