@@ -154,12 +154,12 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
 - **Corrections :** (1) IPC drain-before-join (débloque payloads > pipe buffer) ; (2) try/except spawn + garde-fou exécuteur → FAILED/BLOCKED/AVAILABLE sans résidu ; (3) identité du handler vérifiée (`is not handler` → refus) ; (4) doc `EXECUTOR_ISOLATION.md` réécrite sans mentions ProcessPoolExecutor / `pool._processes`.
 - **Tests ajoutés :** large payload (2 MB), startup failure, identity mismatch.
-- **Résultat rapporté (exécuté avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
+- **Résultat rapporté (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s =============================
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
 ## Mise à jour PHASE-DEV-008 — finitions post-CI
 
 - **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée (67 fichiers).
 - **Finitions :** fermeture explicite de la `multiprocessing.Queue` (`cancel_join_thread` + `close` dans un `finally`) sur tous les chemins (succès, timeout, échec spawn) ; docstring tests corrigée (plus de mention `ProcessPoolExecutor`).
-- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
+- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s =============================
 - **CI GitHub :** run n°26 — 2 jobs SUCCESS.
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.

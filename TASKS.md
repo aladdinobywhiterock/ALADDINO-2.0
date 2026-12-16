@@ -235,7 +235,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - Terminaison en 3 paliers conservée (`terminate` → `join(2s)` → `kill` → `join(1s)`).
   - `EXECUTOR_ISOLATION.md` : réécrit sans mention résiduelle de ProcessPoolExecutor / pool._processes.
 - **Tests ajoutés :** `test_process_isolation_large_payload`, `test_process_startup_failure_clean_state`, `test_handler_identity_mismatch`.
-- **Résultat rapporté (exécuté juste avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
+- **Résultat rapporté (exécuté juste avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s =============================
 - **Limites inchangées :** pas de sandbox OS, pas de propagation de l'événement coopératif, spawn ~200–500 ms, handlers `server.py` closures → refactor requis pour `isolation="process"`.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
 ### [x] PHASE-DEV-008 — finitions (queue lifecycle + docstring)
@@ -244,6 +244,6 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - `_run_in_process` : bloc `finally` qui appelle `queue.cancel_join_thread()` puis `queue.close()` → plus d'accumulation de FDs/feeder threads sur exécutions répétées (succès, timeout, échec spawn).
   - Nettoyage best-effort de la queue en cas d'échec avant `proc.start()`.
   - Docstring `tests/test_dev008_process_isolation.py` : mention résiduelle `ProcessPoolExecutor` corrigée en `multiprocessing.Process`.
-- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → vert (voir sortie)
+- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s =============================
 - **CI GitHub :** run n°26 confirmé SUCCESS (jobs `Run pytest suite` et `Verify task handoff files`).
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
