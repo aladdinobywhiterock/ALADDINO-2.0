@@ -54,6 +54,8 @@ Ne pas parcourir tout le dépôt ni relire l'historique complet par défaut. Él
 - Ne jamais committer de clés API, tokens, mots de passe, fichiers `.env`, certificats privés ou données confidentielles.
 - Ne pas modifier les workflows, permissions, règles de sécurité ou protections GitHub pour les affaiblir.
 
+Le workflow `.github/workflows/ai-handoff-check.yml` vérifie dans chaque PR la présence de `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` dans le diff. Pour rendre ce contrôle bloquant avant fusion, un administrateur doit activer les protections de `main` et exiger le check `Verify task handoff files` dans les paramètres GitHub. Le fichier d'instructions seul n'est pas une barrière technique.
+
 ## 6. Qualité et honnêteté
 
 - Préserver les comportements existants sauf si la tâche demande explicitement de les modifier.
