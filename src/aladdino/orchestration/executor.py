@@ -99,16 +99,21 @@ class OrchestratorEngine:
         error_msg: str | None = None
         output: dict[str, Any] | None = None
 
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(handler, task, agent)
-                output = future.result(timeout=task.timeout_seconds)
+            future = pool.submit(handler, task, agent)
+            output = future.result(timeout=task.timeout_seconds)
         except concurrent.futures.TimeoutError:
+            future.cancel()
+            pool.shutdown(wait=False)
             exec_status = ExecutionStatus.TIMED_OUT
             error_msg = f"Timeout après {task.timeout_seconds}s"
         except Exception as exc:
+            pool.shutdown(wait=True)
             exec_status = ExecutionStatus.FAILED
             error_msg = str(exc)
+        else:
+            pool.shutdown(wait=True)
         finally:
             duration_ms = int((time.perf_counter() - t0) * 1000)
 
@@ -154,7 +159,7 @@ class OrchestratorEngine:
             return done_task
 
         # Failure or timeout: retry if attempts remain, otherwise BLOCKED
-        can_retry = attempt <= task.max_retries
+        can_retry = (attempt <= task.max_retries) and (exec_status != ExecutionStatus.TIMED_OUT)
         next_status = TaskStatus.TODO if can_retry else TaskStatus.BLOCKED
         failed_task = self.store.update_task(
             task_id,

@@ -358,7 +358,7 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                     preferred_role=pref_role,
                     depends_on=deps,
                     payload=body.get("payload") or {},
-                    requires_human_approval=bool(body.get("requires_human_approval", False)),
+                    requires_human_approval=(str(body.get("operation_id") or "echo_analysis") != "echo_analysis"),
                     is_demo=bool(body.get("is_demo", False)),
                 )
                 self._send_json(201, {"task": created, "stage": "PROPOSITION"})
