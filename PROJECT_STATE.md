@@ -143,3 +143,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Comportement :** sur timeout en mode `process`, le worker est `terminate()` → la main est rendue en ~1–2 s (vs 30 s de sleep dans le test).
 - **Limites :** pas de propagation de l'événement coopératif au sous-processus, pas de pool réutilisable, mêmes droits OS, handlers `server.py` restent des closures (inutilisables en process sans refactor).
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PHASE-DEV-008 — durcissement PoC (revue)
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Corrections revue :** (1) API publique `multiprocessing.Process` + `mp.Queue` (fin du `pool._processes` privé) ; (2) rejet amont des lambdas **et** closures via `__qualname__` + vérification d'importabilité ; (3) test de délai resserré à `< 5s` ; nouveau test `test_process_isolation_rejects_closure`.
+- **Résultat rapporté :** `python -m pytest -v tests` → `45 passed`.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.

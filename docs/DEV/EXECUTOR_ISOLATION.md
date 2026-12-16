@@ -78,3 +78,10 @@ propre fin de socket. C'est la limite structurelle du modèle « thread ».
   - Le sous-processus tourne dans le même interpréteur Python (pas de sandbox OS) : il voit les mêmes variables d'environnement et le même disque.
 - Défaut (`thread`) : inchangé — `ThreadPoolExecutor` + annulation coopérative + agent `ERROR` + tâche `BLOCKED` sur timeout.
 - Tests : `tests/test_dev008_process_isolation.py` (3 tests : succès, terminaison effective, refus lambda).
+## Durcissement du PoC — mise à jour (post-revue)
+
+- **API publique uniquement** : `multiprocessing.Process` + `mp.Queue` via `mp.get_context("spawn")`. Plus de `ProcessPoolExecutor` ni d'accès à `pool._processes` (attribut privé).
+- **Détection picklable renforcée** : rejet en amont si `__name__ == "<lambda>"` ou `"<locals>"` dans `__qualname__` ; vérification supplémentaire que le handler est `getattr`-able sur son module importé. Message d'erreur explicite → `ExecutionStatus.FAILED`, `TaskStatus.BLOCKED`.
+- **Terminaison en 3 paliers** : `proc.terminate()` → `join(2.0)` → `proc.kill()` si toujours vivant → `join(1.0)`.
+- **Délai** : test resserré à `elapsed < 5.0s` (avec spawn ~200–500 ms + timeout 0.3 s + terminate ~100 ms, largement en dessous en pratique).
+- **Statut recommandation** : PoC expérimental. `isolation="process"` reste désactivé par défaut ; ne pas activer en production sans refactor des handlers en fonctions top-level picklables.

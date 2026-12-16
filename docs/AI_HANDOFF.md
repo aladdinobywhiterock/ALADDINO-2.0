@@ -196,3 +196,10 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
 - **Limites :** pas de propagation d'événement coopératif au sous-processus ; pas de pool réutilisable ; mêmes droits OS ; handlers `server.py` non picklables sans refactor.
 - **Prochaine action recommandée :** revue humaine du diff DEV-008, puis décision sur la fusion éventuelle de PR #4.
+### 2026-12-16 — PHASE-DEV-008 — durcissement (revue)
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** réponse aux 3 réserves de revue DEV-008 : migration vers `multiprocessing.Process` + `mp.Queue` (API publique), détection amont lambda/closure par `__qualname__` + importabilité, test de délai resserré + test closure.
+- **Fichiers modifiés :** `src/aladdino/orchestration/executor.py`, `tests/test_dev008_process_isolation.py`, `docs/DEV/EXECUTOR_ISOLATION.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → `45 passed`.
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; PR #4 ouverte, non fusionnée ; `main` intacte.
+- **Limites :** pas de propagation de l'événement coopératif au sous-processus (terminate fait office) ; `isolation="process"` non recommandé pour handlers de production (PoC expérimental) ; mêmes droits OS que le parent.

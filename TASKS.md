@@ -217,3 +217,12 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Résultat rapporté :** `python -m pytest -v tests` → `44 passed` (rapporté ; 41 + 3 nouveaux).
 - **Limites :** pas de propagation d'événement coopératif au sous-processus, pas de pool réutilisable, mêmes droits OS que le parent, handlers `server.py` non picklables sans refactor.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+### [x] PHASE-DEV-008 — durcissement suite revue (3 réserves)
+- **Statut :** DONE (branche `ai/PHASE-DEV-005-task-runtime`, opt-in, défaut inchangé)
+- **Corrections :**
+  - Abandon de `ProcessPoolExecutor` + `pool._processes` (attribut privé) → `multiprocessing.Process` + `mp.Queue` via `mp.get_context("spawn")`. API publique uniquement.
+  - Détection picklable basée sur `__qualname__` : `<lambda>` et `<locals>` (closures) rejetés en amont avec message explicite, **plus** vérification que le handler est `getattr`-able sur son module importé.
+  - Terminaison en 3 paliers : `terminate()` → `join(2.0)` → `kill()` si toujours vivant.
+  - Test de délai resserré (`elapsed < 5.0s`, ex-10s) ; ajout test `test_process_isolation_rejects_closure`.
+- **Résultat rapporté :** `python -m pytest -v tests` → `45 passed`.
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.

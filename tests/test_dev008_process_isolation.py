@@ -75,7 +75,7 @@ def test_process_isolation_terminates_uncooperative_handler(tmp_path):
     assert res.status == TaskStatus.BLOCKED
     assert "Timeout" in (res.last_error or "")
     # The whole execute_task must finish well before the 30s sleep.
-    assert elapsed < 10.0, f"process was not terminated: elapsed={elapsed:.2f}s"
+    assert elapsed < 5.0, f"process was not terminated: elapsed={elapsed:.2f}s"
     store.close()
 
 
@@ -95,4 +95,31 @@ def test_process_isolation_rejects_unpicklable_lambda(tmp_path):
     assert res.status == TaskStatus.BLOCKED
     err = (res.last_error or "").lower()
     assert "picklable" in err or "lambda" in err, res.last_error
+    store.close()
+
+def test_process_isolation_rejects_closure(tmp_path):
+    store, coord, engine = _make_engine(tmp_path)
+    _register_agent(coord)
+
+    def make_closure():
+        captured = 42
+
+        def inner(task, agent):
+            return {"captured": captured}
+
+        return inner
+
+    engine.register_operation("clo", make_closure())
+    t = coord.create_task(
+        title="Closure",
+        description="d",
+        operation_id="clo",
+        required_capabilities=("w",),
+        timeout_seconds=5,
+        max_retries=0,
+    )
+    res = engine.execute_task(t.task_id)
+    assert res.status == TaskStatus.BLOCKED
+    err = (res.last_error or "").lower()
+    assert "closure" in err or "picklable" in err, res.last_error
     store.close()

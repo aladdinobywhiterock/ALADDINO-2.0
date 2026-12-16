@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import concurrent.futures
+import importlib
+import multiprocessing as mp
 import threading
 import time
 from contextvars import ContextVar
@@ -46,13 +48,15 @@ def _invoke_handler(
     finally:
         _CANCELLATION_EVENT.reset(token)
 
-def _process_worker(module_name: str, func_name: str, task, agent):
-    """Top-level ProcessPoolExecutor entry point (picklable by construction)."""
-    import importlib
-
-    module = importlib.import_module(module_name)
-    handler = getattr(module, func_name)
-    return handler(task, agent)
+def _process_worker_q(module_name, func_name, task, agent, queue):
+    """Top-level worker that pushes (ok, payload) onto the multiprocessing queue."""
+    try:
+        module = importlib.import_module(module_name)
+        handler = getattr(module, func_name)
+        result = handler(task, agent)
+        queue.put((True, result))
+    except Exception as exc:
+        queue.put((False, f"{type(exc).__name__}: {exc}"))
 
 
 class DisallowedOperationError(PermissionError):
@@ -240,46 +244,72 @@ class OrchestratorEngine:
     def _run_in_process(
         self, handler: OperationHandler, task: TaskRecord, agent: AgentRecord
     ) -> tuple[ExecutionStatus, str | None, dict[str, Any] | None]:
-        """Run a handler in a child process so it can be terminated on timeout.
+        """Run a handler in a child process (multiprocessing.Process) so it can be terminated.
 
-        Only top-level, picklable handlers are supported.  Lambdas, closures and
-        bound methods are rejected with a clear FAILED status instead of trying
-        to serialise.
+        Uses only the public multiprocessing API (no ProcessPoolExecutor internals).
+        Rejects lambdas and closures upfront (qualname-based check) and verifies
+        that the handler is retrievable from its module before spawning.
         """
         module_name = getattr(handler, "__module__", None)
         func_name = getattr(handler, "__name__", None)
-        if not module_name or not func_name or func_name == "<lambda>":
+        qualname = getattr(handler, "__qualname__", "") or ""
+        if not module_name or not func_name:
             return (
                 ExecutionStatus.FAILED,
-                "Handler non picklable pour isolation=process "
-                f"(module={module_name!r}, name={func_name!r}); utiliser une fonction top-level.",
+                f"Handler sans __module__/__name__ (non picklable): module={module_name!r}, name={func_name!r}",
                 None,
             )
-        pool = concurrent.futures.ProcessPoolExecutor(max_workers=1)
+        if func_name == "<lambda>" or "<locals>" in qualname:
+            return (
+                ExecutionStatus.FAILED,
+                f"Handler non picklable (lambda ou closure): qualname={qualname!r}; "
+                "utiliser une fonction top-level importable.",
+                None,
+            )
         try:
-            future = pool.submit(_process_worker, module_name, func_name, task, agent)
-            output = future.result(timeout=task.timeout_seconds)
-            pool.shutdown(wait=True)
-            return ExecutionStatus.SUCCEEDED, None, output
-        except concurrent.futures.TimeoutError:
-            for proc in list(getattr(pool, "_processes", {}).values()):
-                try:
-                    proc.terminate()
-                except Exception:
-                    pass
-            try:
-                future.cancel()
-            except Exception:
-                pass
-            pool.shutdown(wait=False)
+            module = importlib.import_module(module_name)
+            if getattr(module, func_name, None) is None:
+                return (
+                    ExecutionStatus.FAILED,
+                    f"Handler introuvable: {module_name}.{func_name}",
+                    None,
+                )
+        except Exception as exc:
+            return (ExecutionStatus.FAILED, f"Import module échoué: {exc}", None)
+
+        ctx = mp.get_context("spawn")
+        queue = ctx.Queue()
+        proc = ctx.Process(
+            target=_process_worker_q,
+            args=(module_name, func_name, task, agent, queue),
+            daemon=True,
+        )
+        proc.start()
+        proc.join(timeout=task.timeout_seconds)
+        if proc.is_alive():
+            proc.terminate()
+            proc.join(timeout=2.0)
+            if proc.is_alive():
+                proc.kill()
+                proc.join(timeout=1.0)
             return (
                 ExecutionStatus.TIMED_OUT,
                 f"Timeout après {task.timeout_seconds}s (processus tué)",
                 None,
             )
-        except Exception as exc:
-            pool.shutdown(wait=True)
-            return ExecutionStatus.FAILED, str(exc), None
+        try:
+            ok, payload = queue.get(timeout=1.0)
+        except Exception:
+            if proc.exitcode not in (0, None):
+                return (
+                    ExecutionStatus.FAILED,
+                    f"Process exited with code {proc.exitcode}",
+                    None,
+                )
+            return (ExecutionStatus.FAILED, "Aucun résultat retourné par le worker", None)
+        if ok:
+            return (ExecutionStatus.SUCCEEDED, None, payload)
+        return (ExecutionStatus.FAILED, str(payload), None)
 
     def run_next(self) -> TaskRecord | None:
         """Pick the highest-priority TODO task and execute it."""
