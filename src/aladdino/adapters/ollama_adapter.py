@@ -34,7 +34,7 @@ class OllamaAdapter(ModelAdapter):
         endpoint = str(config.get("endpoint") or "http://127.0.0.1:11434").rstrip("/")
         model_name = str(config["model_name"])
         model_id = str(config["id"])
-        timeout = int(config.get("timeout_seconds", 5))
+        timeout = min(int(config.get("probe_timeout_seconds", config.get("timeout_seconds", 2))), 2)
 
         try:
             tags_resp = self._transport("GET", f"{endpoint}/api/tags", None, {}, timeout)

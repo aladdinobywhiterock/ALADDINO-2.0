@@ -111,3 +111,16 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
 - **Preuves :** `python -m pytest -v tests` (`18 passed in 1.47s`).
 - **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.
+
+### [x] PHASE-DEV-004 — Interface utilisateur ALADDINO 2.0
+- **Statut :** DONE (sur branche dédiée, en attente de revue/PR)
+- **Dépendance :** `PHASE-DEV-002`, `PHASE-DEV-003`
+- **Branche de travail :** `ai/PHASE-DEV-004-web-ui` (créée depuis `ai/PHASE-DEV-003-model-adapters`).
+- **Critères d'acceptation :**
+  - [x] API HTTP locale `127.0.0.1` (`src/aladdino/api/server.py`) connectée au stockage, coordinateur, moteur et registre des modèles.
+  - [x] Interface web modulaire 8 écrans (`src/aladdino/ui/static/{index.html,styles.css,app.js}`) avec actualisation auto, distinction `PROPOSITION` / `EXECUTION` / `VALIDATION`, confirmations humaines explicites (`confirm=true`), journalisation d'audit et marquage explicite des données de démo (`is_demo`).
+  - [x] Script de lancement (`scripts/run_ui.ps1`) et documentation (`docs/DEV/UI_GUIDE.md`).
+  - [x] Tests de bout en bout (`tests/test_api_and_ui.py`) couvrant sécurité (CSP, Host check, refus `.py`/secrets) et parcours principaux.
+  - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
+- **Preuves :** `python -m pytest -v tests` (`20 passed in 2.92s`).
+- **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.

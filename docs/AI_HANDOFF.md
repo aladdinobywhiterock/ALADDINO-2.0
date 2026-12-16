@@ -118,3 +118,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-003-model-adapters` (issue de `ai/PHASE-DEV-002-orchestration-engine`).
 - **Risques ou points d'attention :** `DeepSeekHarnessAdapter` et `AntigravityAdapter` restent en mode `UNAVAILABLE` sans endpoint configuré/pont documenté ; aucun secret stocké.
 - **Prochaine action recommandée :** exécuter `PHASE-DEV-004` (interface utilisateur ALADDINO 2.0) sur une branche dédiée issue de `ai/PHASE-DEV-003-model-adapters`.
+
+### 2026-12-16 — PHASE-DEV-004 — DONE
+- **Agent / modèle :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High))
+- **Résumé :** implémentation de l'API HTTP locale `127.0.0.1` (`AladdinoControlApp`, `ControlApiHandler`), de l'interface web modulaire 8 écrans, des données de démo marquées `is_demo`, des validations humaines avec confirmation explicite et du script de lancement.
+- **Fichiers modifiés :** `src/aladdino/api/server.py`, `src/aladdino/ui/static/{index.html,styles.css,app.js}`, `src/aladdino/adapters/{ollama_adapter,providers}.py`, `scripts/run_ui.ps1`, `docs/DEV/UI_GUIDE.md`, `tests/test_api_and_ui.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` (tous les lots `PHASE-DEV-001` à `004`).
+- **Résultat / preuves :** `20 passed in 2.92s` ; aucune modification de `main`, aucune fusion.
+- **Commit / PR :** branche `ai/PHASE-DEV-004-web-ui` (issue de `ai/PHASE-DEV-003-model-adapters`).
+- **Risques ou points d'attention :** push vers GitHub bloqué côté credentials locaux (`Vronnie1990` → `403`) ; les PR restent à pousser/ouvrir après authentification autorisée sur `aladdinobywhiterock/ALADDINO-2.0.git`.
+- **Prochaine action recommandée :** pousser les 4 branches `ai/PHASE-DEV-001`..`004` avec un compte autorisé, ouvrir les 4 PR séquentielles et soumettre à revue humaine / `MAIN-AUDIT`.

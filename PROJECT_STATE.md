@@ -62,8 +62,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 
 - **Branche de travail :** `ai/PHASE-DEV-001-foundation` (issue de `ai/PHASE0-001-baseline-audit` ; `main` intact).
 - **Stack retenue sur la base de l'existant inspecté :** Python `3.12.10` (`requires-python >= 3.10`), cœur bibliothèque standard + `pytest 9.1.1` (voir `docs/DEV/COMPONENT_INVENTORY.md` et `docs/DEV/ARCHITECTURE.md`).
-- **Dernière tâche dev terminée :** `PHASE-DEV-003` — Couche d'intégration des modèles IA (`ModelAdapter`, `ModelRegistry`, `Ollama`, `DeepSeekHarness`, `Antigravity`, `RemoteApi`, `SecurityGuard`).
-- **Branche courante :** `ai/PHASE-DEV-003-model-adapters` (issue de `ai/PHASE-DEV-002-orchestration-engine`).
-- **Tests :** `python -m pytest -v tests` → `18 passed in 1.47s`.
-- **Prochaine tâche unique recommandée :** `PHASE-DEV-004` — Interface utilisateur ALADDINO 2.0 (sur branche dédiée issue de `ai/PHASE-DEV-003-model-adapters`).
+- **Dernière tâche dev terminée :** `PHASE-DEV-004` — Interface utilisateur ALADDINO 2.0 (API HTTP locale `127.0.0.1` + console web 8 écrans + confirmations humaines).
+- **Branche courante :** `ai/PHASE-DEV-004-web-ui` (chaîne séquentielle `PHASE-DEV-001` → `002` → `003` → `004`).
+- **Tests :** `python -m pytest -v tests` → `20 passed in 2.92s`.
+- **Prochaine tâche unique recommandée :** revue humaine, octroi des droits de push GitHub (le compte `Vronnie1990` a reçu `403` sur `aladdinobywhiterock/ALADDINO-2.0.git`) puis création/revue des PR séquentielles.
 - **Gouvernance :** `PHASE0-001` et `AUDIT-001` restent ouverts ; aucune fusion effectuée sur `main`.

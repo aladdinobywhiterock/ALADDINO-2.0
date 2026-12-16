@@ -1,0 +1,394 @@
+(() => {
+  let activeScreen = "dashboard";
+  let timerId = null;
+
+  function el(tag, attrs = {}, text = "") {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") node.className = v;
+      else node.setAttribute(k, v);
+    }
+    if (text !== "") node.textContent = text;
+    return node;
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("status-toast");
+    toast.textContent = msg;
+    toast.classList.remove("hidden");
+    setTimeout(() => toast.classList.add("hidden"), 3500);
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  function statusBadge(status) {
+    const cls = ["DONE", "AVAILABLE", "APPROVED", "SUCCEEDED", "DELIVERED"].includes(status)
+      ? "ok"
+      : ["BLOCKED", "ERROR", "FAILED", "TIMED_OUT", "REJECTED", "UNAVAILABLE"].includes(status)
+      ? "err"
+      : "warn";
+    return el("span", { class: `badge ${cls}` }, status);
+  }
+
+  async function refreshAll() {
+    try {
+      const [dash, agents, tasks, execs, msgs, models, errors, approvals] = await Promise.all([
+        api("/api/dashboard"),
+        api("/api/agents"),
+        api("/api/tasks"),
+        api("/api/executions"),
+        api("/api/messages"),
+        api("/api/models"),
+        api("/api/errors"),
+        api("/api/approvals"),
+      ]);
+
+      document.getElementById("demo-banner").classList.toggle("hidden", !dash.has_demo_data);
+      renderDashboard(dash);
+      renderAgents(agents.agents || []);
+      renderTasks(tasks.tasks || []);
+      renderExecutions(execs.executions || []);
+      renderMessages(msgs.messages || [], msgs.audit_events || []);
+      renderModels(models.configs || [], models.capabilities || []);
+      renderErrors(errors.errors || []);
+      renderApprovals(approvals.approvals || []);
+    } catch (err) {
+      showToast(`Erreur: ${err.message}`);
+    }
+  }
+
+  function renderDashboard(d) {
+    const box = document.getElementById("dashboard-cards");
+    box.innerHTML = "";
+    const metrics = [
+      ["Agents disponibles", `${d.agents_available} / ${d.agents_total}`],
+      ["Tâches TODO", d.tasks_by_status.TODO ?? 0],
+      ["Tâches BLOCKED", d.tasks_by_status.BLOCKED ?? 0],
+      ["Tâches DONE", d.tasks_by_status.DONE ?? 0],
+      ["Validations en attente", d.approvals_pending],
+      ["Erreurs actives", d.errors_count],
+    ];
+    for (const [label, val] of metrics) {
+      const card = el("div", { class: "card" });
+      card.appendChild(el("div", { class: "subtitle" }, label));
+      card.appendChild(el("h3", {}, String(val)));
+      box.appendChild(card);
+    }
+  }
+
+  function renderAgents(list) {
+    const box = document.getElementById("agents-list");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.appendChild(el("p", { class: "notice" }, "Aucun agent enregistré."));
+      return;
+    }
+    const table = el("table");
+    table.innerHTML = "<thead><tr><th>ID</th><th>Rôle</th><th>Modèle</th><th>État</th><th>Capacités</th><th>Action</th></tr></thead>";
+    const tbody = el("tbody");
+    for (const a of list) {
+      const tr = el("tr");
+      tr.appendChild(el("td", {}, `${a.name} (${a.agent_id})`));
+      tr.appendChild(el("td", {}, a.role));
+      tr.appendChild(el("td", {}, a.model_id || "-"));
+      const tdSt = el("td");
+      tdSt.appendChild(statusBadge(a.status));
+      tr.appendChild(tdSt);
+      tr.appendChild(el("td", {}, (a.capabilities || []).join(", ")));
+      const tdAct = el("td");
+      const nextStatus = a.status === "AVAILABLE" ? "UNAVAILABLE" : "AVAILABLE";
+      const btn = el("button", { class: "btn secondary" }, `Basculer ${nextStatus}`);
+      btn.onclick = async () => {
+        await api(`/api/agents/${a.agent_id}/status`, {
+          method: "POST",
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        showToast(`Agent ${a.agent_id} -> ${nextStatus}`);
+        refreshAll();
+      };
+      tdAct.appendChild(btn);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
+  function renderTasks(list) {
+    const box = document.getElementById("tasks-list");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.appendChild(el("p", { class: "notice" }, "Aucune tâche."));
+      return;
+    }
+    const table = el("table");
+    table.innerHTML = "<thead><tr><th>Tâche</th><th>Phase</th><th>Statut</th><th>Priorité</th><th>Assignée à</th><th>Action</th></tr></thead>";
+    const tbody = el("tbody");
+    for (const t of list) {
+      const tr = el("tr");
+      const tdTitle = el("td");
+      tdTitle.textContent = `${t.title} (${t.task_id}) `;
+      if (t.is_demo) tdTitle.appendChild(el("span", { class: "badge demo" }, "DEMO"));
+      tr.appendChild(tdTitle);
+      const stage = t.status === "DONE" ? "EXÉCUTION TERMINÉE" : t.requires_human_approval ? "PROPOSITION (VALIDATION REQUISE)" : "PROPOSITION";
+      tr.appendChild(el("td", {}, stage));
+      const tdSt = el("td");
+      tdSt.appendChild(statusBadge(t.status));
+      tr.appendChild(tdSt);
+      tr.appendChild(el("td", {}, String(t.priority)));
+      tr.appendChild(el("td", {}, t.assigned_agent_id || "-"));
+      const tdAct = el("td");
+      if (t.status === "TODO") {
+        const btn = el("button", { class: "btn primary" }, "Exécuter");
+        btn.onclick = async () => {
+          try {
+            await api(`/api/tasks/${t.task_id}/run`, { method: "POST", body: "{}" });
+            showToast(`Tâche ${t.task_id} exécutée`);
+            refreshAll();
+          } catch (e) {
+            showToast(`Blocage: ${e.message}`);
+          }
+        };
+        tdAct.appendChild(btn);
+      }
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
+  function renderExecutions(list) {
+    const box = document.getElementById("executions-list");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.appendChild(el("p", { class: "notice" }, "Aucune exécution enregistrée."));
+      return;
+    }
+    const table = el("table");
+    table.innerHTML = "<thead><tr><th>ID</th><th>Tâche</th><th>Agent</th><th>Tentative</th><th>Statut</th><th>Durée (ms)</th><th>Erreur</th></tr></thead>";
+    const tbody = el("tbody");
+    for (const e of list) {
+      const tr = el("tr");
+      tr.appendChild(el("td", {}, e.execution_id));
+      tr.appendChild(el("td", {}, e.task_id));
+      tr.appendChild(el("td", {}, e.agent_id));
+      tr.appendChild(el("td", {}, String(e.attempt_number)));
+      const tdSt = el("td");
+      tdSt.appendChild(statusBadge(e.status));
+      tr.appendChild(tdSt);
+      tr.appendChild(el("td", {}, String(e.duration_ms ?? "-")));
+      tr.appendChild(el("td", {}, e.error_detail || "-"));
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
+  function renderMessages(messages, auditEvents) {
+    const box = document.getElementById("messages-list");
+    box.innerHTML = "";
+    box.appendChild(el("h3", {}, "Messages corrélés"));
+    const mTable = el("table");
+    mTable.innerHTML = "<thead><tr><th>Corrélation</th><th>De &rarr; Vers</th><th>Type</th><th>Statut</th><th>Date</th></tr></thead>";
+    const mBody = el("tbody");
+    for (const m of messages) {
+      const tr = el("tr");
+      tr.appendChild(el("td", {}, m.correlation_id));
+      tr.appendChild(el("td", {}, `${m.sender_id} -> ${m.recipient_id}`));
+      tr.appendChild(el("td", {}, m.message_type));
+      const tdSt = el("td");
+      tdSt.appendChild(statusBadge(m.status));
+      tr.appendChild(tdSt);
+      tr.appendChild(el("td", {}, m.created_at));
+      mBody.appendChild(tr);
+    }
+    mTable.appendChild(mBody);
+    box.appendChild(mTable);
+
+    box.appendChild(el("h3", {}, "Journal des décisions et actions (audit)"));
+    const aTable = el("table");
+    aTable.innerHTML = "<thead><tr><th>Type</th><th>Acteur</th><th>Cible</th><th>Détail</th><th>Date</th></tr></thead>";
+    const aBody = el("tbody");
+    for (const ev of auditEvents) {
+      const tr = el("tr");
+      tr.appendChild(el("td", {}, ev.event_type));
+      tr.appendChild(el("td", {}, ev.actor));
+      tr.appendChild(el("td", {}, ev.target_id || "-"));
+      tr.appendChild(el("td", {}, JSON.stringify(ev.detail)));
+      tr.appendChild(el("td", {}, ev.created_at));
+      aBody.appendChild(tr);
+    }
+    aTable.appendChild(aBody);
+    box.appendChild(aTable);
+  }
+
+  function renderModels(configs, capabilities) {
+    const box = document.getElementById("models-list");
+    box.innerHTML = "";
+    const capMap = Object.fromEntries(capabilities.map((c) => [c.model_id, c]));
+    const table = el("table");
+    table.innerHTML = "<thead><tr><th>ID</th><th>Fournisseur</th><th>Modèle</th><th>Disponibilité</th><th>Variable secret</th></tr></thead>";
+    const tbody = el("tbody");
+    for (const c of configs) {
+      const cap = capMap[c.id];
+      const tr = el("tr");
+      tr.appendChild(el("td", {}, c.id));
+      tr.appendChild(el("td", {}, c.provider));
+      tr.appendChild(el("td", {}, c.model_name));
+      const tdAv = el("td");
+      tdAv.appendChild(statusBadge(cap && cap.available ? "AVAILABLE" : "UNAVAILABLE"));
+      if (cap && cap.detail) tdAv.appendChild(el("div", { class: "subtitle" }, cap.detail));
+      tr.appendChild(tdAv);
+      tr.appendChild(el("td", {}, c.secret_env_var || "-"));
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
+  function renderErrors(errors) {
+    const box = document.getElementById("errors-list");
+    box.innerHTML = "";
+    if (!errors.length) {
+      box.appendChild(el("p", { class: "notice" }, "Aucune erreur active."));
+      return;
+    }
+    const table = el("table");
+    table.innerHTML = "<thead><tr><th>Source</th><th>ID</th><th>Statut</th><th>Détail</th><th>Horodatage</th></tr></thead>";
+    const tbody = el("tbody");
+    for (const e of errors) {
+      const tr = el("tr");
+      tr.appendChild(el("td", {}, e.source));
+      tr.appendChild(el("td", {}, e.id));
+      const tdSt = el("td");
+      tdSt.appendChild(statusBadge(e.status));
+      tr.appendChild(tdSt);
+      tr.appendChild(el("td", {}, e.detail));
+      tr.appendChild(el("td", {}, e.timestamp));
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
+  function renderApprovals(list) {
+    const box = document.getElementById("approvals-list");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.appendChild(el("p", { class: "notice" }, "Aucune validation humaine en attente."));
+      return;
+    }
+    for (const a of list) {
+      const card = el("div", { class: "card" });
+      const head = el("div");
+      head.appendChild(el("strong", {}, `${a.summary} (${a.approval_id}) `));
+      head.appendChild(statusBadge(a.status));
+      if (a.is_demo) head.appendChild(el("span", { class: "badge demo" }, " DEMO"));
+      card.appendChild(head);
+      card.appendChild(el("p", { class: "subtitle" }, `Action: ${a.action_type} | Tâche: ${a.task_id || "-"}`));
+      if (a.status === "PENDING") {
+        const btnApprove = el("button", { class: "btn primary" }, "Approuver (confirmation requise)");
+        btnApprove.onclick = async () => {
+          if (!window.confirm(`Confirmer l'approbation humaine pour ${a.approval_id} ?`)) return;
+          await api(`/api/approvals/${a.approval_id}/decide`, {
+            method: "POST",
+            body: JSON.stringify({ approved: true, confirm: true, decided_by: "HUMAIN", note: "Validé via UI" }),
+          });
+          showToast(`Validation ${a.approval_id} approuvée`);
+          refreshAll();
+        };
+        const btnReject = el("button", { class: "btn danger" }, "Refuser");
+        btnReject.onclick = async () => {
+          if (!window.confirm(`Confirmer le refus pour ${a.approval_id} ?`)) return;
+          await api(`/api/approvals/${a.approval_id}/decide`, {
+            method: "POST",
+            body: JSON.stringify({ approved: false, confirm: true, decided_by: "HUMAIN", note: "Refusé via UI" }),
+          });
+          showToast(`Validation ${a.approval_id} refusée`);
+          refreshAll();
+        };
+        card.appendChild(btnApprove);
+        card.appendChild(document.createTextNode(" "));
+        card.appendChild(btnReject);
+      } else {
+        card.appendChild(el("div", { class: "subtitle" }, `Décidé par ${a.decided_by || "-"} (${a.decided_at || "-"})`));
+      }
+      box.appendChild(card);
+    }
+  }
+
+  document.querySelectorAll("#nav-tabs .tab").forEach((btn) => {
+    btn.onclick = () => {
+      activeScreen = btn.dataset.screen;
+      document.querySelectorAll("#nav-tabs .tab").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("main .screen").forEach((s) => s.classList.toggle("active", s.id === `screen-${activeScreen}`));
+    };
+  });
+
+  document.getElementById("btn-refresh").onclick = refreshAll;
+  document.getElementById("btn-seed-demo").onclick = async () => {
+    await api("/api/demo/seed", { method: "POST", body: "{}" });
+    showToast("Données de démonstration chargées");
+    refreshAll();
+  };
+
+  document.getElementById("task-form").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const title = document.getElementById("task-title").value.trim();
+    const requiresApproval = document.getElementById("task-requires-approval").checked;
+    if (requiresApproval && !window.confirm("Cette tâche exige une validation humaine avant exécution. Créer la proposition ?")) return;
+    await api("/api/tasks", {
+      method: "POST",
+      body: JSON.stringify({
+        title,
+        description: document.getElementById("task-desc").value.trim(),
+        operation_id: document.getElementById("task-op").value,
+        priority: Number(document.getElementById("task-priority").value || 50),
+        required_capabilities: document.getElementById("task-caps").value.split(",").map((s) => s.trim()).filter(Boolean),
+        requires_human_approval: requiresApproval,
+      }),
+    });
+    showToast("Proposition de tâche créée");
+    ev.target.reset();
+    refreshAll();
+  };
+
+  document.getElementById("model-form").onsubmit = async (ev) => {
+    ev.preventDefault();
+    await api("/api/models", {
+      method: "POST",
+      body: JSON.stringify({
+        id: document.getElementById("model-id").value.trim(),
+        provider: document.getElementById("model-provider").value,
+        model_name: document.getElementById("model-name").value.trim(),
+        endpoint: document.getElementById("model-endpoint").value.trim() || null,
+        secret_env_var: document.getElementById("model-secret-env").value.trim() || null,
+        enabled: document.getElementById("model-enabled").checked,
+        capabilities: ["analysis"],
+      }),
+    });
+    showToast("Modèle enregistré sans secret");
+    ev.target.reset();
+    refreshAll();
+  };
+
+  function setupAutoRefresh() {
+    if (timerId) clearInterval(timerId);
+    if (document.getElementById("auto-refresh").checked) {
+      timerId = setInterval(refreshAll, 5000);
+    }
+  }
+  document.getElementById("auto-refresh").onchange = setupAutoRefresh;
+
+  refreshAll();
+  setupAutoRefresh();
+})();

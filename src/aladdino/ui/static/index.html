@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALADDINO 2.0 — Console de pilotage contrôlé</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>ALADDINO 2.0</h1>
+      <span class="subtitle">Console locale de pilotage &amp; gouvernance (127.0.0.1)</span>
+    </div>
+    <div class="topbar-actions">
+      <label class="toggle">
+        <input type="checkbox" id="auto-refresh" checked />
+        Actualisation auto (5s)
+      </label>
+      <button id="btn-refresh" class="btn secondary">Actualiser</button>
+      <button id="btn-seed-demo" class="btn secondary">Charger données de démo</button>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner hidden">
+    ATTENTION : Des <strong>DONNÉES DE DÉMONSTRATION</strong> (marquées <code>[DEMO]</code> / <code>is_demo=true</code>) sont présentes dans cette vue.
+  </div>
+
+  <nav class="tabs" id="nav-tabs">
+    <button class="tab active" data-screen="dashboard">1. Tableau de bord</button>
+    <button class="tab" data-screen="agents">2. Agents</button>
+    <button class="tab" data-screen="tasks">3. Tâches</button>
+    <button class="tab" data-screen="executions">4. Exécutions</button>
+    <button class="tab" data-screen="messages">5. Messages &amp; Décisions</button>
+    <button class="tab" data-screen="models">6. Modèles</button>
+    <button class="tab" data-screen="errors">7. Erreurs</button>
+    <button class="tab" data-screen="approvals">8. Validations humaines</button>
+  </nav>
+
+  <main id="content">
+    <section id="screen-dashboard" class="screen active">
+      <h2>Tableau de bord général</h2>
+      <div id="dashboard-cards" class="cards"></div>
+    </section>
+
+    <section id="screen-agents" class="screen">
+      <h2>Liste des agents et état</h2>
+      <div id="agents-list"></div>
+    </section>
+
+    <section id="screen-tasks" class="screen">
+      <h2>Création et suivi des tâches</h2>
+      <form id="task-form" class="card form-grid">
+        <div>
+          <label>Titre</label>
+          <input type="text" id="task-title" required placeholder="Ex: Analyse locale" />
+        </div>
+        <div>
+          <label>Opération autorisée</label>
+          <select id="task-op">
+            <option value="echo_analysis">echo_analysis</option>
+            <option value="sensitive_proposal">sensitive_proposal</option>
+          </select>
+        </div>
+        <div>
+          <label>Priorité</label>
+          <input type="number" id="task-priority" value="60" min="1" max="100" />
+        </div>
+        <div>
+          <label>Capacités (séparées par virgule)</label>
+          <input type="text" id="task-caps" value="analysis" />
+        </div>
+        <div class="full">
+          <label>Description</label>
+          <input type="text" id="task-desc" placeholder="Détail de la tâche" />
+        </div>
+        <div>
+          <label class="toggle">
+            <input type="checkbox" id="task-requires-approval" />
+            Action sensible (validation humaine obligatoire)
+          </label>
+        </div>
+        <div>
+          <button type="submit" class="btn primary">Créer la proposition de tâche</button>
+        </div>
+      </form>
+      <div id="tasks-list"></div>
+    </section>
+
+    <section id="screen-executions" class="screen">
+      <h2>Vue des exécutions</h2>
+      <div id="executions-list"></div>
+    </section>
+
+    <section id="screen-messages" class="screen">
+      <h2>Historique des messages et décisions (journal d'audit)</h2>
+      <div id="messages-list"></div>
+    </section>
+
+    <section id="screen-models" class="screen">
+      <h2>Configuration des modèles (sans secrets)</h2>
+      <form id="model-form" class="card form-grid">
+        <div>
+          <label>ID modèle</label>
+          <input type="text" id="model-id" required placeholder="local-ollama-custom" />
+        </div>
+        <div>
+          <label>Fournisseur</label>
+          <select id="model-provider">
+            <option value="ollama">ollama</option>
+            <option value="deepseek_harness">deepseek_harness</option>
+            <option value="antigravity">antigravity</option>
+            <option value="remote_api">remote_api</option>
+          </select>
+        </div>
+        <div>
+          <label>Nom du modèle</label>
+          <input type="text" id="model-name" required placeholder="qwen2.5:7b" />
+        </div>
+        <div>
+          <label>Endpoint</label>
+          <input type="text" id="model-endpoint" placeholder="http://127.0.0.1:11434" />
+        </div>
+        <div>
+          <label>Variable env du secret (nom uniquement)</label>
+          <input type="text" id="model-secret-env" placeholder="ALADDINO_REMOTE_API_KEY" />
+        </div>
+        <div>
+          <label class="toggle">
+            <input type="checkbox" id="model-enabled" checked />
+            Activé
+          </label>
+        </div>
+        <div>
+          <button type="submit" class="btn primary">Enregistrer modèle</button>
+        </div>
+      </form>
+      <div id="models-list"></div>
+    </section>
+
+    <section id="screen-errors" class="screen">
+      <h2>Gestion des erreurs</h2>
+      <div id="errors-list"></div>
+    </section>
+
+    <section id="screen-approvals" class="screen">
+      <h2>Validations humaines et autorisations</h2>
+      <p class="notice">Distinction stricte : <strong>PROPOSITION</strong> (tâche créée) &rarr; <strong>VALIDATION</strong> (décision humaine confirmée) &rarr; <strong>EXÉCUTION</strong>.</p>
+      <div id="approvals-list"></div>
+    </section>
+  </main>
+
+  <div id="status-toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -57,7 +57,11 @@ class DeepSeekHarnessAdapter(ModelAdapter):
             )
         try:
             self._transport(
-                "GET", f"{endpoint}/health", None, {}, int(config.get("timeout_seconds", 5))
+                "GET",
+                f"{endpoint}/health",
+                None,
+                {},
+                min(int(config.get("probe_timeout_seconds", config.get("timeout_seconds", 2))), 2),
             )
             return ModelCapability(
                 model_id=model_id,

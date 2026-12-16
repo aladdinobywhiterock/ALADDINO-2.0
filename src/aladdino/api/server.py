@@ -1,0 +1,450 @@
+"""Local-only HTTP API server for ALADDINO 2.0 control console (127.0.0.1)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import threading
+from dataclasses import asdict, is_dataclass
+from decimal import Decimal
+from enum import Enum
+from functools import partial
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+from aladdino.adapters.registry import ModelRegistry, create_model_operation_handler
+from aladdino.adapters.security_guard import AdapterSecurityError, resolve_secret_from_env
+from aladdino.domain.models import (
+    AgentRole,
+    AgentStatus,
+    ExecutionStatus,
+    MessageStatus,
+    TaskStatus,
+)
+from aladdino.orchestration.coordinator import MainLeadCoordinator
+from aladdino.orchestration.executor import OrchestratorEngine
+from aladdino.orchestration.message_bus import MessageBus
+from aladdino.storage.sqlite_store import SqliteStore
+
+log = logging.getLogger("aladdino.api")
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "ui" / "static"
+ALLOWED_STATIC_EXT = {".html", ".css", ".js"}
+MIME_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+}
+CSP_HEADER = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "connect-src 'self'; img-src 'self' data:; object-src 'none'; "
+    "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
+
+
+def _serialize(obj: Any) -> Any:
+    if isinstance(obj, Enum):
+        return obj.value
+    if isinstance(obj, Decimal):
+        return str(obj)
+    if is_dataclass(obj) and not isinstance(obj, type):
+        return {k: _serialize(v) for k, v in asdict(obj).items()}
+    if isinstance(obj, (list, tuple)):
+        return [_serialize(v) for v in obj]
+    if isinstance(obj, dict):
+        return {k: _serialize(v) for k, v in obj.items()}
+    return obj
+
+
+class AladdinoControlApp:
+    """Application facade connecting storage, coordinator, engine, and model registry."""
+
+    def __init__(self, db_path: str | Path, config_path: str | Path | None = None) -> None:
+        self.store = SqliteStore(db_path)
+        self.bus = MessageBus(self.store)
+        self.coordinator = MainLeadCoordinator(self.store, bus=self.bus)
+        self.engine = OrchestratorEngine(self.store, coordinator=self.coordinator, bus=self.bus)
+        self.registry = ModelRegistry()
+        if config_path and Path(config_path).is_file():
+            self.registry.load_from_json_file(config_path)
+            for cfg in self.registry.list_configs():
+                self.store.upsert_model_config(cfg)
+        else:
+            for cfg in self.store.list_model_configs():
+                self.registry.register_model_config(cfg)
+
+        self.engine.register_operation(
+            "echo_analysis",
+            lambda task, agent: {
+                "stage": "EXECUTION",
+                "summary": f"Exécuté par {agent.name} ({agent.role.value})",
+                "title": task.title,
+            },
+        )
+        self.engine.register_operation(
+            "sensitive_proposal",
+            lambda task, agent: {
+                "stage": "EXECUTION_APPROVED",
+                "approved_action": task.title,
+                "executed_by": agent.agent_id,
+            },
+        )
+        self.engine.register_operation("model_invoke", create_model_operation_handler(self.registry))
+        self.engine.recover_interrupted_tasks()
+
+    def close(self) -> None:
+        self.store.close()
+
+    def dashboard_snapshot(self) -> dict[str, Any]:
+        agents = self.store.list_agents()
+        tasks = self.store.list_tasks()
+        approvals = self.store.list_approvals()
+        errors = self.errors_snapshot()
+        return {
+            "agents_total": len(agents),
+            "agents_available": sum(1 for a in agents if a.status == AgentStatus.AVAILABLE),
+            "agents_unavailable": sum(1 for a in agents if a.status != AgentStatus.AVAILABLE),
+            "tasks_by_status": {
+                s.value: sum(1 for t in tasks if t.status == s) for s in TaskStatus
+            },
+            "approvals_pending": sum(1 for a in approvals if a.status.value == "PENDING"),
+            "errors_count": len(errors),
+            "has_demo_data": any(t.is_demo for t in tasks) or any(a.is_demo for a in approvals),
+            "registered_operations": list(self.engine.registered_operations()),
+        }
+
+    def errors_snapshot(self) -> list[dict[str, Any]]:
+        items: list[dict[str, Any]] = []
+        for a in self.store.list_agents():
+            if a.status == AgentStatus.ERROR or a.last_error:
+                items.append(
+                    {
+                        "source": "AGENT",
+                        "id": a.agent_id,
+                        "status": a.status.value,
+                        "detail": a.last_error or "Agent en erreur",
+                        "timestamp": a.updated_at,
+                    }
+                )
+        for t in self.store.list_tasks():
+            if t.last_error:
+                items.append(
+                    {
+                        "source": "TASK",
+                        "id": t.task_id,
+                        "status": t.status.value,
+                        "detail": t.last_error,
+                        "timestamp": t.updated_at,
+                    }
+                )
+        for e in self.store.list_executions():
+            if e.status in (ExecutionStatus.FAILED, ExecutionStatus.TIMED_OUT):
+                items.append(
+                    {
+                        "source": "EXECUTION",
+                        "id": e.execution_id,
+                        "status": e.status.value,
+                        "detail": e.error_detail or "Échec d'exécution",
+                        "timestamp": e.finished_at or e.started_at,
+                    }
+                )
+        for m in self.store.list_messages():
+            if m.status in (MessageStatus.FAILED, MessageStatus.TIMED_OUT):
+                items.append(
+                    {
+                        "source": "MESSAGE",
+                        "id": m.message_id,
+                        "status": m.status.value,
+                        "detail": m.error_detail or "Erreur de communication",
+                        "timestamp": m.created_at,
+                    }
+                )
+        items.sort(key=lambda x: x["timestamp"], reverse=True)
+        return items
+
+    def seed_demo_data(self) -> dict[str, Any]:
+        """Populate explicitly labeled demo data (is_demo=True) if not already seeded."""
+        self.coordinator.register_agent(
+            agent_id="demo-1m-local",
+            name="[DEMO] Producteur 1M",
+            role=AgentRole.HAND_1M,
+            responsibilities="Démonstration production locale",
+            capabilities=("analysis", "code"),
+            model_id="local-ollama-qwen2.5-coder-7b",
+            is_local=True,
+            cost_per_1k_tokens=Decimal("0"),
+            avg_latency_ms=90,
+        )
+        self.coordinator.register_agent(
+            agent_id="demo-2m-offline",
+            name="[DEMO] Réviseur 2M (Hors ligne)",
+            role=AgentRole.HAND_2M,
+            responsibilities="Démonstration revue croisée",
+            capabilities=("review",),
+            model_id="local-deepseek-harness",
+            is_local=True,
+            cost_per_1k_tokens=Decimal("0"),
+            avg_latency_ms=140,
+        )
+        self.coordinator.set_agent_status(
+            "demo-2m-offline", AgentStatus.UNAVAILABLE, "[DEMO] Endpoint non configuré"
+        )
+
+        if self.store.get_task("DEMO-TASK-001") is None:
+            t1 = self.coordinator.create_task(
+                task_id="DEMO-TASK-001",
+                title="[DEMO] Analyse locale de démonstration",
+                description="Tâche de démonstration non réelle",
+                operation_id="echo_analysis",
+                priority=80,
+                required_capabilities=("analysis",),
+                is_demo=True,
+            )
+            self.engine.execute_task(t1.task_id)
+
+        if self.store.get_task("DEMO-TASK-002") is None:
+            self.coordinator.create_task(
+                task_id="DEMO-TASK-002",
+                title="[DEMO] Action sensible nécessitant validation humaine",
+                description="Bloquée en attente d'approbation explicite",
+                operation_id="sensitive_proposal",
+                priority=95,
+                required_capabilities=("analysis",),
+                requires_human_approval=True,
+                is_demo=True,
+            )
+
+        self.store.record_audit(
+            "DEMO_DATA_SEEDED",
+            "UI_USER",
+            {"is_demo": True},
+        )
+        return {"seeded": True, "is_demo": True}
+
+
+class ControlApiHandler(BaseHTTPRequestHandler):
+    """HTTP handler bound to AladdinoControlApp and static UI assets."""
+
+    def __init__(self, *args: Any, app: AladdinoControlApp, **kwargs: Any) -> None:
+        self.app = app
+        super().__init__(*args, **kwargs)
+
+    def log_message(self, format: str, *args: Any) -> None:
+        log.debug(format, *args)
+
+    def _check_host(self) -> bool:
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        if host and host not in ("127.0.0.1", "localhost"):
+            self._send_json(403, {"error": "Host header non autorisé"})
+            return False
+        return True
+
+    def _read_json_body(self) -> dict[str, Any] | None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_json(400, {"error": "Content-Length invalide"})
+            return None
+        if length <= 0 or length > 1_000_000:
+            self._send_json(400, {"error": "Taille de requête invalide"})
+            return None
+        try:
+            raw = self.rfile.read(length).decode("utf-8")
+            parsed = json.loads(raw)
+            if not isinstance(parsed, dict):
+                raise ValueError("JSON object attendu")
+            return parsed
+        except Exception:
+            self._send_json(400, {"error": "JSON malformé"})
+            return None
+
+    def _send_json(self, code: int, data: Any) -> None:
+        body = json.dumps(_serialize(data), ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", CSP_HEADER)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _serve_static(self, rel_path: str) -> None:
+        clean = "index.html" if rel_path in ("", "/") else rel_path.lstrip("/")
+        target = (STATIC_DIR / clean).resolve()
+        if not str(target).startswith(str(STATIC_DIR.resolve())) or target.suffix not in ALLOWED_STATIC_EXT:
+            self._send_json(404, {"error": "Ressource introuvable"})
+            return
+        if not target.is_file():
+            self._send_json(404, {"error": "Fichier introuvable"})
+            return
+        content = target.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", MIME_TYPES[target.suffix])
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", CSP_HEADER)
+        self.end_headers()
+        self.wfile.write(content)
+
+    def do_GET(self) -> None:
+        if not self._check_host():
+            return
+        path = urlsplit(self.path).path
+
+        if path == "/api/health":
+            self._send_json(200, {"status": "ok"})
+        elif path == "/api/dashboard":
+            self._send_json(200, self.app.dashboard_snapshot())
+        elif path == "/api/agents":
+            self._send_json(200, {"agents": self.app.store.list_agents()})
+        elif path == "/api/tasks":
+            self._send_json(200, {"tasks": self.app.store.list_tasks()})
+        elif path == "/api/executions":
+            self._send_json(200, {"executions": self.app.store.list_executions()})
+        elif path == "/api/messages":
+            self._send_json(
+                200,
+                {
+                    "messages": self.app.store.list_messages(),
+                    "audit_events": self.app.store.list_audit_events(limit=100),
+                },
+            )
+        elif path == "/api/models":
+            self._send_json(
+                200,
+                {
+                    "configs": self.app.registry.list_configs(),
+                    "capabilities": self.app.registry.probe_all(),
+                },
+            )
+        elif path == "/api/errors":
+            self._send_json(200, {"errors": self.app.errors_snapshot()})
+        elif path == "/api/approvals":
+            self._send_json(200, {"approvals": self.app.store.list_approvals()})
+        elif not path.startswith("/api/"):
+            self._serve_static(path)
+        else:
+            self._send_json(404, {"error": "Endpoint inconnu"})
+
+    def do_POST(self) -> None:
+        if not self._check_host():
+            return
+        path = urlsplit(self.path).path
+
+        if path == "/api/demo/seed":
+            self._send_json(200, self.app.seed_demo_data())
+            return
+
+        body = self._read_json_body()
+        if body is None:
+            return
+
+        try:
+            if path == "/api/tasks":
+                deps = tuple(body.get("depends_on") or ())
+                caps = tuple(body.get("required_capabilities") or ())
+                pref_role = AgentRole(body["preferred_role"]) if body.get("preferred_role") else None
+                created = self.app.coordinator.create_task(
+                    title=str(body["title"]),
+                    description=str(body.get("description") or ""),
+                    operation_id=str(body.get("operation_id") or "echo_analysis"),
+                    priority=int(body.get("priority", 50)),
+                    required_capabilities=caps,
+                    preferred_role=pref_role,
+                    depends_on=deps,
+                    payload=body.get("payload") or {},
+                    requires_human_approval=bool(body.get("requires_human_approval", False)),
+                    is_demo=bool(body.get("is_demo", False)),
+                )
+                self._send_json(201, {"task": created, "stage": "PROPOSITION"})
+                return
+
+            if path.startswith("/api/tasks/") and path.endswith("/run"):
+                task_id = path.split("/")[3]
+                res = self.app.engine.execute_task(task_id)
+                self._send_json(200, {"task": res, "stage": "EXECUTION"})
+                return
+
+            if path.startswith("/api/agents/") and path.endswith("/status"):
+                agent_id = path.split("/")[3]
+                status = AgentStatus(str(body["status"]))
+                updated = self.app.coordinator.set_agent_status(
+                    agent_id, status, body.get("error_detail")
+                )
+                self._send_json(200, {"agent": updated})
+                return
+
+            if path == "/api/models":
+                resolve_secret_from_env(body, required=False)
+                self.app.registry.register_model_config(body)
+                self.app.store.upsert_model_config(body)
+                self.app.store.record_audit(
+                    "MODEL_CONFIG_UPDATED",
+                    "UI_USER",
+                    {"model_id": body["id"], "provider": body["provider"], "enabled": body.get("enabled", True)},
+                    target_id=str(body["id"]),
+                )
+                self._send_json(200, {"config": body})
+                return
+
+            if path.startswith("/api/approvals/") and path.endswith("/decide"):
+                approval_id = path.split("/")[3]
+                if body.get("confirm") is not True:
+                    self._send_json(
+                        400,
+                        {"error": "Confirmation humaine explicite requise (confirm=true)"},
+                    )
+                    return
+                updated = self.app.coordinator.decide_approval(
+                    approval_id,
+                    approved=bool(body["approved"]),
+                    decided_by=str(body.get("decided_by") or "HUMAIN"),
+                    note=str(body.get("note") or ""),
+                )
+                self._send_json(200, {"approval": updated, "stage": "VALIDATION"})
+                return
+
+            self._send_json(404, {"error": "Endpoint POST inconnu"})
+        except (KeyError, ValueError) as exc:
+            self._send_json(400, {"error": str(exc)})
+        except (PermissionError, AdapterSecurityError) as exc:
+            self._send_json(403, {"error": str(exc)})
+        except Exception as exc:
+            self._send_json(409, {"error": str(exc)})
+
+
+def create_http_server(
+    app: AladdinoControlApp, host: str = "127.0.0.1", port: int = 8090
+) -> ThreadingHTTPServer:
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        raise ValueError("Le serveur UI ALADDINO 2.0 doit écouter uniquement en loopback local.")
+    handler = partial(ControlApiHandler, app=app)
+    return ThreadingHTTPServer((host, port), handler)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="ALADDINO 2.0 Local Control Console")
+    parser.add_argument("--port", type=int, default=8090)
+    parser.add_argument("--db", default="data/aladdino.db")
+    parser.add_argument("--config", default="config/aladdino.example.json")
+    args = parser.parse_args()
+
+    app = AladdinoControlApp(args.db, config_path=args.config)
+    server = create_http_server(app, host="127.0.0.1", port=args.port)
+    print(f"ALADDINO 2.0 UI disponible sur http://127.0.0.1:{server.server_port}/")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+        app.close()
+
+
+if __name__ == "__main__":
+    main()
