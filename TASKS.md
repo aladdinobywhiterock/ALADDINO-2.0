@@ -12,6 +12,7 @@
 
 ### [ ] AUDIT-001 — Définir le périmètre produit d'ALADDINO 2.0
 - **Statut :** TODO
+- **Issue GitHub :** [#1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1)
 - **Priorité :** P0 — préalable à toute conception technique
 - **Objectif :** obtenir et consigner une description validée du produit, de ses utilisateurs et de ses parcours principaux.
 - **Dépendances :** aucune.
