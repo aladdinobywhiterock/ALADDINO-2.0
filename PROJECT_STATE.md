@@ -16,7 +16,7 @@
 - **Dernière tâche produit terminée :** aucune.
 - **Tâche active :** aucune.
 - **Prochaine tâche recommandée :** `AUDIT-001` — [issue #1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1), recueillir les objectifs, utilisateurs, parcours et exigences avant de choisir une architecture.
-- **Contrôle PR :** workflow `.github/workflows/ai-handoff-check.yml` créé ; il exige la mise à jour des trois fichiers de transmission dans chaque PR. Pour bloquer réellement les fusions, activer les protections de branche/règles GitHub et exiger le check `Verify task handoff files`.
+- **Contrôle PR :** workflow `.github/workflows/ai-handoff-check.yml` créé ; il exige la mise à jour des trois fichiers de transmission dans chaque PR. Pour bloquer réellement les fusions, activer les protections de branche/règles GitHub et exiger le check `AI handoff checklist / Verify task handoff files`. Aucun ruleset n'est actuellement listé par l'API GitHub ; la lecture des protections de branche est refusée à l'intégration, donc leur état n'a pas pu être confirmé ni modifié.
 - **Tests :** aucun test de projet disponible/identifié à l'initialisation.
 - **Blocages / décisions attendues :** le périmètre fonctionnel du produit doit être confirmé par le propriétaire du projet.
 
