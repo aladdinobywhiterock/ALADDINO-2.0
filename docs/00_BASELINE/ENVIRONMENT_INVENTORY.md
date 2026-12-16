@@ -6,11 +6,11 @@
 - **Qualification :** valeurs enregistrées comme faits rapportés par Antigravity ; sorties brutes non jointes et revue MAIN-AUDIT encore requise.
 - **Règle :** ne pas extrapoler les constats d'un poste aux autres nœuds.
 
-## Poste observé
+## Poste observé — rôle logique non attribué
 
 | Champ | Valeur rapportée |
 |---|---|
-| Identifiant logique | PC-A proposé, à confirmer par HUMAIN |
+| Identifiant logique | Poste Windows observé ; PC-A NON CONFIRMÉ |
 | OS | Windows 11 Famille 10.0.26300, build 26300, AMD64 |
 | CPU | Intel Core i7-10750H, 6 cœurs / 12 threads |
 | RAM | 31,77 GB total ; 1,4 GB libre au moment du relevé (instantané) |
@@ -40,7 +40,7 @@
 ## Workspace et topologie
 
 - Workspace `V:\10_PROJECTS\ALADDINO 2.0` signalé sans `.git`.
-- PC-A est une proposition uniquement. PC-B, PC-C et autres machines/VM : UNKNOWN.
+- PC-A n'est qu'une hypothèse de rôle : décision humaine attendue. PC-B, PC-C et autres machines/VM : UNKNOWN.
 - Statut staging/canonique du workspace et des dossiers frères : UNKNOWN.
 - Dossiers frères signalés sans inspection de contenu : `ALADDINO`, `ALADDINO 1.0`, `ORCHESTRATOR`, `SANDBOX`, `test_orch_sandbox`, `test_sandbox_patchgate`.
 
@@ -53,7 +53,8 @@
 
 ## À compléter / décisions humaines
 
-- Confirmer l'identité logique PC-A et inventorier les autres nœuds éventuels.
+- Confirmer ou refuser l'attribution PC-A pour ce poste ; ne pas inférer cette décision du rapport.
+- Inventorier les autres nœuds éventuels et leurs rôles.
 - Définir les frontières d'isolation des agents et de l'orchestrateur.
 - Cartographier les permissions, le pare-feu et les routes réseau sans scan non autorisé.
 - Identifier les sources de données et accès lecture seule autorisés.
