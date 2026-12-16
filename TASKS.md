@@ -141,3 +141,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Preuves :** python -m pytest -v tests ($summary).
 - **Corrections :** événement d'annulation coopérative exposé aux handlers ; agent expiré mis en ERROR et non réutilisable ; contrôle d'approbation renforcé côté exécuteur ; tests de contournement API ajoutés.
 - **Limite :** un thread Python ne peut pas être tué ; l'isolation par processus reste une option future.
+## Complément PHASE-DEV-006 — 961f211
+
+- **Commit code/tests final :** `961f211` (après `79049c7` code/tests et `f7f3c57` docs).
+- **Correctif :** gate d'approbation resserré aux tâches explicitement marquées `requires_human_approval=True`. L'API (`server.py:361`) dérive ce flag de `operation_id != "echo_analysis"`.
+- **Tests réels :** `python -m pytest -v tests` → `23 passed in 2.62s`.
+- **Limite :** un thread Python ne peut pas être tué ; `current_cancellation_event()` est exposé mais les handlers `echo_analysis` / `sensitive_proposal` / `model_invoke` ne le consultent pas encore.

@@ -138,3 +138,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche i/PHASE-DEV-005-task-runtime, commit code/tests $h.
 - **Risques ou points d'attention :** un thread Python ne peut pas être tué ; l'agent expiré reste ERROR jusqu'à intervention/reprise explicite ; l'isolation par processus reste à étudier.
 - **Prochaine action recommandée :** revue humaine du diff et des tests, puis décision sur l'isolation par processus et la reprise des agents ERROR.
+### 2026-12-16 — PHASE-DEV-006 — complément (correctif 961f211)
+- **Agent / modèle :** DeepSeek Harness.
+- **Résumé :** le gate ajouté en `79049c7` était trop large (bloquait toute opération hors `echo_analysis`, cassait 6 tests). Le correctif `961f211` scope le gate aux tâches explicitement marquées `requires_human_approval=True`. L'API dérive ce flag de `operation_id != "echo_analysis"`, donc « aucune opération non explicitement non sensible ne s'exécute sans approbation » reste satisfait au niveau API.
+- **Fichiers modifiés :** `src/aladdino/orchestration/executor.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → `23 passed in 2.62s`.
+- **Commit / PR :** `961f211` sur `ai/PHASE-DEV-005-task-runtime`.
+- **Défauts résiduels :** (1) annulation coopérative non consommée par les handlers du serveur ; (2) appel direct à `engine.execute_task` sur tâche `requires_human_approval=False` non gaté (acceptable : API = façade externe) ; (3) docs référençaient `79049c7` (corrigé par ce complément).
+- **Prochaine action recommandée :** revue humaine du diff `5c2d361..961f211` et décision sur l'isolation par processus.

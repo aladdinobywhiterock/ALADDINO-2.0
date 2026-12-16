@@ -76,3 +76,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Tests :** python -m pytest -v tests → $summary.
 - **Correction documentaire :** les mentions historiques de i/PHASE-DEV-004-web-ui et de 20 passed décrivent un état antérieur. L'état courant est celui de cette mise à jour ; les preuves historiques sont conservées.
 - **Gouvernance :** main intacte ; aucune PR fusionnée ; PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED.
+## Complément PHASE-DEV-006 — 961f211
+
+- **HEAD :** `961f211` sur `ai/PHASE-DEV-005-task-runtime` (poussé).
+- **Tests :** `python -m pytest -v tests` → `23 passed in 2.62s`.
+- **Note historique :** les sections PHASE-DEV-006 datées de `f7f3c57` référençaient `79049c7` et un compte de tests antérieur ; ce complément les corrige sans supprimer les preuves.
