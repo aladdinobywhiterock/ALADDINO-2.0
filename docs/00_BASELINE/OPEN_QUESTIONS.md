@@ -8,27 +8,28 @@ Toutes les réponses ci-dessous sont inconnues tant qu'une preuve ou une décisi
 3. Quelles versions de DeepSeekHarness, Antigravity, runtimes et modèles sont installées ?
 4. Pour chaque modèle, l'interface est-elle API, runtime local, application graphique ou session manuelle ?
 5. Quelles tâches peuvent être automatisées de façon supportée, et lesquelles nécessitent une intervention humaine ?
+6. Le poste Windows décrit dans le rapport Antigravity doit-il être désigné PC-A, ou reçoit-il un autre rôle ? Aucune désignation n'est acquise.
 
 ## Réseau et sécurité
-6. Quelle route réseau est autorisée entre les nœuds : LAN, VPN ou autre ?
-7. Quelles identités de service et permissions existent déjà ?
-8. Où se trouvent les répertoires staging et les données canoniques ?
-9. Quel mécanisme hors bande est prévu pour les GO humains ?
-10. Quelles exigences de sauvegarde, rétention, RPO/RTO et restauration s'appliquent ?
+7. Quelle route réseau est autorisée entre les nœuds : LAN, VPN ou autre ?
+8. Quelles identités de service et permissions existent déjà ?
+9. Où se trouvent les répertoires staging et les données canoniques ?
+10. Quel mécanisme hors bande est prévu pour les GO humains ?
+11. Quelles exigences de sauvegarde, rétention, RPO/RTO et restauration s'appliquent ?
 
 ## Données et fournisseurs
-11. Quelles sources Polymarket, RPC/on-chain et fournisseurs de données sont déjà accessibles ?
-12. Un accès Bubblemaps est-il prévu, et avec quelles limites contractuelles ?
-13. Quels actifs, chaînes, marchés et horizons sont prioritaires ?
-14. Quelles données peuvent être conservées localement et pour combien de temps ?
+12. Quelles sources Polymarket, RPC/on-chain et fournisseurs de données sont déjà accessibles ?
+13. Un accès Bubblemaps est-il prévu, et avec quelles limites contractuelles ?
+14. Quels actifs, chaînes, marchés et horizons sont prioritaires ?
+15. Quelles données peuvent être conservées localement et pour combien de temps ?
 
 ## Gouvernance et produit
-15. Qui exerce les rôles HUMAIN, MAIN-LEAD et MAIN-AUDIT en pratique ?
-16. Quelle topologie indépendante est acceptable pour 1M, 2M et le Board ?
-17. Quels seuils de criticité et critères HIGH_STAKES sont retenus ?
-18. Quelles règles de résolution des forecasts seront utilisées par classe de marché ?
-19. Quelles décisions de la roadmap v2.0.0 le propriétaire souhaite-t-il approuver, modifier ou rejeter ?
+16. Qui exerce les rôles HUMAIN, MAIN-LEAD et MAIN-AUDIT en pratique ?
+17. Quelle topologie indépendante est acceptable pour 1M, 2M et le Board ?
+18. Quels seuils de criticité et critères HIGH_STAKES sont retenus ?
+19. Quelles règles de résolution des forecasts seront utilisées par classe de marché ?
+20. Quelles décisions de la roadmap v2.0.0 le propriétaire souhaite-t-il approuver, modifier ou rejeter ?
 
 ## Dépôt
-20. La PR #2 doit-elle être fusionnée après revue ? Elle est actuellement ouverte et non fusionnée.
-21. La protection de `main` doit être vérifiée par un administrateur GitHub ; l'intégration de lecture n'a pas accès à cet état.
+21. La PR #2 doit-elle être fusionnée après revue ? Elle est actuellement ouverte et non fusionnée.
+22. La protection de `main` doit être vérifiée par un administrateur GitHub ; l'intégration de lecture n'a pas accès à cet état.
