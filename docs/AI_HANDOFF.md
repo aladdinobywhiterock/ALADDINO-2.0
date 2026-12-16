@@ -88,3 +88,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3 ; rapport créé au commit `da2d1831e8f6fa3a673d89652f8033324f9e6ec3`.
 - **Risques ou points d'attention :** mesures RAM instantanées ; présence d'interfaces virtuelles ne prouve pas une isolation sécurisée ; PC-A non attribué ; DeepSeekHarness et MAIN-AUDIT restent à faire ; pas de GO Phase 1.
 - **Prochaine action recommandée :** demander à DeepSeekHarness une contre-vérification documentaire distincte, puis faire examiner les preuves par MAIN-AUDIT.
+
+### 2026-12-16 — PHASE-DEV-001 — DONE
+- **Agent / modèle :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High))
+- **Résumé :** audit en lecture seule des répertoires locaux réutilisables (`ALADDINO`, `ALADDINO 1.0`, `ORCHESTRATOR`), définition de l'architecture modulaire Python 3.12 et création du socle initial `src/aladdino/`.
+- **Fichiers modifiés :** `.gitignore`, `pyproject.toml`, `pytest.ini`, `config/aladdino.example.json`, `scripts/dev_check.ps1`, `docs/DEV/COMPONENT_INVENTORY.md`, `docs/DEV/ARCHITECTURE.md`, `docs/DEV/IMPLEMENTATION_PLAN.md`, `docs/DEV/DEVELOPMENT_SETUP.md`, `src/aladdino/__init__.py`, `src/aladdino/{domain,orchestration,adapters,storage,api,ui}/__init__.py`, `tests/test_foundation_smoke.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests/test_foundation_smoke.py`.
+- **Résultat / preuves :** `3 passed in 0.71s` ; aucune installation système, aucun secret écrit, aucune modification de `main`.
+- **Commit / PR :** branche `ai/PHASE-DEV-001-foundation` (créée depuis `ai/PHASE0-001-baseline-audit`).
+- **Risques ou points d'attention :** le compte Git local `Vronnie1990` n'a pas de droit d'écriture sur `aladdinobywhiterock/ALADDINO-2.0.git` (`403` au dry-run) ; les choix futurs multi-nœuds restent marqués `PROPOSAL`.
+- **Prochaine action recommandée :** exécuter `PHASE-DEV-002` (moteur central d'orchestration) sur une branche dédiée issue de `ai/PHASE-DEV-001-foundation`.

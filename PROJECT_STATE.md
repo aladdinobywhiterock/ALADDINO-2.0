@@ -57,3 +57,12 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - Le poste Windows n'est toujours pas désigné PC-A ; PC-B/PC-C, isolation, règles firewall et rôles des dossiers frères restent UNKNOWN.
 - **Prochaine action unique :** obtenir la contre-vérification DeepSeekHarness puis la revue MAIN-AUDIT, sans benchmark ni modification locale.
 - PHASE0-001 : IN_PROGRESS ; Phase 1 : BLOCKED ; PR #3 : ouverte et non fusionnée.
+
+## Développement contrôlé — PHASE-DEV-001 (2026-12-16)
+
+- **Branche de travail :** `ai/PHASE-DEV-001-foundation` (issue de `ai/PHASE0-001-baseline-audit` ; `main` intact).
+- **Stack retenue sur la base de l'existant inspecté :** Python `3.12.10` (`requires-python >= 3.10`), cœur bibliothèque standard + `pytest 9.1.1` (voir `docs/DEV/COMPONENT_INVENTORY.md` et `docs/DEV/ARCHITECTURE.md`).
+- **Dernière tâche dev terminée :** `PHASE-DEV-001` (squelette 6 couches `src/aladdino/`, config non sensible, documentation `docs/DEV/`, smoke tests `3 passed`).
+- **Tests :** `python -m pytest -v tests/test_foundation_smoke.py` → `3 passed in 0.71s`.
+- **Prochaine tâche unique recommandée :** `PHASE-DEV-002` — Moteur central d'orchestration (sur branche dédiée issue de `ai/PHASE-DEV-001-foundation`).
+- **Gouvernance :** `PHASE0-001` et `AUDIT-001` restent ouverts ; le push GitHub depuis ce poste dépend des droits du compte Git configuré (`403` observé pour `Vronnie1990` lors du dry-run initial).

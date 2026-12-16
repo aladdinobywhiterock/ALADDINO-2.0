@@ -70,3 +70,18 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - [ ] Clarifier le rôle PC-A et l'existence des éventuels PC-B/PC-C par décision/inventaire humain.
 - [ ] Clarifier l'usage des interfaces WSL/Hyper-V et VirtualBox et les règles firewall, sans scan ni modification.
 - **Statut global :** PHASE0-001 reste IN_PROGRESS ; cette livraison ne clôt pas la tâche et ne débloque pas Phase 1.
+
+## Développement contrôlé — PHASE-DEV-001
+
+### [x] PHASE-DEV-001 — Préparation du socle ALADDINO 2.0
+- **Statut :** DONE (sur branche dédiée, en attente de revue/PR)
+- **Priorité :** P0 — préparation du socle applicatif Python 3.12 suite à l'autorisation explicite du propriétaire.
+- **Branche de travail :** `ai/PHASE-DEV-001-foundation` (créée depuis `ai/PHASE0-001-baseline-audit`).
+- **Critères d'acceptation :**
+  - [x] Inventaire en lecture seule des composants existants (`ALADDINO`, `ALADDINO 1.0`, `ORCHESTRATOR`) consigné dans `docs/DEV/COMPONENT_INVENTORY.md`.
+  - [x] Langage et architecture modulaire locale (Python 3.12, 6 couches, extensible sans distribué fictif) documentés dans `docs/DEV/ARCHITECTURE.md`.
+  - [x] Plan séquentiel (`docs/DEV/IMPLEMENTATION_PLAN.md`) et guide de démarrage (`docs/DEV/DEVELOPMENT_SETUP.md`) rédigés.
+  - [x] Configuration non sensible (`config/aladdino.example.json`), `.gitignore`, `pyproject.toml`, `pytest.ini`, squelette `src/aladdino/` et `tests/test_foundation_smoke.py` créés.
+  - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
+- **Preuves :** `python -m pytest -v tests/test_foundation_smoke.py` (`3 passed in 0.71s`).
+- **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.

@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "environment": "local-dev",
+  "note": "Configuration non sensible uniquement. Ne jamais inscrire de secret ou cle API ici.",
+  "storage": {
+    "sqlite_path": "data/aladdino.db",
+    "wal_mode": true
+  },
+  "api": {
+    "host": "127.0.0.1",
+    "port": 8090
+  },
+  "orchestration": {
+    "default_timeout_seconds": 30,
+    "default_max_retries": 2,
+    "allow_raw_shell_from_ai": false
+  },
+  "models": [
+    {
+      "id": "local-ollama-qwen2.5-coder-7b",
+      "provider": "ollama",
+      "model_name": "qwen2.5-coder:7b",
+      "endpoint": "http://127.0.0.1:11434",
+      "capabilities": ["code", "review", "structured_json"],
+      "max_context_tokens": 8192,
+      "cost_per_1k_tokens_usd": "0",
+      "timeout_seconds": 30,
+      "enabled": true,
+      "secret_env_var": null
+    },
+    {
+      "id": "local-deepseek-harness",
+      "provider": "deepseek_harness",
+      "model_name": "deepseek-harness-local",
+      "endpoint_env_var": "DEEPSEEK_HARNESS_ENDPOINT",
+      "capabilities": ["review", "analysis"],
+      "cost_per_1k_tokens_usd": "0",
+      "timeout_seconds": 30,
+      "enabled": false,
+      "secret_env_var": null
+    },
+    {
+      "id": "antigravity-manual-bridge",
+      "provider": "antigravity",
+      "model_name": "antigravity-ide-session",
+      "capabilities": ["code", "analysis"],
+      "cost_per_1k_tokens_usd": "0",
+      "timeout_seconds": 60,
+      "enabled": false,
+      "secret_env_var": null
+    },
+    {
+      "id": "remote-openai-compatible-example",
+      "provider": "remote_api",
+      "model_name": "gpt-example",
+      "endpoint": "https://api.example.invalid/v1/chat/completions",
+      "capabilities": ["analysis", "synthesis"],
+      "cost_per_1k_tokens_usd": "0.002",
+      "timeout_seconds": 30,
+      "enabled": false,
+      "secret_env_var": "ALADDINO_REMOTE_API_KEY"
+    }
+  ]
+}
