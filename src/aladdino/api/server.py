@@ -77,22 +77,34 @@ class AladdinoControlApp:
             for cfg in self.store.list_model_configs():
                 self.registry.register_model_config(cfg)
 
-        self.engine.register_operation(
-            "echo_analysis",
-            lambda task, agent: {
+        def _echo_handler(task, agent):
+            from aladdino.adapters.base import AdapterCancelledError
+            from aladdino.orchestration.executor import current_cancellation_event
+
+            ev = current_cancellation_event()
+            if ev is not None and ev.is_set():
+                raise AdapterCancelledError(f"echo_analysis annulé: {task.task_id}")
+            return {
                 "stage": "EXECUTION",
                 "summary": f"Exécuté par {agent.name} ({agent.role.value})",
                 "title": task.title,
-            },
-        )
-        self.engine.register_operation(
-            "sensitive_proposal",
-            lambda task, agent: {
+            }
+
+        self.engine.register_operation("echo_analysis", _echo_handler)
+        def _sensitive_handler(task, agent):
+            from aladdino.adapters.base import AdapterCancelledError
+            from aladdino.orchestration.executor import current_cancellation_event
+
+            ev = current_cancellation_event()
+            if ev is not None and ev.is_set():
+                raise AdapterCancelledError(f"sensitive_proposal annulé: {task.task_id}")
+            return {
                 "stage": "EXECUTION_APPROVED",
                 "approved_action": task.title,
                 "executed_by": agent.agent_id,
-            },
-        )
+            }
+
+        self.engine.register_operation("sensitive_proposal", _sensitive_handler)
         self.engine.register_operation("model_invoke", create_model_operation_handler(self.registry))
         self.engine.recover_interrupted_tasks()
 
