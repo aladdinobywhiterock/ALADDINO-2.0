@@ -31,9 +31,9 @@ Avant de céder la main, l'agent doit :
 ### 2026-12-16 — INIT-001 — DONE
 - **Agent / modèle :** Assistant IA (initialisation du processus)
 - **Résumé :** inspection du dépôt initial et création du système de suivi multi-IA.
-- **Fichiers modifiés :** à compléter après création des fichiers de pilotage.
+- **Fichiers modifiés :** `README.md`, `AGENTS.md`, `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/ai-handoff-check.yml`.
 - **Validation exécutée :** lecture des métadonnées du dépôt et du README initial ; aucune suite de tests produit disponible à ce stade.
 - **Résultat / preuves :** le dépôt initial ne contenait qu'un README avec le titre du projet ; aucune fonctionnalité produit n'a été déclarée terminée.
-- **Commit / PR :** à renseigner après commit.
+- **Commit / PR :** commits d'initialisation sur `main` : `dd4ba67`, `84a9d68`, `3c2a0cd`, `71c1547`, `9003263`, `0c43823` ; workflow ajouté ensuite.
 - **Risques ou points d'attention :** périmètre produit, stack et fonctionnalités encore inconnus.
 - **Prochaine action recommandée :** prendre `AUDIT-001` et recueillir les exigences du propriétaire.
