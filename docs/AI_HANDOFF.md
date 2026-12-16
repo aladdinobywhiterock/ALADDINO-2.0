@@ -77,3 +77,14 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3 ; commit de création de la fiche de mission : `a33bfd9374eb94f3ea81fa6facefa703796ec4d1`.
 - **Risques ou points d'attention :** Antigravity et DeepSeekHarness partagent le même hôte/session selon le rapport ; leur indépendance technique n'est pas acquise. Aucun agent ne peut s'auto-approuver.
 - **Prochaine action recommandée :** transmettre la fiche `AGENT_HANDOFF_NEXT.md`, récupérer les rapports séparés, puis demander la revue MAIN-AUDIT.
+
+
+### 2026-12-16 — PHASE0-002 — rapport Antigravity reçu
+- **Agent / modèle :** Antigravity IDE 2.10.0 ; session déclarée Gemini 4 Hydrogen (High).
+- **Résumé :** seconde collecte locale en lecture seule du poste Windows ; reproduction des principaux éléments matériels/logiciels et ajout des routes IPv4/adaptateurs complets.
+- **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md`, `ENVIRONMENT_INVENTORY.md`, `OPEN_QUESTIONS.md`, `DECISIONS.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** rapport et sorties expurgées intégrés dans la branche PR #3 ; aucun benchmark, scan ou changement local effectué.
+- **Résultat / preuves :** Windows 11 build 26300, i7-10750H, 31,77 GiB RAM avec 4,7 GiB disponibles à 16:34:41Z, RTX 2070 Max-Q avec 8192 MiB via nvidia-smi ; routes Wi-Fi, VirtualBox et WSL/Hyper-V observées ; workspace ALADDINO 2.0 sans .git ; hashes locaux reproduits.
+- **Commit / PR :** branche `ai/PHASE0-001-baseline-audit`, PR #3 ; rapport créé au commit `da2d1831e8f6fa3a673d89652f8033324f9e6ec3`.
+- **Risques ou points d'attention :** mesures RAM instantanées ; présence d'interfaces virtuelles ne prouve pas une isolation sécurisée ; PC-A non attribué ; DeepSeekHarness et MAIN-AUDIT restent à faire ; pas de GO Phase 1.
+- **Prochaine action recommandée :** demander à DeepSeekHarness une contre-vérification documentaire distincte, puis faire examiner les preuves par MAIN-AUDIT.
