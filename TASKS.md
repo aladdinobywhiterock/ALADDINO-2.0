@@ -275,7 +275,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - `ollama_adapter.py` + `providers.py` (DS, RA) : validation avant connexion, épinglage IP au transport (`_custom_transport` bool pour DS, `is not None` pour RA).
   - `message_bus.py` : `max_handler_concurrency` (défaut 8) + `Semaphore` ; si tous les slots sont bloqués → `FAILED` explicite au lieu d'accumulation illimitée de threads.
   - `tests/test_model_adapters.py` : monkeypatch `socket.getaddrinfo` pour `api.example.invalid` → DNS contrôlé (validation production intacte).
-  - `tests/test_pr004_post_ci_ssrf.py` : 11 nouveaux tests — réseaux privés/dangereux, loopback policy, IPs résolues, DNS failure, pinned IP conn_host=IP, changement DNS entre validation et connexion, MessageBus borné.
+  - `tests/test_pr004_post_ci_ssrf.py` : 14 nouveaux tests — réseaux privés/dangereux, loopback policy, IPs résolues, DNS failure, pinned IP conn_host=IP, changement DNS entre validation et connexion, MessageBus borné.
 - **Validation réelle (avant ce commit doc) :** `python -m pytest -v tests` → 87 passed in 19.88s
 - **Limites :** `decided_by` déclaratif ; pas de session/CSRF token (Origin+Content-Type seulement) ; semaphore MessageBus ne tue pas les threads bloqués — il refuse les nouveaux ; isolation processus DEV-008 PoC opt-in ; `supports_cancellation=False` sur HTTP adapters.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
