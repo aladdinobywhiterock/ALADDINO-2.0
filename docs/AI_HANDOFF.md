@@ -37,3 +37,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** commits d'initialisation sur `main` : `dd4ba67`, `84a9d68`, `3c2a0cd`, `71c1547`, `9003263`, `0c43823` ; workflow `ai-handoff-check.yml` : `16bab5a` ; mise à jour du journal : `14199a8`. Issue de départ : [#1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1).
 - **Risques ou points d'attention :** périmètre produit, stack et fonctionnalités encore inconnus.
 - **Prochaine action recommandée :** prendre `AUDIT-001` et recueillir les exigences du propriétaire.
+
+### 2026-12-16 — PHASE0-001 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), avec inventaire local à déléguer à DeepSeekHarness / Antigravity.
+- **Résumé :** intégration proposée de la roadmap et du changelog v2.0.0 ; audit GitHub ; création des premiers artefacts de baseline Phase 0.
+- **Fichiers modifiés :** `ROADMAP_ALADDINO_2.0.md`, `CHANGELOG_ALADDINO_2.0.md`, `docs/00_BASELINE/REPOSITORY_AUDIT.md`, `ENVIRONMENT_INVENTORY.md`, `WORKLOADS.json`, `OPEN_QUESTIONS.md`, `THREAT_MODEL.md`, `ACCEPTANCE_CRITERIA.md`, `DECISIONS.md`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Validation exécutée :** lecture GitHub des branches, PR, issues, fichiers de pilotage et arborescence main ; lecture des deux documents fournis ; hashes SHA-256 déjà relevés côté fichiers sources dans la conversation.
+- **Résultat / preuves :** main observée à `a7b52078b842d55677f560836d28ee64f699b19e` ; PR #2 ouverte/non fusionnée ; code applicatif et stack non repérés sur main ; baseline locale et mesures non disponibles.
+- **Commit / PR :** branche `ai/PHASE0-001-baseline-audit` ; PR à créer après synchronisation des fichiers de transmission.
+- **Risques ou points d'attention :** ne pas déclarer la Phase 0 terminée ; environnement local, réseau, permissions et validation indépendante restent à obtenir. Pas d'installation, merge ni action canonique.
+- **Prochaine action recommandée :** exécuter la fiche de collecte locale en lecture seule avec DeepSeekHarness / Antigravity, puis revue MAIN-AUDIT.
