@@ -1,40 +1,61 @@
 # Inventaire des environnements — ALADDINO 2.0
 
-- Statut : INCOMPLETE — informations locales non accessibles depuis l'audit GitHub.
-- Date : 2026-12-16
-- Règle : ne pas inventer les machines, OS, modèles, versions, interfaces ou permissions.
+- **Statut :** PARTIEL — un poste observé, topologie multi-nœuds et éléments de sécurité non confirmés.
+- **Date du relevé :** 2026-12-16T16:18:21Z (rapport Antigravity).
+- **Rapport détaillé :** [PHASE0-001_LOCAL_COLLECTION_REPORT.md](PHASE0-001_LOCAL_COLLECTION_REPORT.md).
+- **Qualification :** valeurs enregistrées comme faits rapportés par Antigravity ; sorties brutes non jointes et revue MAIN-AUDIT encore requise.
+- **Règle :** ne pas extrapoler les constats d'un poste aux autres nœuds.
 
-## Informations confirmées dans les échanges
+## Poste observé
 
-- Les actions sur les PC doivent être exécutées par les agents locaux DeepSeekHarness et Antigravity.
-- ChatGPT intervient comme MAIN-LEAD / coordinateur et auditeur, sans prétendre disposer d'un accès direct aux sessions locales.
-- La topologie (PC-A, PC-B, éventuel PC-C), les OS, les comptes et les ressources ne sont pas confirmés.
+| Champ | Valeur rapportée |
+|---|---|
+| Identifiant logique | PC-A proposé, à confirmer par HUMAIN |
+| OS | Windows 11 Famille 10.0.26300, build 26300, AMD64 |
+| CPU | Intel Core i7-10750H, 6 cœurs / 12 threads |
+| RAM | 31,77 GB total ; 1,4 GB libre au moment du relevé (instantané) |
+| GPU | NVIDIA RTX 2070 Max-Q, 8 GiB VRAM ; Intel UHD Graphics |
+| Disques | C: ~952 GiB total / ~169,36 GiB libres ; V: ~100 GiB / ~66,20 GiB libres |
+| Compte | compte Windows standard, non administrateur |
+| Git / Python | Git 2.55.0.windows.5 ; Python 3.12.10 |
+| Node / npm / pnpm | 26.12.1 / 10.9.3 / 11.28.10 |
+| Docker / PowerShell | Docker 29.9.2 ; PowerShell 5.1.26100.10248 |
 
-## Inventaire à recueillir sur chaque nœud
+## Agents et modèles observés sur ce poste
 
-| Champ | PC-A | PC-B | PC-C |
-|---|---|---|---|
-| Présence / rôle prévu | À confirmer | À confirmer | À confirmer |
-| OS / version / architecture | À relever | À relever | À relever |
-| CPU / RAM / GPU / VRAM / disque | À relever | À relever | À relever |
-| Compte de service et privilèges | À relever sans secret | À relever sans secret | À relever sans secret |
-| Python / runtimes / versions | À relever | À relever | À relever |
-| Modèles / fournisseur / version | À relever | À relever | À relever |
-| Mode d'accès modèle (API, local, UI) | À relever | À relever | À relever |
-| DeepSeekHarness / Antigravity versions | À relever | À relever | À relever |
-| Réseau / DNS / VPN / proxy | À relever, sans exposer secrets | À relever | À relever |
-| Répertoires staging et canonique | À relever, chemins seulement | À relever | À relever |
-| Git / version / remotes / branches | À relever | À relever | À relever |
-| Tests d'isolation autorisés | À définir | À définir | À définir |
+- Antigravity IDE 2.10.0 ; session déclarée Gemini 4 Hydrogen (High).
+- DeepSeek Harness 0.2.2.0 / 0.2.2-rc.5 ; processus présent, configuration et endpoints non inspectés.
+- Ollama 0.40.15 ; 15 modèles locaux listés. Voir le rapport détaillé pour les tags et tailles.
+- Antigravity, DeepSeek Harness et Ollama sont signalés sur le même hôte ; Antigravity et DeepSeek Harness partagent la même session Windows. Leur indépendance technique n'est pas démontrée.
 
-## Règles de collecte
+## Réseau et accès
 
-- Ne transmettre aucun token, clé privée, mot de passe, cookie, secret d'environnement ou contenu confidentiel.
-- Les sorties doivent masquer les noms d'utilisateur personnels si non nécessaires.
-- Ne pas installer de paquet, activer de service, ouvrir de port, modifier le pare-feu ou créer de secret pendant l'inventaire.
-- Privilégier les commandes de lecture seule et les captures de versions.
-- Les commandes doivent être choisies et validées par l'humain / l'agent local selon l'OS réel ; ce document n'autorise pas une exécution shell libre.
+- Wi-Fi Intel AX201 et adaptateurs virtuels Hyper-V / VirtualBox signalés actifs.
+- Aucun adaptateur VPN actif visible dans le relevé ; route inter-nœuds inconnue.
+- Proxy WinHTTP : accès direct rapporté.
+- Ports/pare-feu non scannés ; règles effectives inconnues.
+- Accès Polymarket, RPC/on-chain et Bubblemaps non vérifiés.
+- GitHub HTTPS/API en lecture seule fonctionnel hors sandbox selon le collecteur.
 
-## Critère de complétion
+## Workspace et topologie
 
-Chaque nœud réellement retenu possède une fiche renseignée avec source de preuve, date, agent collecteur et éléments inconnus explicitement marqués.
+- Workspace `V:\10_PROJECTS\ALADDINO 2.0` signalé sans `.git`.
+- PC-A est une proposition uniquement. PC-B, PC-C et autres machines/VM : UNKNOWN.
+- Statut staging/canonique du workspace et des dossiers frères : UNKNOWN.
+- Dossiers frères signalés sans inspection de contenu : `ALADDINO`, `ALADDINO 1.0`, `ORCHESTRATOR`, `SANDBOX`, `test_orch_sandbox`, `test_sandbox_patchgate`.
+
+## Mesures et limites
+
+- Workloads WL-001 à WL-005 : NOT_MEASURED.
+- 1,4 GB de RAM libre est une mesure instantanée, pas une baseline de performance.
+- Aucun benchmark ni test de charge exécuté.
+- Le détail des commandes, sources et inconnues figure dans `PHASE0-001_LOCAL_COLLECTION_REPORT.md`.
+
+## À compléter / décisions humaines
+
+- Confirmer l'identité logique PC-A et inventorier les autres nœuds éventuels.
+- Définir les frontières d'isolation des agents et de l'orchestrateur.
+- Cartographier les permissions, le pare-feu et les routes réseau sans scan non autorisé.
+- Identifier les sources de données et accès lecture seule autorisés.
+- Déterminer les zones staging/canonique et le statut des dépôts locaux existants.
+- Faire reproduire les constats par MAIN-AUDIT et conserver les preuves non sensibles.
