@@ -25,6 +25,10 @@ class NoEligibleAgentError(RuntimeError):
     """Raised when no registered available agent matches task constraints."""
 
 
+class ApprovalAlreadyDecidedError(RuntimeError):
+    """Raised when a decision targets a non-PENDING approval."""
+
+
 class MainLeadCoordinator:
     """Logical coordinator managing agents, task priorities, dependencies, and routing."""
 
@@ -255,17 +259,32 @@ class MainLeadCoordinator:
         existing = self.store.get_approval(approval_id)
         if existing is None:
             raise KeyError(f"Demande d'approbation inconnue: {approval_id}")
+        if existing.status != ApprovalStatus.PENDING:
+            raise ApprovalAlreadyDecidedError(
+                f"Approbation déjà traitée: {approval_id} (statut actuel: {existing.status.value})"
+            )
         next_status = ApprovalStatus.APPROVED if approved else ApprovalStatus.REJECTED
+        decided_at = utc_now_iso()
+        transitioned = self.store.try_decide_approval(
+            approval_id,
+            new_status=next_status,
+            decided_by=decided_by,
+            decision_note=note,
+            decided_at=decided_at,
+        )
+        if not transitioned:
+            raise ApprovalAlreadyDecidedError(
+                f"Approbation déjà traitée en concurrence: {approval_id}"
+            )
         updated = HumanApprovalRecord(
             **{
                 **existing.__dict__,
                 "status": next_status,
                 "decided_by": decided_by,
                 "decision_note": note,
-                "decided_at": utc_now_iso(),
+                "decided_at": decided_at,
             }
         )
-        self.store.save_approval(updated)
         self.store.record_audit(
             "HUMAN_APPROVAL_DECIDED",
             decided_by,

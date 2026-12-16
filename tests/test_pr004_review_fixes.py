@@ -183,22 +183,83 @@ def test_sqlite_store_serializes_concurrent_task_and_agent_writes(tmp_path):
 
 
 def test_threading_http_server_handles_concurrent_approval_requests(live_server):
-    base_url, _ = live_server
+    """Exactly one concurrent decision wins; all others receive 409."""
+    base_url, app = live_server
     apr_id = _seed_pending_approval(base_url)
 
     def hit(i):
-        return _req(
+        code = _req(
             base_url,
             "POST",
             f"/api/approvals/{apr_id}/decide",
             {"approved": True, "confirm": True, "decided_by": f"HUMAIN-{i}"},
         )[0]
+        return i, code
 
     try:
         with ThreadPoolExecutor(max_workers=6) as pool:
-            codes = list(pool.map(hit, range(6)))
+            results = list(pool.map(hit, range(6)))
     except Exception as exc:
         pytest.fail(f"concurrent decide crashed: {exc}")
-    # First decision wins; subsequent must not crash. Allowed: 200 (idempotent-ish) or 409 (already decided).
-    assert all(c in (200, 409) for c in codes), codes
-    assert 200 in codes
+
+    codes = [c for _, c in results]
+    winners = [i for i, c in results if c == 200]
+    losers = [i for i, c in results if c == 409]
+    assert len(winners) == 1, f"expected exactly 1 winner, got {codes}"
+    assert len(losers) == 5, f"expected 5 losers, got {codes}"
+    assert sorted(codes) == [200, 409, 409, 409, 409, 409]
+
+    final = app.store.get_approval(apr_id)
+    assert final is not None
+    assert final.status.value == "APPROVED"
+    assert final.decided_by == f"HUMAIN-{winners[0]}"
+
+    audits = app.store.list_audit_events(limit=500)
+    matching = []
+    for e in audits:
+        if e["event_type"] != "HUMAN_APPROVAL_DECIDED":
+            continue
+        detail = e.get("detail")
+        if detail is None:
+            detail = json.loads(e.get("detail_json") or "{}")
+        if detail.get("approval_id") == apr_id:
+            matching.append(e)
+    assert len(matching) == 1, f"expected exactly 1 audit, got {len(matching)}"
+    assert matching[0]["actor"] == f"HUMAIN-{winners[0]}"
+
+
+def test_decide_approval_rejects_already_decided(tmp_path):
+    """Direct coordinator check: second decide on the same approval raises."""
+    from aladdino.orchestration.coordinator import (
+        ApprovalAlreadyDecidedError,
+        MainLeadCoordinator,
+    )
+
+    store = SqliteStore(tmp_path / "single.db")
+    try:
+        coord = MainLeadCoordinator(store)
+        coord.register_agent(
+            agent_id="a1",
+            name="A1",
+            role=AgentRole.HAND_1M,
+            responsibilities="r",
+            capabilities=("work",),
+        )
+        task = coord.create_task(
+            title="Gate",
+            description="Needs approval",
+            operation_id="sensitive_proposal",
+            required_capabilities=("work",),
+            requires_human_approval=True,
+        )
+        approvals = store.list_approvals()
+        apr = [a for a in approvals if a.task_id == task.task_id and a.status.value == "PENDING"][0]
+        first = coord.decide_approval(apr.approval_id, approved=True, decided_by="H1")
+        assert first.status.value == "APPROVED"
+        with pytest.raises(ApprovalAlreadyDecidedError):
+            coord.decide_approval(apr.approval_id, approved=False, decided_by="H2")
+        again = store.get_approval(apr.approval_id)
+        assert again.status.value == "APPROVED"
+        assert again.decided_by == "H1"
+    finally:
+        store.close()

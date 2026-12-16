@@ -429,6 +429,39 @@ class SqliteStore:
     # --- Human Approvals ---
 
     @_synchronized
+    def try_decide_approval(
+        self,
+        approval_id: str,
+        *,
+        new_status: ApprovalStatus,
+        decided_by: str,
+        decision_note: str,
+        decided_at: str,
+    ) -> bool:
+        """Atomically transition an approval from PENDING to new_status.
+
+        Returns True iff the transition succeeded (approval was PENDING).
+        Returns False if the approval was already decided (or does not exist).
+        """
+        with self._conn:
+            cur = self._conn.execute(
+                """
+                UPDATE approvals
+                   SET status = ?, decided_by = ?, decision_note = ?, decided_at = ?
+                 WHERE approval_id = ? AND status = ?
+                """,
+                (
+                    new_status.value,
+                    decided_by,
+                    decision_note,
+                    decided_at,
+                    approval_id,
+                    ApprovalStatus.PENDING.value,
+                ),
+            )
+        return cur.rowcount == 1
+
+    @_synchronized
     def save_approval(self, approval: HumanApprovalRecord) -> HumanApprovalRecord:
         with self._conn:
             self._conn.execute(
