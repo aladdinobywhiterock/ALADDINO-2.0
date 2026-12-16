@@ -108,3 +108,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-002-orchestration-engine` (issue de `ai/PHASE-DEV-001-foundation`).
 - **Risques ou points d'attention :** moteur découplé des fournisseurs ; l'intégration réelle des modèles (`Ollama`, `DeepSeek Harness`, `Antigravity`, APIs distantes) est portée par `PHASE-DEV-003`.
 - **Prochaine action recommandée :** exécuter `PHASE-DEV-003` (couche d'intégration des modèles IA) sur une branche dédiée issue de `ai/PHASE-DEV-002-orchestration-engine`.
+
+### 2026-12-16 — PHASE-DEV-003 — DONE
+- **Agent / modèle :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High))
+- **Résumé :** implémentation de la couche unifiée des modèles IA (`ModelAdapter`, `ModelRegistry`, `OllamaAdapter`, `DeepSeekHarnessAdapter`, `AntigravityAdapter`, `RemoteApiAdapter`, `SecurityGuard`) avec tests simulés.
+- **Fichiers modifiés :** `src/aladdino/adapters/{base,http_transport,ollama_adapter,providers,registry,security_guard}.py`, `docs/DEV/MODEL_ADAPTERS.md`, `tests/test_model_adapters.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` (fournisseurs simulés, aucune charge locale).
+- **Résultat / preuves :** `18 passed in 1.47s`.
+- **Commit / PR :** branche `ai/PHASE-DEV-003-model-adapters` (issue de `ai/PHASE-DEV-002-orchestration-engine`).
+- **Risques ou points d'attention :** `DeepSeekHarnessAdapter` et `AntigravityAdapter` restent en mode `UNAVAILABLE` sans endpoint configuré/pont documenté ; aucun secret stocké.
+- **Prochaine action recommandée :** exécuter `PHASE-DEV-004` (interface utilisateur ALADDINO 2.0) sur une branche dédiée issue de `ai/PHASE-DEV-003-model-adapters`.

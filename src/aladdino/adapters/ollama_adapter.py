@@ -1,0 +1,125 @@
+"""Ollama local model adapter."""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+from decimal import Decimal
+from typing import Any
+
+from .base import (
+    AdapterCancelledError,
+    AdapterUnavailableError,
+    HttpTransport,
+    ModelAdapter,
+    ModelCapability,
+    ModelRequest,
+    ModelResponse,
+)
+from .http_transport import default_http_json_transport
+
+
+class OllamaAdapter(ModelAdapter):
+    """Unified adapter for local Ollama REST endpoints (/api/tags and /api/chat)."""
+
+    provider_name = "ollama"
+
+    def __init__(self, transport: HttpTransport | None = None) -> None:
+        self._transport = transport or (
+            lambda m, u, b, h, t: default_http_json_transport(m, u, b, h, t)
+        )
+
+    def probe_capabilities(self, config: dict[str, Any]) -> ModelCapability:
+        endpoint = str(config.get("endpoint") or "http://127.0.0.1:11434").rstrip("/")
+        model_name = str(config["model_name"])
+        model_id = str(config["id"])
+        timeout = int(config.get("timeout_seconds", 5))
+
+        try:
+            tags_resp = self._transport("GET", f"{endpoint}/api/tags", None, {}, timeout)
+        except Exception as exc:
+            return ModelCapability(
+                model_id=model_id,
+                provider=self.provider_name,
+                model_name=model_name,
+                available=False,
+                capabilities=tuple(config.get("capabilities", ())),
+                supports_cancellation=True,
+                detail=str(exc),
+            )
+
+        names = {
+            str(item.get("name", ""))
+            for item in tags_resp.get("models", [])
+            if isinstance(item, dict)
+        }
+        found = model_name in names
+        return ModelCapability(
+            model_id=model_id,
+            provider=self.provider_name,
+            model_name=model_name,
+            available=found,
+            capabilities=tuple(config.get("capabilities", ())),
+            supports_cancellation=True,
+            detail="available" if found else f"Modèle absent d'Ollama: {model_name}",
+        )
+
+    def invoke(
+        self,
+        request: ModelRequest,
+        config: dict[str, Any],
+        cancel_event: threading.Event | None = None,
+    ) -> ModelResponse:
+        if cancel_event is not None and cancel_event.is_set():
+            raise AdapterCancelledError(f"Requête annulée avant envoi: {request.request_id}")
+
+        endpoint = str(config.get("endpoint") or "http://127.0.0.1:11434").rstrip("/")
+        model_name = str(config["model_name"])
+        timeout = int(request.timeout_seconds or config.get("timeout_seconds", 30))
+
+        messages: list[dict[str, str]] = []
+        if request.system_prompt:
+            messages.append({"role": "system", "content": request.system_prompt})
+        messages.append({"role": "user", "content": request.prompt})
+
+        body: dict[str, Any] = {
+            "model": model_name,
+            "messages": messages,
+            "stream": False,
+        }
+        if request.structured_schema is not None:
+            body["format"] = "json"
+
+        t0 = time.perf_counter()
+        raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout)
+        if cancel_event is not None and cancel_event.is_set():
+            raise AdapterCancelledError(f"Requête annulée: {request.request_id}")
+
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        message_obj = raw.get("message") if isinstance(raw.get("message"), dict) else {}
+        text = str(message_obj.get("content") or raw.get("response") or "")
+        if not text and raw.get("error"):
+            raise AdapterUnavailableError(str(raw["error"]))
+
+        structured: dict[str, Any] | None = None
+        if request.structured_schema is not None and text.strip():
+            try:
+                parsed = json.loads(text)
+                if isinstance(parsed, dict):
+                    structured = parsed
+            except json.JSONDecodeError:
+                structured = None
+
+        return ModelResponse(
+            request_id=request.request_id,
+            provider=self.provider_name,
+            model_id=request.model_id,
+            model_name=model_name,
+            text=text,
+            structured_data=structured,
+            prompt_tokens=raw.get("prompt_eval_count"),
+            completion_tokens=raw.get("eval_count"),
+            latency_ms=latency_ms,
+            cost_usd=Decimal("0"),
+        )

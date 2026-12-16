@@ -98,3 +98,16 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
 - **Preuves :** `python -m pytest -v tests` (`13 passed in 1.41s`) et exécution `examples/run_local_orchestration.py`.
 - **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.
+
+### [x] PHASE-DEV-003 — Couche d'intégration des modèles IA
+- **Statut :** DONE (sur branche dédiée, en attente de revue/PR)
+- **Dépendances :** `PHASE-DEV-001`, `PHASE-DEV-002`
+- **Branche de travail :** `ai/PHASE-DEV-003-model-adapters` (créée depuis `ai/PHASE-DEV-002-orchestration-engine`).
+- **Critères d'acceptation :**
+  - [x] Interface commune `ModelAdapter` (`ModelCapability`, `ModelRequest`, `ModelResponse`) et `ModelRegistry` dynamique sans modification du cœur moteur.
+  - [x] Adaptateurs `OllamaAdapter`, `DeepSeekHarnessAdapter`, `AntigravityAdapter` et `RemoteApiAdapter` implémentés.
+  - [x] Sécurité `security_guard.py` : variables d'environnement uniquement, rédaction des secrets, rejet des commandes shell libres issues de réponses IA, politique d'autorisation explicite.
+  - [x] Documentation `docs/DEV/MODEL_ADAPTERS.md` et tests simulés `tests/test_model_adapters.py` (sans charge PC).
+  - [x] `TASKS.md`, `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` mis à jour.
+- **Preuves :** `python -m pytest -v tests` (`18 passed in 1.47s`).
+- **Agent / date :** Antigravity IDE `2.10.0` (Gemini 4 Hydrogen (High)) — 2026-12-16.

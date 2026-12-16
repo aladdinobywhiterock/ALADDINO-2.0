@@ -62,8 +62,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 
 - **Branche de travail :** `ai/PHASE-DEV-001-foundation` (issue de `ai/PHASE0-001-baseline-audit` ; `main` intact).
 - **Stack retenue sur la base de l'existant inspecté :** Python `3.12.10` (`requires-python >= 3.10`), cœur bibliothèque standard + `pytest 9.1.1` (voir `docs/DEV/COMPONENT_INVENTORY.md` et `docs/DEV/ARCHITECTURE.md`).
-- **Dernière tâche dev terminée :** `PHASE-DEV-002` — Moteur central d'orchestration (`domain`, `storage` SQLite WAL + migrations, `orchestration` coordinateur/exécuteur/bus).
-- **Branche courante :** `ai/PHASE-DEV-002-orchestration-engine` (issue de `ai/PHASE-DEV-001-foundation`).
-- **Tests :** `python -m pytest -v tests` → `13 passed in 1.41s` (`test_foundation_smoke.py`, `test_state_machine.py`, `test_persistence_migrations.py`, `test_orchestration_engine.py`).
-- **Prochaine tâche unique recommandée :** `PHASE-DEV-003` — Couche d'intégration des modèles IA (sur branche dédiée issue de `ai/PHASE-DEV-002-orchestration-engine`).
+- **Dernière tâche dev terminée :** `PHASE-DEV-003` — Couche d'intégration des modèles IA (`ModelAdapter`, `ModelRegistry`, `Ollama`, `DeepSeekHarness`, `Antigravity`, `RemoteApi`, `SecurityGuard`).
+- **Branche courante :** `ai/PHASE-DEV-003-model-adapters` (issue de `ai/PHASE-DEV-002-orchestration-engine`).
+- **Tests :** `python -m pytest -v tests` → `18 passed in 1.47s`.
+- **Prochaine tâche unique recommandée :** `PHASE-DEV-004` — Interface utilisateur ALADDINO 2.0 (sur branche dédiée issue de `ai/PHASE-DEV-003-model-adapters`).
 - **Gouvernance :** `PHASE0-001` et `AUDIT-001` restent ouverts ; aucune fusion effectuée sur `main`.
