@@ -1,38 +1,51 @@
 # ALADDINO 2.0 — Registre des tâches
 
-> Registre unique. Les IA doivent rechercher un ID ou un besoin équivalent ici avant de créer une tâche. Une tâche = un résultat vérifiable. Les statuts sont définis dans `AGENTS.md`.
+> Registre unique. Les statuts sont définis dans `AGENTS.md`. Une tâche n'est DONE qu'avec preuves et critères satisfaits.
 
 ## Légende
 - `TODO` : prête à être prise.
-- `IN_PROGRESS` : un agent travaille dessus ; ne pas dupliquer.
+- `IN_PROGRESS` : travail actif.
 - `BLOCKED` : dépendance ou décision manquante.
 - `DONE` : critères satisfaits et preuve enregistrée.
 
-## Prochaine tâche
+## Tâche active
 
-### [ ] AUDIT-001 — Définir le périmètre produit d'ALADDINO 2.0
-- **Statut :** TODO
+### [ ] PHASE0-001 — Audit de baseline et collecte des preuves locales
+- **Statut :** IN_PROGRESS
+- **Priorité :** P0 — bloque la spécification technique et toute implémentation connectée.
+- **Pilote :** MAIN-LEAD.
+- **Contributeurs attendus :** DeepSeekHarness / Antigravity pour les inventaires locaux en lecture seule ; MAIN-AUDIT pour la revue indépendante.
+- **Branche de travail :** `ai/PHASE0-001-baseline-audit`
+- **Objectif :** compléter la Phase 0 de la roadmap à partir de faits vérifiables.
+- **Déjà réalisé dans cette branche :**
+  - [x] Roadmap maîtresse v2.0.0 et changelog v2.0.0 ajoutés au dépôt de travail.
+  - [x] Audit GitHub en lecture seule documenté.
+  - [x] Cinq workloads proposés et versionnés (non mesurés).
+  - [x] Inventaire environnement vierge, questions ouvertes, modèle de menace initial et critères de sortie créés.
+- **Reste à faire :**
+  - [ ] Recueillir l'inventaire réel des PC, OS, ressources, runtimes, modèles et interfaces.
+  - [ ] Cartographier permissions, staging, zone canonique et réseau sans lire ni transmettre de secrets.
+  - [ ] Confirmer les sources de données et contraintes contractuelles.
+  - [ ] Mesurer les workloads ou documenter précisément les limites de mesure.
+  - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT.
+  - [ ] Obtenir les décisions humaines nécessaires et consigner les preuves.
+- **Critères de sortie :** voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
+- **Limites d'autorisation :** cette tâche autorise l'audit et la documentation en staging/branche PR. Elle n'autorise aucune installation, ouverture de port, création de secret, migration, transaction, écriture sur les PC ou zone canonique, merge, déploiement ou diffusion externe.
+- **Preuves :** branche et commits consignés dans la PR associée ; inventaires locaux encore attendus.
+
+## Tâches en attente
+
+### [ ] AUDIT-001 — Validation du brief produit
+- **Statut :** BLOCKED
 - **Issue GitHub :** [#1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1)
-- **Priorité :** P0 — préalable à toute conception technique
-- **Objectif :** obtenir et consigner une description validée du produit, de ses utilisateurs et de ses parcours principaux.
-- **Dépendances :** aucune.
-- **Périmètre :** audit des informations réellement disponibles dans le dépôt et recueil des décisions du propriétaire. Ne pas inventer de fonctionnalités.
-- **Critères d'acceptation :**
-  - [ ] Le problème que le produit résout et ses utilisateurs cibles sont documentés.
-  - [ ] Les parcours et fonctionnalités attendus sont décrits et priorisés.
-  - [ ] Les intégrations, contraintes, plateformes et exigences non fonctionnelles sont recensées ou explicitement notées « à décider ».
-  - [ ] Les hypothèses et questions ouvertes sont séparées des décisions confirmées.
-  - [ ] Une synthèse produit validable par le propriétaire est ajoutée dans `docs/PRODUCT_BRIEF.md`.
-- **Preuves :** à renseigner à la clôture.
-- **Agent / date de prise :** à renseigner au démarrage.
+- **Motif :** les fichiers ROADMAP et CHANGELOG fournis apportent une définition produit substantielle ; ils restent explicitement PROPOSITION / NON APPROUVÉE. Il faut une revue et une approbation explicites du propriétaire sur les décisions produit encore ouvertes.
+- **Sortie attendue :** `docs/PRODUCT_BRIEF.md` ou décision explicite de considérer la roadmap comme brief maître, après validation.
 
-## Tâches à créer après AUDIT-001
+### [ ] OPS-001 — Corriger le contrat des agents IA
+- **Statut :** IN_PROGRESS_REVIEW (PR non fusionnée)
+- **Pull request :** [#2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2)
+- **Note :** changements présents sur branche dédiée, pas encore intégrés à `main`.
 
-Ne pas créer de tickets techniques détaillés avant validation du brief produit. Après validation, créer des tâches atomiques et ordonnées pour :
-1. architecture et choix de stack justifiés ;
-2. fondations du dépôt, environnements et CI ;
-3. conception UX/UI et parcours ;
-4. développement des fonctionnalités, une par tâche ;
-5. sécurité, tests, documentation et déploiement.
+## Règle de séquencement
 
-Chaque nouvelle tâche doit inclure un ID unique, un objectif, le périmètre, les dépendances, les critères d'acceptation et la preuve attendue. Découper les tâches trop larges. Ne jamais cocher une tâche future sur la base de cette liste indicative.
+Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0, MAIN-LEAD prépare la spécification sémantique Phase 1 sous tickets atomiques, puis la fait relire. Aucun code applicatif connecté ne doit être produit sur la base de suppositions d'environnement.
