@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.1.0",
+  "status": "PROPOSED_NOT_MEASURED",
+  "note": "Workloads représentatifs proposés par la roadmap. Ils ne constituent pas des résultats mesurés ni une approbation des connecteurs.",
+  "workloads": [
+    {
+      "id": "WL-001",
+      "name": "Polymarket market analysis",
+      "input": "Market/event metadata, order book or price history from approved read-only sources",
+      "expected_output": "Structured market snapshot, probabilities, evidence provenance and data-quality status",
+      "metrics": [
+        "latency",
+        "payload_bytes",
+        "source_freshness",
+        "missing_fields"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "WL-002",
+      "name": "Digital asset analysis",
+      "input": "Approved asset metadata, price/volume history and selected on-chain facts",
+      "expected_output": "Risk and scenario report with explicit assumptions and source lineage",
+      "metrics": [
+        "latency",
+        "payload_bytes",
+        "source_freshness",
+        "completeness"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "WL-003",
+      "name": "Portfolio risk review",
+      "input": "Synthetic or explicitly approved read-only portfolio snapshot",
+      "expected_output": "Exposure, concentration, correlation, VaR/CVaR and stress-test report",
+      "metrics": [
+        "latency",
+        "calculation_runtime",
+        "payload_bytes",
+        "reproducibility"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "WL-004",
+      "name": "Event-driven analysis",
+      "input": "Time-bounded event, evidence packet and resolution criteria",
+      "expected_output": "Scenario distribution, forecast probabilities, dissent and calibration-ready record",
+      "metrics": [
+        "latency",
+        "evidence_coverage",
+        "forecast_completeness",
+        "review_time"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "WL-005",
+      "name": "Code/document task",
+      "input": "Scoped ticket with versioned input artifacts",
+      "expected_output": "Patch, test evidence, review result and handoff record",
+      "metrics": [
+        "latency",
+        "token_usage_if_available",
+        "retry_rate",
+        "test_result",
+        "artifact_bytes"
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "measurement_policy": {
+    "baseline_status": "NOT_MEASURED",
+    "do_not_fabricate_metrics": true,
+    "measure_only_after_environment_and_permissions_are_confirmed": true
+  }
+}
