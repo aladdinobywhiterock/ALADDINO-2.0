@@ -1,14 +1,14 @@
 """SSRF-safe endpoint validation for provider URLs.
 
 Policy:
-- Loopback (127.0.0.0/8, ::1, localhost) is allowed only when ``allow_loopback=True``.
-- RFC1918 private networks are **always** rejected.  A LAN policy would have to be
-  introduced separately with explicit human authorisation.
-- Link-local (169.254/16, fe80::/10), multicast, cloud metadata, and reserved ranges
-  are always rejected.
+- Loopback (127.0.0.0/8, ::1, localhost) allowed only when ``allow_loopback=True``.
+- RFC1918 private networks are ALWAYS rejected.  A LAN policy would need a
+  separate, explicit human authorisation.
+- Link-local (169.254/16, fe80::/10), multicast, cloud metadata, reserved
+  ranges are always rejected.
 
-``validate_endpoint_and_resolve`` also returns the resolved IPs so callers can pin
-the connection and defeat DNS rebinding.
+``validate_endpoint_and_resolve`` also returns the resolved IPs so callers can
+pin the connection (defeats DNS rebinding).
 """
 
 from __future__ import annotations
@@ -34,11 +34,12 @@ def _is_ip_blocked(ip_str: str, *, allow_loopback: bool) -> tuple[bool, str]:
         return True, "multicast"
     if ip.is_link_local:
         return True, "link_local"
-    if ip.is_reserved:
-        return True, "reserved"
+    # Loopback MUST be checked before is_reserved: Python's ipaddress classifies
+    # ::1 as both is_loopback=True and is_reserved=True (IPv6 ::/8 range).
     if ip.is_loopback:
         return (False, "") if allow_loopback else (True, "loopback_not_allowed")
-    # RFC1918 private networks are ALWAYS rejected (loopback is not private in our policy).
+    if ip.is_reserved:
+        return True, "reserved"
     if ip.is_private:
         return True, "private_network_not_allowed"
     return False, ""
@@ -52,9 +53,9 @@ def validate_endpoint_and_resolve(
 ) -> tuple[bool, str, tuple[str, ...]]:
     """Return ``(ok, reason, resolved_ips)``.
 
-    ``resolved_ips`` is empty when ``resolve_dns=False`` or when the host is a
-    non-resolved name.  When ``ok=True`` and ``resolve_dns=True``, callers should
-    pin the connection to one of the returned IPs to defeat DNS rebinding.
+    ``resolved_ips`` is empty when ``resolve_dns=False``.  When ``ok=True`` and
+    ``resolve_dns=True``, callers should pin the connection to one of the
+    returned IPs to defeat DNS rebinding.
     """
     if not isinstance(url, str) or not url:
         return False, "empty_url", ()
@@ -65,7 +66,6 @@ def validate_endpoint_and_resolve(
     if not host:
         return False, "no_host", ()
 
-    # Literal IP: validate without DNS.
     try:
         ip = ipaddress.ip_address(host)
         blocked, reason = _is_ip_blocked(str(ip), allow_loopback=allow_loopback)
@@ -75,7 +75,6 @@ def validate_endpoint_and_resolve(
     except ValueError:
         pass
 
-    # Named loopback host.
     if host == "localhost":
         if not allow_loopback:
             return False, "loopback_not_allowed", ()
