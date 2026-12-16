@@ -165,3 +165,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; HEAD `450ac64` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
 - **Limites documentées :** inchangées — thread Python non tuable, `urllib` ne consulte pas l'événement en cours de connexion, isolation processus différée (PHASE-DEV-008 TODO conditionnel non planifié).
 - **Prochaine action recommandée :** revue humaine de `ffd4375..450ac64`, puis décision sur PHASE-DEV-008.
+### 2026-12-16 — PR-004 review — corrections ciblées — 07c1156
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** corrections issues de la revue PR-004 : sémantique d'approbation (`OR` serveur/client), validation booléenne stricte de `approved` sur `/api/approvals/{id}/decide`, sérialisation `RLock` de la connexion SQLite partagée, tests de concurrence reproductibles.
+- **Fichiers modifiés :** `src/aladdino/api/server.py`, `src/aladdino/storage/sqlite_store.py`, `tests/test_pr004_review_fixes.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest -v tests` → `40 passed in 9.20s` (avant ce commit doc ; résultat rapporté).
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime`, commit code/tests `07c1156` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
+- **Limites documentées :** `decided_by` non authentifié (déclaration client) ; `RLock` intra-processus uniquement ; thread Python non tuable ; isolation processus différée.
+- **Prochaine action recommandée :** revue humaine de `a16a748..07c1156`, décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.

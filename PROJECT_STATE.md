@@ -106,3 +106,15 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Tests :** `27 passed in 2.55s` — résultat rapporté de `ca68c01` (aucune nouvelle exécution lors de la synchro documentaire).
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 ouverte, non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
 - **Limites :** inchangées — thread Python non tuable, `urllib` ne consulte pas l'événement en cours de connexion, isolation processus différée (PHASE-DEV-008 TODO conditionnel).
+## Mise à jour PR-004 review — 07c1156
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commit code/tests :** `07c1156` — `fix(pr-004): strict approval semantics, boolean decide validation, SQLite RLock`.
+- **Fichiers modifiés :** `src/aladdino/api/server.py`, `src/aladdino/storage/sqlite_store.py`, `tests/test_pr004_review_fixes.py` (+271/−5).
+- **Tests rapportés :** `python -m pytest -v tests` → `40 passed in 9.20s` (exécuté avant ce commit doc).
+- **Sémantique approbation :** `requires_human_approval = server_required OR client_requested`. `echo_analysis` + client `true` → gate actif. `sensitive_proposal` + client `false` → gate maintenu.
+- **Validation décision :** `approved` booléen JSON strict (`isinstance(..., bool)`). Non-booléen → `400`, aucun état modifié. `notice` renvoyé à chaque décision valide : `decided_by` non authentifié.
+- **Concurrence SQLite :** `threading.RLock` + `@_synchronized` sur 23 méthodes de `SqliteStore`. `check_same_thread=False` conservé mais n'est plus la seule garantie invoquée.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Limites résiduelles :** `decided_by` déclaratif, `RLock` intra-processus uniquement, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel).
+- **Prochaine action recommandée :** revue humaine du diff `a16a748..07c1156`, puis décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.

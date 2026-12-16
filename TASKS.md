@@ -173,3 +173,20 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Statut :** TODO / non planifiée.
 - **Condition d'ouverture :** un handler enregistré via `engine.register_operation` bloque > 2× `timeout_seconds` en ignorant `current_cancellation_event()`.
 - **Piste :** flag `isolation="process"` sur `OrchestratorEngine`, rendu des handlers picklables, test `p.terminate()`.
+## PR-004 — Revue corrective avant fusion
+
+### [x] PR-004 review — corrections ciblées
+- **Statut :** DONE (branche `ai/PHASE-DEV-005-task-runtime`, PR #4 ouverte, non fusionnée)
+- **Commit code/tests :** `07c1156`
+- **Corrections :**
+  - `/api/tasks` : `requires_human_approval` effectif = `server_required OR client_requested`. `echo_analysis` + client `true` → gate actif. `sensitive_proposal` + client `false` → gate maintenu côté serveur.
+  - `/api/approvals/{id}/decide` : `approved` doit être un booléen JSON réel (`isinstance(x, bool)`). Chaînes `"true"`/`"false"`, nombres, `None`, listes, objets → `400` et aucun changement d'état. La réponse inclut un `notice` précisant que `decided_by` n'est **pas** authentifié.
+  - `SqliteStore` : `threading.RLock` + décorateur `@_synchronized` sur les 23 méthodes publiques (hors `__init__`). `check_same_thread=False` reste en place mais n'est plus la seule garantie invoquée.
+- **Tests ajoutés :** `tests/test_pr004_review_fixes.py` (13 tests : 2 approval semantics, 7 paramétrés decide + 1 nominal, 3 concurrence).
+- **Résultat rapporté :** `python -m pytest -v tests` → `40 passed in 9.20s` (exécuté sur `07c1156` avant ce commit doc).
+- **Limites résiduelles documentées :**
+  - `decided_by` = déclaration client, aucune authentification ni session.
+  - `RLock` sérialise *dans le processus* ; il ne protège pas contre un second processus ouvrant la même base (WAL protège l'intégrité disque, pas la logique applicative).
+  - Un handler non coopératif survit toujours au timeout (voir `docs/DEV/EXECUTOR_ISOLATION.md`).
+  - Isolation processus : différée (PHASE-DEV-008 TODO conditionnel).
+- **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
