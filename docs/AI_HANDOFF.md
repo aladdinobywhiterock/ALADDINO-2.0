@@ -154,3 +154,14 @@ Avant de céder la main, l'agent doit :
 - **Commits / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; `35631af`, `2c01869`, `ca68c01` ; PR #4 ouverte, non fusionnée.
 - **Limites documentées :** thread Python non tuable ; `urllib` ne consulte pas l'événement en cours de connexion ; isolation processus différée (déclencheur de révision dans `EXECUTOR_ISOLATION.md`).
 - **Prochaine action recommandée :** revue humaine de `ffd4375..ca68c01`, puis décision sur PHASE-DEV-008 (isolation processus) et reprise des agents `ERROR`.
+### 2026-12-16 — PHASE-DEV-007 — clôture documentaire — 450ac64
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** synchronisation documentaire post-clôture de PHASE-DEV-007 (TASKS/PROJECT_STATE/AI_HANDOFF).
+- **Distinction commits :**
+  - Code + tests : `35631af` (registry), `2c01869` (server.py), `ca68c01` (tests coopératifs + `EXECUTOR_ISOLATION.md` + brief `PHASE-DEV-007.md`).
+  - Documentation seule : `450ac64` (clôture DEV-007 dans `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`).
+- **Fichiers modifiés :** `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md` — aucun fichier de code.
+- **Validation exécutée :** aucune nouvelle exécution de tests ; `27 passed in 2.55s` reste un résultat rapporté de `ca68c01`.
+- **Commit / PR :** branche `ai/PHASE-DEV-005-task-runtime` ; HEAD `450ac64` ; PR #4 ouverte, non fusionnée ; `main` intacte (`a7b5207`).
+- **Limites documentées :** inchangées — thread Python non tuable, `urllib` ne consulte pas l'événement en cours de connexion, isolation processus différée (PHASE-DEV-008 TODO conditionnel non planifié).
+- **Prochaine action recommandée :** revue humaine de `ffd4375..450ac64`, puis décision sur PHASE-DEV-008.

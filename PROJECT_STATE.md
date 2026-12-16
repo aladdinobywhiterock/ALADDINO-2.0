@@ -98,3 +98,11 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
   - Isolation processus : **différée**, PoC non livré ; voir `EXECUTOR_ISOLATION.md` pour le déclencheur de révision.
 - **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 ouverte, non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
 - **Prochaine action recommandée :** revue humaine de `ffd4375..ca68c01`, puis décision sur PHASE-DEV-008 (isolation processus) et sur la reprise des agents `ERROR`.
+## Complément PHASE-DEV-007 — 450ac64 (clôture documentaire)
+
+- **HEAD poussé :** `450ac64` sur `origin/ai/PHASE-DEV-005-task-runtime` (précédent : `ca68c01`).
+- **Clôture documentaire DEV-007 :** `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md` synchronisés — DEV-007 marquée DONE, DEV-008 conditionnel TODO non planifié.
+- **Commits code/tests DEV-007 :** `35631af`, `2c01869`, `ca68c01`. **Commit documentaire seul :** `450ac64`.
+- **Tests :** `27 passed in 2.55s` — résultat rapporté de `ca68c01` (aucune nouvelle exécution lors de la synchro documentaire).
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 ouverte, non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Limites :** inchangées — thread Python non tuable, `urllib` ne consulte pas l'événement en cours de connexion, isolation processus différée (PHASE-DEV-008 TODO conditionnel).
