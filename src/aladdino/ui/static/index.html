@@ -3,53 +3,84 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
   <title>ALADDINO 2.0 — Console de pilotage contrôlé</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <h1>ALADDINO 2.0</h1>
-      <span class="subtitle">Console locale de pilotage &amp; gouvernance (127.0.0.1)</span>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="aladdino-logo-ring"><img src="/logo.png" alt="" width="56" height="45"></div>
+      <div class="bt"><b>Aladdino</b><span>by WhiteRock</span></div>
     </div>
-    <div class="topbar-actions">
-      <label class="toggle">
-        <input type="checkbox" id="auto-refresh" checked />
-        Actualisation auto (5s)
-      </label>
-      <button id="btn-refresh" class="btn secondary">Actualiser</button>
-      <button id="btn-seed-demo" class="btn secondary">Charger données de démo</button>
+    <div class="nav-label first">Pilotage</div>
+    <nav id="nav-tabs">
+      <button class="tab nav-item active" data-screen="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Tableau de bord
+      </button>
+      <button class="tab nav-item" data-screen="agents">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M18 14c2.5.6 4 2.7 4 6"/></svg>
+        Agents
+      </button>
+      <button class="tab nav-item" data-screen="tasks">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg>
+        Tâches
+      </button>
+      <button class="tab nav-item" data-screen="executions">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
+        Exécutions
+      </button>
+      <button class="tab nav-item" data-screen="messages">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>
+        Messages &amp; Décisions
+      </button>
+      <button class="tab nav-item" data-screen="models">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M1 9h3"/><path d="M1 15h3"/><path d="M20 9h3"/><path d="M20 15h3"/></svg>
+        Modèles
+      </button>
+      <button class="tab nav-item" data-screen="errors">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9.5 17h-19z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg>
+        Erreurs
+      </button>
+      <button class="tab nav-item" data-screen="approvals">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        Validations humaines
+      </button>
+    </nav>
+    <div class="side-foot">
+      <div class="mode-badge"><span class="dot"></span><span>Mode : console locale</span></div>
+      <div class="side-note">127.0.0.1 uniquement — aucune exposition réseau. Les actions sensibles exigent une validation humaine explicite.</div>
     </div>
-  </header>
-
-  <div id="demo-banner" class="demo-banner hidden">
-    ATTENTION : Des <strong>DONNÉES DE DÉMONSTRATION</strong> (marquées <code>[DEMO]</code> / <code>is_demo=true</code>) sont présentes dans cette vue.
-  </div>
-
-  <nav class="tabs" id="nav-tabs">
-    <button class="tab active" data-screen="dashboard">1. Tableau de bord</button>
-    <button class="tab" data-screen="agents">2. Agents</button>
-    <button class="tab" data-screen="tasks">3. Tâches</button>
-    <button class="tab" data-screen="executions">4. Exécutions</button>
-    <button class="tab" data-screen="messages">5. Messages &amp; Décisions</button>
-    <button class="tab" data-screen="models">6. Modèles</button>
-    <button class="tab" data-screen="errors">7. Erreurs</button>
-    <button class="tab" data-screen="approvals">8. Validations humaines</button>
-  </nav>
+  </aside>
 
   <main id="content">
+    <div id="demo-banner" class="banner demo-banner hidden">
+      ATTENTION : Des <strong>DONNÉES DE DÉMONSTRATION</strong> (marquées <code>[DEMO]</code> / <code>is_demo=true</code>) sont présentes dans cette vue.
+    </div>
+
+    <div class="topnav">
+      <div class="crumbs"><span>Console</span><span>›</span><b>Pilotage</b></div>
+      <div class="sp"></div>
+      <label class="toggle"><input type="checkbox" id="auto-refresh" checked /> Actualisation auto (5s)</label>
+      <button id="btn-refresh" class="btn ghost small">Actualiser</button>
+      <button id="btn-seed-demo" class="btn primary small">Charger données de démo</button>
+    </div>
+
     <section id="screen-dashboard" class="screen active">
-      <h2>Tableau de bord général</h2>
+      <div class="pagehead"><h2>Tableau de bord général</h2></div>
       <div id="dashboard-cards" class="cards"></div>
     </section>
 
     <section id="screen-agents" class="screen">
-      <h2>Liste des agents et état</h2>
+      <div class="pagehead"><h2>Liste des agents et état</h2></div>
       <div id="agents-list"></div>
     </section>
 
     <section id="screen-tasks" class="screen">
-      <h2>Création et suivi des tâches</h2>
+      <div class="pagehead"><h2>Création et suivi des tâches</h2></div>
       <form id="task-form" class="card form-grid">
         <div>
           <label>Titre</label>
@@ -80,7 +111,7 @@
             Action sensible (validation humaine obligatoire)
           </label>
         </div>
-        <div>
+        <div style="grid-column:1 / -1">
           <button type="submit" class="btn primary">Créer la proposition de tâche</button>
         </div>
       </form>
@@ -88,17 +119,17 @@
     </section>
 
     <section id="screen-executions" class="screen">
-      <h2>Vue des exécutions</h2>
+      <div class="pagehead"><h2>Vue des exécutions</h2></div>
       <div id="executions-list"></div>
     </section>
 
     <section id="screen-messages" class="screen">
-      <h2>Historique des messages et décisions (journal d'audit)</h2>
+      <div class="pagehead"><h2>Historique des messages et décisions (journal d'audit)</h2></div>
       <div id="messages-list"></div>
     </section>
 
     <section id="screen-models" class="screen">
-      <h2>Configuration des modèles (sans secrets)</h2>
+      <div class="pagehead"><h2>Configuration des modèles (sans secrets)</h2></div>
       <form id="model-form" class="card form-grid">
         <div>
           <label>ID modèle</label>
@@ -131,7 +162,7 @@
             Activé
           </label>
         </div>
-        <div>
+        <div style="grid-column:1 / -1">
           <button type="submit" class="btn primary">Enregistrer modèle</button>
         </div>
       </form>
@@ -139,18 +170,19 @@
     </section>
 
     <section id="screen-errors" class="screen">
-      <h2>Gestion des erreurs</h2>
+      <div class="pagehead"><h2>Gestion des erreurs</h2></div>
       <div id="errors-list"></div>
     </section>
 
     <section id="screen-approvals" class="screen">
-      <h2>Validations humaines et autorisations</h2>
-      <p class="notice">Distinction stricte : <strong>PROPOSITION</strong> (tâche créée) &rarr; <strong>VALIDATION</strong> (décision humaine confirmée) &rarr; <strong>EXÉCUTION</strong>.</p>
+      <div class="pagehead"><h2>Validations humaines et autorisations</h2></div>
+      <p class="notice" style="margin-bottom:14px">Distinction stricte : <strong>PROPOSITION</strong> (tâche créée) &rarr; <strong>VALIDATION</strong> (décision humaine confirmée) &rarr; <strong>EXÉCUTION</strong>.</p>
       <div id="approvals-list"></div>
     </section>
   </main>
+</div>
 
-  <div id="status-toast" class="toast hidden"></div>
-  <script src="/app.js"></script>
+<div id="status-toast" class="toast hidden"></div>
+<script src="/app.js"></script>
 </body>
 </html>

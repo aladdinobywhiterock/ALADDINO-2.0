@@ -239,3 +239,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-015-approval-identity`.
 - **Changements :** `server.py` (token env + identité serveur sur `/api/approvals/<id>/decide`), `tests/test_dev015_approval_identity.py` (5 tests), `docs/DEV/PHASE-DEV-015.md`.
 - **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+
+## PHASE-DEV-016 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-016-dashboard-v1-style`.
+- **Changements :** `ui/static/index.html`, `ui/static/styles.css`, assets (logo/favicon/fonts), handoff.
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.
