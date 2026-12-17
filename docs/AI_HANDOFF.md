@@ -312,3 +312,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` → **112 passed**.
 - **Problème résolu :** le fallback `urllib` (sans `pinned_ips`) n'était pas annulable en vol. `_do_unpinned_request_polling` (http.client + polling 200 ms) prend le relais quand `cancel_event` est fourni.
 - **Prochaine action recommandée :** PR / CI / décision humaine.
+
+## 2026-12-17 — PHASE-DEV-014 (observabilité des exécutions)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-014-executions-observability` (ou empilé).
+- **Fichiers :** `src/aladdino/storage/sqlite_store.py`, `src/aladdino/api/server.py`, `tests/test_dev014_executions_api.py`, `docs/DEV/PHASE-DEV-014.md`.
+- **Validation locale :** `python -m pytest -q tests` → **116 passed**.
+- **Prochaine action recommandée :** PR / CI / décision humaine.

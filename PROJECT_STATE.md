@@ -227,3 +227,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-013-unpinned-http-cancel`.
 - **Changements :** `http_transport.py` (`_do_unpinned_request_polling` + branchement), `tests/test_dev013_unpinned_http_cancel.py` (4 tests), `docs/DEV/PHASE-DEV-013.md`.
 - **Validation locale :** `python -m pytest -q tests` → **112 passed**.
+
+## PHASE-DEV-014 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-014-executions-observability`.
+- **Changements :** `sqlite_store.py` (`list_executions`), `server.py` (`/api/executions`), 4 tests, doc.
+- **Validation locale :** `python -m pytest -q tests` → **116 passed**.

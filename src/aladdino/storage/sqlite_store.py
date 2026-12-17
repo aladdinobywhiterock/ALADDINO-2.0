@@ -368,16 +368,27 @@ class SqliteStore:
             )
 
     @_synchronized
-    def list_executions(self, task_id: str | None = None) -> list[TaskExecution]:
+    def list_executions(
+        self,
+        task_id: str | None = None,
+        agent_id: str | None = None,
+        limit: int | None = None,
+    ) -> list[TaskExecution]:
+        clauses: list[str] = []
+        params: list[Any] = []
         if task_id is not None:
-            rows = self._conn.execute(
-                "SELECT * FROM task_executions WHERE task_id = ? ORDER BY attempt_number ASC",
-                (task_id,),
-            ).fetchall()
-        else:
-            rows = self._conn.execute(
-                "SELECT * FROM task_executions ORDER BY started_at DESC"
-            ).fetchall()
+            clauses.append("task_id = ?")
+            params.append(task_id)
+        if agent_id is not None:
+            clauses.append("agent_id = ?")
+            params.append(agent_id)
+        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        order = "attempt_number ASC" if task_id is not None else "started_at DESC"
+        sql = "SELECT * FROM task_executions" + where + " ORDER BY " + order
+        if limit is not None:
+            sql += " LIMIT ?"
+            params.append(int(limit))
+        rows = self._conn.execute(sql, params).fetchall()
         return [
             TaskExecution(
                 execution_id=r["execution_id"],
