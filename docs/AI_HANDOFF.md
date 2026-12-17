@@ -266,3 +266,10 @@ Avant de céder la main, l'agent doit :
 - **Problème :** le premier patch de DEV-009 n'avait pas propagé `cancel_event` dans `DeepSeekHarnessAdapter.invoke` (L153) et `RemoteApiAdapter.invoke` (L311) à cause d'une regex qui exigeait `pinned_ips=ips)` (avec paren) au lieu de `pinned_ips=ips,` (avec virgule).
 - **Fix :** `cancel_event=cancel_event` ajouté sur les deux appels POST pinned dans `providers.py`.
 - **Validation locale :** `python -m pytest -q tests` → **94 passed**.
+
+## 2026-12-17 — PHASE-DEV-009 fix (providers.py cancellation propagation)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Problème :** le premier patch de DEV-009 n'avait pas propagé `cancel_event` dans `DeepSeekHarnessAdapter.invoke` (L153) et `RemoteApiAdapter.invoke` (L311) à cause d'une regex qui exigeait `pinned_ips=ips)` (avec paren) au lieu de `pinned_ips=ips,` (avec virgule).
+- **Fix :** `cancel_event=cancel_event` ajouté sur les deux appels POST pinned dans `providers.py`.
+- **Validation locale :** `python -m pytest -q tests` → **94 passed**.
