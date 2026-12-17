@@ -328,3 +328,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-032-ui-nodes-token`.
 - **Changements :** `ui/static/index.html` (onglet Noeuds), `ui/static/app.js` (X-Node-Token global), `docs/DEV/PHASE-DEV-032.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
+## PHASE-DEV-033 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-033-real-operations`.
+- **Changements :** `orchestration/sandbox.py`, `audit_journal.py`, `operations.py`, `api/server.py`, `tests/test_dev033_operations.py`, `tests/test_dev025_go_api.py`, `docs/DEV/PHASE-DEV-033.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **388 passed**.

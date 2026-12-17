@@ -460,3 +460,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-032-ui-nodes-token`.
 - **Implementation :** `ui/static/index.html` (onglet + section Noeuds), `ui/static/app.js` (patch fetch X-Node-Token + binds formulaire).
 - **Validation locale :** `python -m pytest -q tests` -> **372 passed** ; sections 11/11.
+## PHASE-DEV-033 — Operations reelles sandbox (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-033-real-operations`.
+- **Implementation :** `orchestration/sandbox.py`, `orchestration/audit_journal.py`, `orchestration/operations.py`, `api/server.py` (3 operations reelles + `GET /api/audit`), `tests/test_dev033_operations.py` (16 tests), adaptation de 3 assertions dans `test_dev025_go_api.py`.
+- **Validation locale :** `python -m pytest -q tests` -> **388 passed**.

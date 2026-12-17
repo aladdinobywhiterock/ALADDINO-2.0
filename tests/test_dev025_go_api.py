@@ -184,6 +184,7 @@ def test_execute_merge_missing_manifest_400(server_url):
 
 
 def test_execute_merge_with_valid_go(server_url):
+    """GO consumed even if operation path is invalid (out of sandbox)."""
     s, created = _create_go(server_url, nonce="n-merge")
     assert s == 201
     go_id = created["go_id"]
@@ -197,8 +198,8 @@ def test_execute_merge_with_valid_go(server_url):
         "manifest": _manifest(),
     }
     s, resp = _post(f"{server_url}/api/orchestrator/execute", body)
-    assert s == 202
-    assert resp["status"] == "ACCEPTED"
+    assert s == 400
+    assert resp["status"] == "REJECTED"
     assert resp["go_consumed_nonce"] == "n-merge"
 
 
@@ -215,7 +216,7 @@ def test_execute_merge_replay_refused(server_url):
         "manifest": _manifest(),
     }
     s1, _ = _post(f"{server_url}/api/orchestrator/execute", body)
-    assert s1 == 202
+    assert s1 == 400
     s2, resp2 = _post(f"{server_url}/api/orchestrator/execute", body)
     assert s2 == 403
     assert resp2["code"] == "GO_REJECTED"
@@ -255,5 +256,6 @@ def test_execute_after_mismatch_still_works(server_url):
         "args": {"staging_path": "/tmp/s", "canonical_branch": "main", "go_id": go_id},
         "manifest": _manifest("62baf4d"),
     }
-    s2, _ = _post(f"{server_url}/api/orchestrator/execute", good)
-    assert s2 == 202
+    s2, resp2 = _post(f"{server_url}/api/orchestrator/execute", good)
+    assert s2 == 400
+    assert resp2["go_consumed_nonce"] == "n-retry"

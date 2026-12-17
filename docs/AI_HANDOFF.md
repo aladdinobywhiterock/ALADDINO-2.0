@@ -466,3 +466,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
 - **Probleme resolu :** le middleware X-Node-Token (DEV-031) n'etait pas exploitable depuis l'UI. Ajout d'un onglet Noeuds (enregistrement, listage), d'un champ token global persiste en localStorage, et d'un patch `window.fetch` qui injecte le header sur toutes les requetes. Les formulaires Board/GO existants beneficient du mode STRICT sans modification.
 - **Prochaine action recommandee :** side effects reels merge/deploy/rollback (DEV-033) OU Phase 9 adaptateurs MAIN-LEAD/1M/2M OU mTLS.
+## 2026-12-17 — PHASE-DEV-033 (operations reelles sandbox)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-033-real-operations`.
+- **Fichiers :** `orchestration/sandbox.py`, `audit_journal.py`, `operations.py`, `api/server.py`, `tests/test_dev033_operations.py`, `tests/test_dev025_go_api.py`, `docs/DEV/PHASE-DEV-033.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **388 passed**.
+- **Probleme resolu :** roadmap §10 / §0.3 — les operations sensibles renvoyaient un 202 ACCEPTED sans rien faire. Ajout d'un sandbox (staging/canonical/deploy/deploy_backup avec refus de path traversal), de l'execution reelle des 3 operations (merge, deploy, rollback), d'un journal d'audit SQLite, et d'un endpoint `GET /api/audit`. Les tests DEV-025 sont adaptes : le GO est bien consomme, l'operation s'execute et renvoie 200 EXECUTED ou 400 REJECTED.
+- **Prochaine action recommandee :** Phase 9 adaptateurs MAIN-LEAD/1M/2M (operations ORCHESTRATOR en tant que noeuds distincts) OU UI pour lancer les operations + voir l'audit OU mTLS.

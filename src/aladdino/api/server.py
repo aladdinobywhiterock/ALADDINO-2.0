@@ -34,7 +34,14 @@ from aladdino.orchestration.board_runtime import (
     assert_submit_allowed,
     visible_opinions_for,
 )
+from aladdino.orchestration.audit_journal import AuditJournal
 from aladdino.orchestration.chair import build_synthesis
+from aladdino.orchestration.operations import (
+    op_deploy_pilot,
+    op_merge_staging_to_canonical,
+    op_rollback_deploy,
+)
+from aladdino.orchestration.sandbox import Sandbox
 from aladdino.storage.board_store import BoardStore
 from aladdino.governance.access_matrix import Action, Zone
 from aladdino.governance.allowlist import validate_args
@@ -756,6 +763,43 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if op_id in ("merge_staging_to_canonical", "deploy_pilot", "rollback_deploy"):
+            sandbox = Sandbox(self.app.db_path.parent / "sandbox")
+            audit = AuditJournal(self.app.db_path.parent / "audit.db")
+            try:
+                if op_id == "merge_staging_to_canonical":
+                    result = op_merge_staging_to_canonical(
+                        args, sandbox, audit,
+                        role=_role_auth, go_id=args.get("go_id"),
+                    )
+                elif op_id == "deploy_pilot":
+                    result = op_deploy_pilot(
+                        args, sandbox, audit,
+                        role=_role_auth, go_id=args.get("go_id"),
+                    )
+                else:
+                    result = op_rollback_deploy(
+                        args, sandbox, audit,
+                        role=_role_auth, go_id=args.get("go_id"),
+                    )
+            finally:
+                audit.close()
+            if result.ok:
+                self._send_json(200, {
+                    "operation_id": op_id,
+                    "status": result.status,
+                    "detail": result.detail,
+                    "go_consumed_nonce": go_consumed_nonce,
+                })
+            else:
+                self._send_json(400, {
+                    "operation_id": op_id,
+                    "status": "REJECTED",
+                    "error": result.error,
+                    "go_consumed_nonce": go_consumed_nonce,
+                })
+            return
+
         self._send_json(202, {
             "operation_id": op_id,
             "status": "ACCEPTED",
@@ -969,6 +1013,13 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
             return False, None, decision.reason
         return True, decision.role, "OK"
+    def _handle_list_audit(self) -> None:
+        audit = AuditJournal(self.app.db_path.parent / "audit.db")
+        try:
+            events = audit.list(limit=200)
+            self._send_json(200, {"items": events})
+        finally:
+            audit.close()
     def do_GET(self) -> None:
         if not self._check_host():
             return
@@ -1027,6 +1078,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return
         elif path.startswith("/api/deliberations/") and self.command == "GET":
             self._handle_get_deliberation(path)
+            return
+        elif path == "/api/audit" and self.command == "GET":
+            self._handle_list_audit()
             return
         elif path == "/api/nodes" and self.command == "GET":
             self._handle_list_nodes()
