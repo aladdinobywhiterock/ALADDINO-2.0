@@ -362,3 +362,11 @@ Avant de céder la main, l'agent doit :
 - **Branche :** `ai/PHASE-DEV-019-aggregation-api`.
 - **Fichiers :** `storage/board_store.py`, `orchestration/board_aggregation.py`, `api/server.py`, `tests/test_dev019_board_api.py`, `docs/DEV/PHASE-DEV-019.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **151 passed**.
+## 2026-12-17 — PHASE-DEV-020 (Board aveugle + Chair + endpoints)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-020-blind-chair`.
+- **Fichiers :** `orchestration/board_runtime.py`, `orchestration/chair.py`, `storage/board_store.py`, `api/server.py`, `tests/test_dev020_blind_chair.py`, `docs/DEV/PHASE-DEV-020.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **167 passed**.
+- **Probleme resolu :** les opinions n''etaient pas isolees en phase aveugle et il n''y avait pas de synthese Chair. Ajout runtime de phases (OPEN/COLLECTING/CLOSED/AGGREGATED), vue aveugle par analyste, verrouillage des soumissions apres cloture, synthese structuree avec preuves convergentes/divergentes, incertitudes, challenges, fact-check, risk review, dissent record.
+- **Prochaine action recommandee :** lot D — ingestion Polymarket/Polygon (snapshots synthetiques, tests offline).

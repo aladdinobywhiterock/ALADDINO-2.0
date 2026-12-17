@@ -30,6 +30,11 @@ from aladdino.orchestration.coordinator import MainLeadCoordinator
 from aladdino.orchestration.executor import OrchestratorEngine
 from aladdino.orchestration.message_bus import MessageBus
 from aladdino.orchestration.board_aggregation import aggregate_deliberation
+from aladdino.orchestration.board_runtime import (
+    assert_submit_allowed,
+    visible_opinions_for,
+)
+from aladdino.orchestration.chair import build_synthesis
 from aladdino.storage.board_store import BoardStore
 from aladdino.storage.sqlite_store import SqliteStore
 
@@ -396,6 +401,14 @@ class ControlApiHandler(BaseHTTPRequestHandler):
     def _handle_create_opinion(self) -> None:
         try:
             body = self._read_json_body_strict()
+            _delib_id = body["deliberation_id"]
+            _check_store = self._board_store()
+            try:
+                _status = _check_store.get_deliberation_status(_delib_id)
+            finally:
+                _check_store.close()
+            if _status is not None:
+                assert_submit_allowed(_status)
             from aladdino.domain.board import Conviction, Forecast, ForecastIssue, Opinion, Stance
             fc_raw = body.get("forecast")
             forecast = None
@@ -457,6 +470,92 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             "synthesis_id": synthesis.synthesis_id,
             "status": synthesis.status.value,
         })
+    def _delib_id_from_path(self, path: str, suffix: str) -> str | None:
+        base = path[:-len(suffix)] if path.endswith(suffix) else path
+        parts = base.split("/")
+        if len(parts) >= 4 and parts[3]:
+            return parts[3]
+        return None
+
+    def _handle_blind_view(self, path: str) -> None:
+        # /api/deliberations/<id>/for-analyst/<analyst_id>
+        parts = path.split("/")
+        if len(parts) != 6 or parts[4] != "for-analyst":
+            self._send_json(404, {"error": "route inconnue"})
+            return
+        delib_id, analyst_id = parts[3], parts[5]
+        store = self._board_store()
+        try:
+            status = store.get_deliberation_status(delib_id)
+            if status is None:
+                self._send_json(404, {"error": "deliberation inconnue"})
+                return
+            all_opinions = store.list_opinions(delib_id)
+            visible = visible_opinions_for(analyst_id, status, all_opinions)
+            self._send_json(200, {
+                "deliberation_id": delib_id,
+                "phase": status,
+                "blind": status in ("OPEN", "COLLECTING"),
+                "analyst_id": analyst_id,
+                "visible_count": len(visible),
+                "opinions": [o.to_dict() for o in visible],
+            })
+        finally:
+            store.close()
+
+    def _handle_close_deliberation(self, path: str) -> None:
+        delib_id = self._delib_id_from_path(path, "/close")
+        if not delib_id:
+            self._send_json(400, {"error": "deliberation_id manquant"})
+            return
+        store = self._board_store()
+        try:
+            ok = store.update_deliberation_status(delib_id, "CLOSED")
+            if not ok:
+                self._send_json(404, {"error": "deliberation inconnue"})
+                return
+            self._send_json(200, {"deliberation_id": delib_id, "status": "CLOSED"})
+        finally:
+            store.close()
+
+    def _handle_synthesize(self, path: str) -> None:
+        delib_id = self._delib_id_from_path(path, "/synthesize")
+        if not delib_id:
+            self._send_json(400, {"error": "deliberation_id manquant"})
+            return
+        store = self._board_store()
+        try:
+            opinions = store.list_opinions(delib_id)
+            if not opinions:
+                self._send_json(404, {"error": "deliberation inconnue"})
+                return
+            challenges = store.list_challenges(delib_id)
+            synthesis = build_synthesis(delib_id, opinions, challenges)
+            store.update_deliberation_status(delib_id, "AGGREGATED")
+            store.save_synthesis(synthesis, opinions[0].created_at)
+            self._send_json(200, {
+                "synthesis_id": synthesis.synthesis_id,
+                "status": synthesis.status.value,
+                "distribution": synthesis.distribution,
+                "disagreement": {
+                    "total": synthesis.disagreement.total,
+                    "sample_size": synthesis.disagreement.sample_size,
+                    "insufficient_count": synthesis.disagreement.insufficient_count,
+                },
+                "convergent_evidence": list(synthesis.convergent_evidence),
+                "divergent_evidence": list(synthesis.divergent_evidence),
+                "uncertainties": list(synthesis.uncertainties),
+                "open_challenges": list(synthesis.open_challenges),
+                "fact_check_summary": synthesis.fact_check_summary,
+                "risk_review_summary": synthesis.risk_review_summary,
+                "invalidation_conditions": list(synthesis.invalidation_conditions),
+                "calibration_note": synthesis.calibration_note,
+                "dissent_record": list(synthesis.dissent_record),
+                "not_concluded": list(synthesis.not_concluded),
+                "source_opinion_ids": list(synthesis.source_opinion_ids),
+            })
+        finally:
+            store.close()
     def do_GET(self) -> None:
         if not self._check_host():
             return
@@ -510,6 +609,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         elif path == "/api/deliberations" and self.command == "GET":
             self._handle_list_deliberations()
             return
+        elif path.startswith("/api/deliberations/") and path.endswith("") and "/for-analyst/" in path and self.command == "GET":
+            self._handle_blind_view(path)
+            return
         elif path.startswith("/api/deliberations/") and self.command == "GET":
             self._handle_get_deliberation(path)
             return
@@ -531,6 +633,12 @@ class ControlApiHandler(BaseHTTPRequestHandler):
 
         if path == "/api/opinions":
             self._handle_create_opinion()
+            return
+        if path.startswith("/api/deliberations/") and path.endswith("/close"):
+            self._handle_close_deliberation(path)
+            return
+        if path.startswith("/api/deliberations/") and path.endswith("/synthesize"):
+            self._handle_synthesize(path)
             return
         if path == "/api/deliberations/aggregate":
             self._handle_aggregate()

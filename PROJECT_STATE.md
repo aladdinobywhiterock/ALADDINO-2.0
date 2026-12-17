@@ -263,3 +263,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-019-aggregation-api`.
 - **Changements :** `storage/board_store.py`, `orchestration/board_aggregation.py`, `api/server.py`, `tests/test_dev019_board_api.py`, `docs/DEV/PHASE-DEV-019.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **151 passed**.
+## PHASE-DEV-020 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-020-blind-chair`.
+- **Changements :** `orchestration/board_runtime.py`, `orchestration/chair.py`, `storage/board_store.py`, `api/server.py`, `tests/test_dev020_blind_chair.py`, `docs/DEV/PHASE-DEV-020.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **167 passed**.

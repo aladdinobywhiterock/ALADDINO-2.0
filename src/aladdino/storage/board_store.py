@@ -55,6 +55,21 @@ class BoardStore:
         self._conn.executescript(_SCHEMA)
         self._conn.commit()
 
+    def get_deliberation_status(self, deliberation_id: str) -> str | None:
+        row = self._conn.execute(
+            "SELECT status FROM deliberations WHERE deliberation_id = ?",
+            (deliberation_id,),
+        ).fetchone()
+        return row[0] if row else None
+
+    def update_deliberation_status(self, deliberation_id: str, status: str) -> bool:
+        cur = self._conn.execute(
+            "UPDATE deliberations SET status = ? WHERE deliberation_id = ?",
+            (status, deliberation_id),
+        )
+        self._conn.commit()
+        return cur.rowcount > 0
+
     def close(self) -> None:
         self._conn.close()
 

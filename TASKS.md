@@ -382,3 +382,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-019-aggregation-api` (empilee sur DEV-018).
 - **Implementation :** `storage/board_store.py`, `orchestration/board_aggregation.py`, `api/server.py` (4 endpoints Board), `tests/test_dev019_board_api.py` (9 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **151 passed**.
+## PHASE-DEV-020 — Board aveugle + Chair + endpoints (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-020-blind-chair` (empilee sur DEV-019).
+- **Implementation :** `orchestration/board_runtime.py`, `orchestration/chair.py`, `storage/board_store.py` (status), `api/server.py` (3 endpoints + garde 400), `tests/test_dev020_blind_chair.py` (16 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **167 passed**.
