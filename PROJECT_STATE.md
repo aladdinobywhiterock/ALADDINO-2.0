@@ -268,3 +268,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-020-blind-chair`.
 - **Changements :** `orchestration/board_runtime.py`, `orchestration/chair.py`, `storage/board_store.py`, `api/server.py`, `tests/test_dev020_blind_chair.py`, `docs/DEV/PHASE-DEV-020.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **167 passed**.
+## PHASE-DEV-021 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-021-ingestion`.
+- **Changements :** `ingestion/snapshot.py`, `polymarket.py`, `polygon.py`, `quality.py`, `tests/test_dev021_ingestion.py`, `docs/DEV/PHASE-DEV-021.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **189 passed**.

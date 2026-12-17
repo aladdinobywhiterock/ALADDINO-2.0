@@ -370,3 +370,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **167 passed**.
 - **Probleme resolu :** les opinions n''etaient pas isolees en phase aveugle et il n''y avait pas de synthese Chair. Ajout runtime de phases (OPEN/COLLECTING/CLOSED/AGGREGATED), vue aveugle par analyste, verrouillage des soumissions apres cloture, synthese structuree avec preuves convergentes/divergentes, incertitudes, challenges, fact-check, risk review, dissent record.
 - **Prochaine action recommandee :** lot D — ingestion Polymarket/Polygon (snapshots synthetiques, tests offline).
+## 2026-12-17 — PHASE-DEV-021 (ingestion offline Polymarket / Polygon / snapshots)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-021-ingestion`.
+- **Fichiers :** `ingestion/snapshot.py`, `polymarket.py`, `polygon.py`, `quality.py`, `tests/test_dev021_ingestion.py`, `docs/DEV/PHASE-DEV-021.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **189 passed**.
+- **Probleme resolu :** aucune normalisation ni controle d'integrite des donnees externes. Ajout canonicalisation JSON + manifeste SHA-256 (snapshot), normalisation Polymarket (marches/trades Decimal + dedupe) et Polygon (transfers Decimal, block_hash, reorg), statuts qualite.
+- **Prochaine action recommandee :** Phase 0 audit du depot cible + threat model (docs/00_BASELINE) puis Phase 1 schemas formels.

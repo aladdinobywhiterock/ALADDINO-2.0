@@ -388,3 +388,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-020-blind-chair` (empilee sur DEV-019).
 - **Implementation :** `orchestration/board_runtime.py`, `orchestration/chair.py`, `storage/board_store.py` (status), `api/server.py` (3 endpoints + garde 400), `tests/test_dev020_blind_chair.py` (16 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **167 passed**.
+## PHASE-DEV-021 — Ingestion offline (Polymarket / Polygon / snapshots) (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-021-ingestion`.
+- **Implementation :** `ingestion/snapshot.py` (canonicalisation + manifest + SHA-256), `ingestion/polymarket.py` (marches, trades, dedupe), `ingestion/polygon.py` (transfers, reorg), `ingestion/quality.py` (statuts COMPLETE/PARTIAL/STALE/UNAVAILABLE/INVALID), `tests/test_dev021_ingestion.py` (24 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **189 passed**.
