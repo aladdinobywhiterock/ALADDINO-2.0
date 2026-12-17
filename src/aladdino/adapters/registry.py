@@ -176,3 +176,15 @@ def create_model_operation_handler(registry: ModelRegistry):
         }
 
     return _handler
+
+def build_registry_from_configs(configs: list[dict[str, Any]]) -> ModelRegistry:
+    """Rebuild a fresh ModelRegistry from serializable config dicts.
+
+    Used for process isolation: adapters are recreated (defaults), configs
+    registered.  No secrets are serialized — configs only reference env var
+    names via ``secret_env_var``, resolved in the child from inherited env.
+    """
+    reg = ModelRegistry()
+    for cfg in configs:
+        reg.register_model_config(cfg)
+    return reg

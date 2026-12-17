@@ -282,3 +282,14 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` → **97 passed**.
 - **Problème résolu :** les closures `_echo_handler` / `_sensitive_handler` étaient rejetées par `_run_in_process` (`<locals>`). Extraction en fonctions top-level → picklables. `echo_analysis` et `sensitive_proposal` fonctionnent maintenant en `isolation="process"`.
 - **Limite :** `model_invoke` (closure créée par `create_model_operation_handler`) reste non picklable.
+
+## 2026-12-17 — PHASE-DEV-011 (model_invoke en isolation processus)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-011-model-invoke-process` (depuis `main` @ `d4a23a8`).
+- **Fichiers :** `src/aladdino/adapters/registry.py`, `src/aladdino/orchestration/builtin_handlers.py`, `tests/test_dev011_process_model_invoke.py`, `docs/DEV/PHASE-DEV-011.md`.
+- **Validation locale :** `python -m pytest -q tests` → **102 passed**.
+- **Problème résolu :** `model_invoke` était une closure (non picklable) → `isolation="process"` le rejetait. Solution : handler top-level qui reconstruit un `ModelRegistry` frais dans l'enfant à partir de `task.payload["model_configs"]` (aucun secret sérialisé, `secret_env_var` résolu depuis l'env hérité). Test PID distinct + timeout/terminate + erreur/AVAILABLE + mode thread + configs manquantes.
+- **Note :** un timeout en process quarantaine l'agent (`AgentStatus.ERROR`, comportement DEV-006) — pas `AVAILABLE`. Test corrigé en conséquence.
+- **Limites :** câblage serveur non fait — `AladdinoControlApp` reste en `isolation="thread"` par défaut. Si l'API doit passer en process, DEV-012 devra injecter `model_configs` dans le payload côté `server.py`.
+- **Prochaine action recommandée :** PR dédiée, CI verte, décision humaine sur merge.

@@ -306,3 +306,14 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Tests :** `tests/test_dev010_process_handlers.py` — 3 tests (echo en process, sensitive en process, app enregistre top-level).
 - **Validation locale :** `python -m pytest -q tests` → **97 passed**.
 - **Limites :** `model_invoke` reste une closure (registry non pickle-safe) → DEV-011 si besoin.
+
+## PHASE-DEV-011 — model_invoke en isolation processus (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-011-model-invoke-process`.
+- **Implémentation :**
+  - `registry.py` : `build_registry_from_configs(configs)` — reconstruit un registry frais (adapters par défaut + configs). Aucun secret sérialisé : `secret_env_var` uniquement.
+  - `builtin_handlers.py` : `model_invoke_handler` top-level — lit `task.payload["model_configs"]`, reconstruit le registry, invoque. `_debug_pid=True` ajoute `pid` au résultat.
+- **Tests :** `tests/test_dev011_process_model_invoke.py` — 5 tests (PID distinct, timeout+terminate+ERROR, erreur 500+AVAILABLE, mode thread, configs manquantes).
+- **Validation locale :** `python -m pytest -q tests` → **102 passed**.
+- **Limites :** câblage serveur non fait (AladdinoControlApp reste en thread par défaut) → DEV-012 si besoin.
