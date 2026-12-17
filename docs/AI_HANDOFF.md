@@ -249,3 +249,36 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche ``ai/PHASE-DEV-005-task-runtime`` ; PR #4 ouverte, non fusionnée ; ``main`` intacte (``a7b5207``).
 - **Limites inchangées :** ``decided_by`` déclaratif ; pas de session/CSRF token ; semaphore MessageBus ne tue pas les threads bloqués ; isolation processus DEV-008 PoC opt-in ; ``supports_cancellation=False`` sur HTTP adapters.
 - **Prochaine action recommandée :** décision humaine sur la fusion de PR #4 (aucune fusion effectuée).
+## 2026-12-17 — PHASE-DEV-009 (HTTP mid-flight cancellation)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-009-http-cancel` ; PR #5 ouverte, non fusionnée.
+- **Commits :** `1c0ab24` (feat), `f383af4` (docs).
+- **Fichiers :** `src/aladdino/adapters/http_transport.py`, `src/aladdino/adapters/ollama_adapter.py`, `src/aladdino/adapters/providers.py`, `tests/test_dev009_http_cancellable.py`, `docs/DEV/PHASE-DEV-009.md`.
+- **Validation locale :** `python -m pytest -q tests` → **94 passed**.
+- **Problème résolu :** un `cancel_event.set()` pendant un `recv()` bloquant en mode `pinned_ips` n'interrompait rien avant le timeout mural. Solution : socket timeout 200 ms + polling `cancel_event` + deadline globale. Compatibilité mocks préservée par fallback `resp.read()` sur `TypeError`.
+- **Limites :** précision ~200 ms ; pas de kill côté fournisseur ; fallback `urllib` non pinned non annulable en vol.
+- **Prochaine action recommandée :** CI PR #5 verte → PHASE-DEV-010 (handlers top-level pour `isolation="process"`).
+
+## 2026-12-17 — PHASE-DEV-009 fix (providers.py cancellation propagation)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Problème :** le premier patch de DEV-009 n'avait pas propagé `cancel_event` dans `DeepSeekHarnessAdapter.invoke` (L153) et `RemoteApiAdapter.invoke` (L311) à cause d'une regex qui exigeait `pinned_ips=ips)` (avec paren) au lieu de `pinned_ips=ips,` (avec virgule).
+- **Fix :** `cancel_event=cancel_event` ajouté sur les deux appels POST pinned dans `providers.py`.
+- **Validation locale :** `python -m pytest -q tests` → **94 passed**.
+
+## 2026-12-17 — PHASE-DEV-009 fix (providers.py cancellation propagation)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Problème :** le premier patch de DEV-009 n'avait pas propagé `cancel_event` dans `DeepSeekHarnessAdapter.invoke` (L153) et `RemoteApiAdapter.invoke` (L311) à cause d'une regex qui exigeait `pinned_ips=ips)` (avec paren) au lieu de `pinned_ips=ips,` (avec virgule).
+- **Fix :** `cancel_event=cancel_event` ajouté sur les deux appels POST pinned dans `providers.py`.
+- **Validation locale :** `python -m pytest -q tests` → **94 passed**.
+
+## 2026-12-17 — PHASE-DEV-010 (handlers top-level pour isolation processus)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-009-http-cancel` ; PR #5 étendue.
+- **Fichiers :** `src/aladdino/orchestration/builtin_handlers.py` (nouveau), `src/aladdino/api/server.py`, `tests/test_dev010_process_handlers.py`, `docs/DEV/PHASE-DEV-010.md`.
+- **Validation locale :** `python -m pytest -q tests` → **97 passed**.
+- **Problème résolu :** les closures `_echo_handler` / `_sensitive_handler` étaient rejetées par `_run_in_process` (`<locals>`). Extraction en fonctions top-level → picklables. `echo_analysis` et `sensitive_proposal` fonctionnent maintenant en `isolation="process"`.
+- **Limite :** `model_invoke` (closure créée par `create_model_operation_handler`) reste non picklable.

@@ -1,9 +1,14 @@
 """Stdlib HTTP transport helper shared across HTTP-backed model adapters.
 
-When ``pinned_ips`` is provided, the transport uses ``http.client`` directly to
-connect to a specific validated IP while preserving the ``Host`` header and (for
+When pinned_ips is provided, the transport uses http.client directly to
+connect to a specific validated IP while preserving the Host header and (for
 HTTPS) the TLS SNI hostname.  This closes the DNS rebinding window between the
 validation step and the connection.
+
+When cancel_event is provided, the socket timeout is kept short and polled
+between reads so blocking I/O aborts within ~200ms of cancel.  (On Windows,
+shutdown() from another thread does not unblock a blocking recv; hence the
+polling approach.)
 """
 
 from __future__ import annotations
@@ -12,13 +17,17 @@ import http.client
 import json
 import socket
 import ssl
+import time
 import urllib.error
 import urllib.request
 from typing import Any
 from urllib.parse import urlsplit
 
-from .base import AdapterTimeoutError, AdapterUnavailableError
+from .base import AdapterCancelledError, AdapterTimeoutError, AdapterUnavailableError
 from .security_guard import redact_secrets
+
+
+_SOCKET_POLL_SECONDS = 0.2
 
 
 class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -30,7 +39,7 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         )
 
 
-_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler())
 
 
 class _PinnedHTTPSConnection(http.client.HTTPSConnection):
@@ -49,15 +58,47 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
         self.sock = self._context.wrap_socket(sock, server_hostname=server_hostname)
 
 
-def _make_connection(
-    scheme: str, ip: str, port: int, original_host: str, timeout: int
-) -> http.client.HTTPConnection:
+def _make_connection(scheme: str, ip: str, port: int, original_host: str, timeout: float) -> http.client.HTTPConnection:
     if scheme == "https":
         ctx = ssl.create_default_context()
         conn = _PinnedHTTPSConnection(ip, port, context=ctx, timeout=timeout)
         conn._pinned_server_hostname = original_host
         return conn
     return http.client.HTTPConnection(ip, port, timeout=timeout)
+
+
+def _read_response_body(resp, cancel_event, deadline: float, timeout_seconds: int) -> bytes:
+    """Read response body; use 64KB chunks when supported, fall back to read()."""
+    try:
+        first = resp.read(65536)
+    except TypeError:
+        # Mock objects may only support read() without a size argument.
+        return resp.read() or b""
+    except (TimeoutError, socket.timeout):
+        first = b""
+
+    chunks: list[bytes] = []
+    if first:
+        chunks.append(first)
+    else:
+        # Either empty body or timeout on first chunk.
+        pass
+
+    while True:
+        if cancel_event is not None and cancel_event.is_set():
+            raise AdapterCancelledError("Requête annulée pendant I/O")
+        if time.monotonic() >= deadline:
+            raise AdapterTimeoutError(f"Timeout fournisseur ({timeout_seconds}s)")
+        try:
+            chunk = resp.read(65536)
+        except (TimeoutError, socket.timeout):
+            continue
+        except TypeError:
+            return b"".join(chunks)
+        if not chunk:
+            break
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def _do_pinned_request(
@@ -68,6 +109,7 @@ def _do_pinned_request(
     timeout_seconds: int,
     extra_secrets: tuple[str, ...],
     pinned_ips: tuple[str, ...],
+    cancel_event=None,
 ) -> dict[str, Any]:
     parsed = urlsplit(url)
     scheme = parsed.scheme
@@ -84,46 +126,83 @@ def _do_pinned_request(
     request_headers = dict(req_headers)
     request_headers["Host"] = host_header
 
+    connect_timeout = min(2.0, float(timeout_seconds))
     last_exc: Exception | None = None
+    conn = None
     for ip in pinned_ips:
+        if cancel_event is not None and cancel_event.is_set():
+            raise AdapterCancelledError("Requête annulée avant connexion")
+        candidate = _make_connection(scheme, ip, port, original_host, connect_timeout)
         try:
-            conn = _make_connection(scheme, ip, port, original_host, timeout_seconds)
+            candidate.connect()
+        except (ConnectionError, TimeoutError, socket.timeout, OSError) as exc:
+            last_exc = exc
             try:
-                conn.request(method.upper(), path, body=data, headers=request_headers)
-                resp = conn.getresponse()
-                raw = resp.read().decode("utf-8", errors="replace")
-                status = resp.status
-            finally:
-                try:
-                    conn.close()
-                except Exception:
-                    pass
-        except (TimeoutError, socket.timeout) as exc:
-            last_exc = exc
+                candidate.close()
+            except Exception:
+                pass
             continue
-        except Exception as exc:
-            last_exc = exc
-            continue
+        conn = candidate
+        break
 
-        # Response received — stop trying.
-        if status >= 400:
-            detail = redact_secrets(raw or f"HTTP {status}", extra_secrets)
-            raise AdapterUnavailableError(f"HTTP {status}: {detail}")
-        if status >= 300:
-            raise AdapterUnavailableError(
-                f"HTTP {status} (redirection refusée en mode pinned)"
+    if conn is None:
+        if isinstance(last_exc, (TimeoutError, socket.timeout)):
+            raise AdapterTimeoutError(f"Timeout fournisseur ({timeout_seconds}s)") from last_exc
+        detail = redact_secrets(str(last_exc), extra_secrets) if last_exc else "connexion échouée"
+        raise AdapterUnavailableError(f"Fournisseur inaccessible: {detail}") from last_exc
+
+    try:
+        if getattr(conn, "sock", None) is not None:
+            conn.sock.settimeout(
+                _SOCKET_POLL_SECONDS if cancel_event is not None else float(timeout_seconds)
             )
-        try:
-            return json.loads(raw) if raw.strip() else {}
-        except json.JSONDecodeError as exc:
-            raise AdapterUnavailableError(
-                f"Réponse non-JSON du fournisseur (HTTP {status})"
-            ) from exc
+    except Exception:
+        pass
 
-    if isinstance(last_exc, (TimeoutError, socket.timeout)):
-        raise AdapterTimeoutError(f"Timeout fournisseur ({timeout_seconds}s)") from last_exc
-    detail = redact_secrets(str(last_exc), extra_secrets) if last_exc else "connexion échouée"
-    raise AdapterUnavailableError(f"Fournisseur inaccessible: {detail}") from last_exc
+    try:
+        if cancel_event is not None and cancel_event.is_set():
+            raise AdapterCancelledError("Requête annulée avant envoi")
+        try:
+            conn.request(method.upper(), path, body=data, headers=request_headers)
+        except (TimeoutError, socket.timeout) as exc:
+            raise AdapterTimeoutError(f"Timeout envoi ({timeout_seconds}s)") from exc
+
+        deadline = time.monotonic() + float(timeout_seconds)
+        resp = None
+        while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise AdapterCancelledError("Requête annulée pendant I/O")
+            if time.monotonic() >= deadline:
+                raise AdapterTimeoutError(f"Timeout fournisseur ({timeout_seconds}s)")
+            try:
+                resp = conn.getresponse()
+                break
+            except (TimeoutError, socket.timeout):
+                continue
+        raw_bytes = _read_response_body(resp, cancel_event, deadline, timeout_seconds)
+        status = resp.status
+    except (AdapterCancelledError, AdapterTimeoutError, AdapterUnavailableError):
+        raise
+    except Exception as exc:
+        if cancel_event is not None and cancel_event.is_set():
+            raise AdapterCancelledError("Requête annulée pendant I/O") from exc
+        raise AdapterUnavailableError(f"Erreur pendant requête: {exc}") from exc
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    raw = raw_bytes.decode("utf-8", errors="replace")
+    if status >= 400:
+        detail = redact_secrets(raw or f"HTTP {status}", extra_secrets)
+        raise AdapterUnavailableError(f"HTTP {status}: {detail}")
+    if status >= 300:
+        raise AdapterUnavailableError(f"HTTP {status} (redirection refusée en mode pinned)")
+    try:
+        return json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError as exc:
+        raise AdapterUnavailableError(f"Réponse non-JSON du fournisseur (HTTP {status})") from exc
 
 
 def default_http_json_transport(
@@ -134,13 +213,9 @@ def default_http_json_transport(
     timeout_seconds: int,
     extra_secrets: tuple[str, ...] = (),
     pinned_ips: tuple[str, ...] | None = None,
+    cancel_event=None,
 ) -> dict[str, Any]:
-    """Perform a JSON HTTP request using Python stdlib.
-
-    Redirects are refused.  When ``pinned_ips`` is provided, the connection is
-    made to those IPs directly (Host header and TLS SNI are preserved) — this is
-    the DNS rebinding defense.
-    """
+    """Perform a JSON HTTP request using Python stdlib."""
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req_headers = {"Accept": "application/json", **headers}
     if body is not None:
@@ -148,8 +223,12 @@ def default_http_json_transport(
 
     if pinned_ips:
         return _do_pinned_request(
-            method, url, data, req_headers, timeout_seconds, extra_secrets, pinned_ips
+            method, url, data, req_headers, timeout_seconds, extra_secrets, pinned_ips,
+            cancel_event=cancel_event,
         )
+
+    if cancel_event is not None and cancel_event.is_set():
+        raise AdapterCancelledError("Requête annulée avant envoi")
 
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method.upper())
     try:

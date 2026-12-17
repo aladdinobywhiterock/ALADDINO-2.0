@@ -117,7 +117,7 @@ class OllamaAdapter(ModelAdapter):
         if self._custom_transport:
             raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout)
         else:
-            raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout, pinned_ips=ips)
+            raw = self._transport("POST", f"{endpoint}/api/chat", body, {}, timeout, pinned_ips=ips, cancel_event=cancel_event)
         if cancel_event is not None and cancel_event.is_set():
             raise AdapterCancelledError(f"Requête annulée: {request.request_id}")
 
