@@ -303,3 +303,12 @@ Avant de céder la main, l'agent doit :
 - **Problème résolu :** `AladdinoControlApp` était verrouillé en thread ; en mode process `model_invoke` restait une closure rejetée. `_prepare_task_payload` injecte `model_configs` (aucun secret) côté HTTP create_task.
 - **Défaut inchangé :** `isolation="thread"`.
 - **Prochaine action recommandée :** PR dédiée, CI verte, décision humaine.
+
+## 2026-12-17 — PHASE-DEV-013 (annulation urllib non-pinned)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-013-unpinned-http-cancel` (ou empilé).
+- **Fichiers :** `src/aladdino/adapters/http_transport.py`, `tests/test_dev013_unpinned_http_cancel.py`, `docs/DEV/PHASE-DEV-013.md`.
+- **Validation locale :** `python -m pytest -q tests` → **112 passed**.
+- **Problème résolu :** le fallback `urllib` (sans `pinned_ips`) n'était pas annulable en vol. `_do_unpinned_request_polling` (http.client + polling 200 ms) prend le relais quand `cancel_event` est fourni.
+- **Prochaine action recommandée :** PR / CI / décision humaine.
