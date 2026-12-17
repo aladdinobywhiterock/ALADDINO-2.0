@@ -205,6 +205,99 @@ def _do_pinned_request(
         raise AdapterUnavailableError(f"Réponse non-JSON du fournisseur (HTTP {status})") from exc
 
 
+def _do_unpinned_request_polling(
+    method: str,
+    url: str,
+    data: bytes | None,
+    req_headers: dict[str, str],
+    timeout_seconds: int,
+    extra_secrets: tuple[str, ...],
+    cancel_event,
+) -> dict[str, Any]:
+    """HTTP request with cooperative cancellation via short socket polling.
+
+    Used for non-pinned transport when a cancel_event is supplied.  Redirections
+    are never followed (http.client); a 3xx is surfaced as AdapterUnavailableError.
+    """
+    parsed = urlsplit(url)
+    scheme = parsed.scheme
+    host = parsed.hostname or ""
+    port = parsed.port or (443 if scheme == "https" else 80)
+    path = parsed.path or "/"
+    if parsed.query:
+        path = f"{path}?{parsed.query}"
+
+    connect_timeout = min(2.0, float(timeout_seconds))
+    if scheme == "https":
+        ctx = ssl.create_default_context()
+        conn = http.client.HTTPSConnection(host, port, timeout=connect_timeout, context=ctx)
+    else:
+        conn = http.client.HTTPConnection(host, port, timeout=connect_timeout)
+
+    try:
+        if cancel_event is not None and cancel_event.is_set():
+            raise AdapterCancelledError("Requête annulée avant envoi")
+        try:
+            conn.request(method.upper(), path, body=data, headers=req_headers)
+        except (TimeoutError, socket.timeout) as exc:
+            raise AdapterTimeoutError(f"Timeout envoi ({timeout_seconds}s)") from exc
+        except (ConnectionError, OSError) as exc:
+            raise AdapterUnavailableError(f"Fournisseur inaccessible: {exc}") from exc
+
+        try:
+            if conn.sock is not None:
+                conn.sock.settimeout(_SOCKET_POLL_SECONDS)
+        except Exception:
+            pass
+
+        deadline = time.monotonic() + float(timeout_seconds)
+        resp = None
+        while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise AdapterCancelledError("Requête annulée pendant I/O")
+            if time.monotonic() >= deadline:
+                raise AdapterTimeoutError(f"Timeout fournisseur ({timeout_seconds}s)")
+            try:
+                resp = conn.getresponse()
+                break
+            except (TimeoutError, socket.timeout):
+                continue
+            except (ConnectionError, OSError) as exc:
+                raise AdapterUnavailableError(f"Fournisseur inaccessible: {exc}") from exc
+
+        chunks: list[bytes] = []
+        while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise AdapterCancelledError("Requête annulée pendant I/O")
+            if time.monotonic() >= deadline:
+                raise AdapterTimeoutError(f"Timeout fournisseur ({timeout_seconds}s)")
+            try:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+            except (TimeoutError, socket.timeout):
+                continue
+        raw_bytes = b"".join(chunks)
+        status = resp.status
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    raw = raw_bytes.decode("utf-8", errors="replace")
+    if status >= 400:
+        detail = redact_secrets(raw or f"HTTP {status}", extra_secrets)
+        raise AdapterUnavailableError(f"HTTP {status}: {detail}")
+    if status >= 300:
+        raise AdapterUnavailableError(f"HTTP {status} (redirection refusée)")
+    try:
+        return json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError as exc:
+        raise AdapterUnavailableError(f"Réponse non-JSON du fournisseur (HTTP {status})") from exc
+
+
 def default_http_json_transport(
     method: str,
     url: str,
@@ -227,8 +320,12 @@ def default_http_json_transport(
             cancel_event=cancel_event,
         )
 
-    if cancel_event is not None and cancel_event.is_set():
-        raise AdapterCancelledError("Requête annulée avant envoi")
+    if cancel_event is not None:
+        if cancel_event.is_set():
+            raise AdapterCancelledError("Requête annulée avant envoi")
+        return _do_unpinned_request_polling(
+            method, url, data, req_headers, timeout_seconds, extra_secrets, cancel_event
+        )
 
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method.upper())
     try:

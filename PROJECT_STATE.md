@@ -221,3 +221,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Base :** `main` @ `4d4a4ff`.
 - **Changements :** `server.py` (isolation param + `_prepare_task_payload` + enregistrement conditionnel), `tests/test_dev012_server_process_wiring.py` (6 tests), `docs/DEV/PHASE-DEV-012.md`.
 - **Validation locale :** `python -m pytest -q tests` → **108 passed**.
+
+## PHASE-DEV-013 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-013-unpinned-http-cancel`.
+- **Changements :** `http_transport.py` (`_do_unpinned_request_polling` + branchement), `tests/test_dev013_unpinned_http_cancel.py` (4 tests), `docs/DEV/PHASE-DEV-013.md`.
+- **Validation locale :** `python -m pytest -q tests` → **112 passed**.

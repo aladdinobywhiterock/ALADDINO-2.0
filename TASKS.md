@@ -326,3 +326,12 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Tests :** `tests/test_dev012_server_process_wiring.py` — 6 tests.
 - **Validation locale :** `python -m pytest -q tests` → **108 passed**.
 - **Défaut inchangé :** `isolation="thread"`.
+
+## PHASE-DEV-013 — Annulation urllib non-pinned (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-013-unpinned-http-cancel` (ou empilé sur DEV-012 selon état PR #7).
+- **Implémentation :** `_do_unpinned_request_polling` dans `http_transport.py` — http.client + polling 200 ms + `cancel_event` check. Branché quand `cancel_event is not None` et pas de `pinned_ips`. Chemin `urllib` sans event inchangé.
+- **Tests :** `tests/test_dev013_unpinned_http_cancel.py` — 4 tests.
+- **Validation locale :** `python -m pytest -q tests` → **112 passed**.
+- **Limites :** précision ~200 ms ; HTTPS non-pinned sans pinning IP (rôle de `pinned_ips`).
