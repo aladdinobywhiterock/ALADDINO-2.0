@@ -458,3 +458,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
 - **Probleme resolu :** la gouvernance d'identite (DEV-029/030) n'etait pas appliquee aux routes sensibles. Ajout middleware `X-Node-Token` sur `POST /api/opinions`, `close`, `synthesize`, `POST /api/go`, `POST /api/orchestrator/execute`. Mode LEGACY quand aucun noeud n'existe (compat tests). Mode STRICT : 401 sans token, 403 si token invalide/revoque/expire ou role insuffisant.
 - **Prochaine action recommandee :** UI champ token (Board/GO) OU onglet Noeuds OU Phase 9 adaptateurs MAIN-LEAD/1M/2M OU side effects reels merge/deploy.
+## 2026-12-17 — PHASE-DEV-032 (UI Noeuds + X-Node-Token)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-032-ui-nodes-token`.
+- **Fichiers :** `ui/static/index.html`, `ui/static/app.js`, `docs/DEV/PHASE-DEV-032.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
+- **Probleme resolu :** le middleware X-Node-Token (DEV-031) n'etait pas exploitable depuis l'UI. Ajout d'un onglet Noeuds (enregistrement, listage), d'un champ token global persiste en localStorage, et d'un patch `window.fetch` qui injecte le header sur toutes les requetes. Les formulaires Board/GO existants beneficient du mode STRICT sans modification.
+- **Prochaine action recommandee :** side effects reels merge/deploy/rollback (DEV-033) OU Phase 9 adaptateurs MAIN-LEAD/1M/2M OU mTLS.

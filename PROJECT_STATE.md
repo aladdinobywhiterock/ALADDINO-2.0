@@ -323,3 +323,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-031-auth-middleware`.
 - **Changements :** `api/server.py` (middleware X-Node-Token), `tests/test_dev031_auth_middleware.py` (15 tests), `docs/DEV/PHASE-DEV-031.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
+## PHASE-DEV-032 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-032-ui-nodes-token`.
+- **Changements :** `ui/static/index.html` (onglet Noeuds), `ui/static/app.js` (X-Node-Token global), `docs/DEV/PHASE-DEV-032.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **372 passed**.

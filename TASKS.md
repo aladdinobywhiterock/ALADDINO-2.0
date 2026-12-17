@@ -454,3 +454,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-031-auth-middleware`.
 - **Implementation :** `api/server.py` (methode `_require_node_auth` + garde sur 5 handlers sensibles), `tests/test_dev031_auth_middleware.py` (15 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
+## PHASE-DEV-032 — UI Noeuds + X-Node-Token (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-032-ui-nodes-token`.
+- **Implementation :** `ui/static/index.html` (onglet + section Noeuds), `ui/static/app.js` (patch fetch X-Node-Token + binds formulaire).
+- **Validation locale :** `python -m pytest -q tests` -> **372 passed** ; sections 11/11.

@@ -536,3 +536,88 @@
     bind();
   }
 })();
+/* --- DEV-032: X-Node-Token + onglet Noeuds --- */
+(function () {
+  function getToken() {
+    var el = document.getElementById("node-token");
+    if (el) return (el.value || "").trim();
+    try { return (localStorage.getItem("aladdino_node_token") || "").trim(); }
+    catch (e) { return ""; }
+  }
+  function saveToken() {
+    var el = document.getElementById("node-token");
+    if (!el) return;
+    try { localStorage.setItem("aladdino_node_token", el.value || ""); } catch (e) {}
+  }
+  // Patch global fetch : ajoute X-Node-Token si present
+  if (!window.__aladdinoTokenPatched) {
+    window.__aladdinoTokenPatched = true;
+    var origFetch = window.fetch;
+    window.fetch = function (url, opts) {
+      opts = opts || {};
+      var token = getToken();
+      if (token) {
+        opts.headers = opts.headers || {};
+        if (!opts.headers["X-Node-Token"]) {
+          opts.headers["X-Node-Token"] = token;
+        }
+      }
+      return origFetch(url, opts);
+    };
+  }
+  function show(id, obj) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = (typeof obj === "string") ? obj : JSON.stringify(obj, null, 2);
+  }
+  function postJSON(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var parsed; try { parsed = JSON.parse(t); } catch (e) { parsed = t; }
+        return { status: r.status, body: parsed };
+      });
+    });
+  }
+  function bindOne(id, handler) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", handler);
+  }
+  function bind() {
+    // restaure le token depuis localStorage
+    var tokenEl = document.getElementById("node-token");
+    if (tokenEl && !tokenEl.value) {
+      try { tokenEl.value = localStorage.getItem("aladdino_node_token") || ""; } catch (e) {}
+    }
+    bindOne("node-token-clear", function () {
+      var t = document.getElementById("node-token");
+      if (t) t.value = "";
+      try { localStorage.removeItem("aladdino_node_token"); } catch (e) {}
+    });
+    bindOne("node-register", function () {
+      var id = (document.getElementById("node-id") || {}).value || "";
+      var rolesRaw = (document.getElementById("node-roles") || {}).value || "";
+      var roles = rolesRaw.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      postJSON("/api/nodes", { node_id: id.trim(), roles: roles }).then(function (r) {
+        show("nodes-output", r);
+        // auto-fill token si 201
+        if (r.status === 201 && r.body && r.body.token) {
+          var t = document.getElementById("node-token");
+          if (t) { t.value = r.body.token; saveToken(); }
+        }
+      });
+    });
+    bindOne("node-list", function () {
+      fetch("/api/nodes").then(function (r) { return r.text(); }).then(function (t) {
+        try { show("nodes-output", JSON.parse(t)); } catch (e) { show("nodes-output", t); }
+      });
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bind);
+  } else {
+    bind();
+  }
+})();
