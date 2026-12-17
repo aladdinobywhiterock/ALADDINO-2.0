@@ -1,0 +1,59 @@
+"""DEV-022 — Enum fermee des types de messages ALADDINO LINK."""
+from __future__ import annotations
+
+from enum import Enum
+
+
+class MessageType(str, Enum):
+    # Transport
+    HELLO = "HELLO"
+    CAPABILITIES = "CAPABILITIES"
+    TASK = "TASK"
+    ACK = "ACK"
+    STATUS = "STATUS"
+    RESULT = "RESULT"
+    ERROR = "ERROR"
+    CANCEL = "CANCEL"
+    HEARTBEAT = "HEARTBEAT"
+    ARTIFACT_OFFER = "ARTIFACT_OFFER"
+    ARTIFACT_GET = "ARTIFACT_GET"
+    ARTIFACT_ACK = "ARTIFACT_ACK"
+    GOODBYE = "GOODBYE"
+    # Board
+    DELIBERATION = "DELIBERATION"
+    OPINION = "OPINION"
+    CHALLENGE = "CHALLENGE"
+    SYNTHESIS = "SYNTHESIS"
+    FACT_CHECK = "FACT_CHECK"
+    RISK_REVIEW = "RISK_REVIEW"
+    POLICY_VIOLATION = "POLICY_VIOLATION"
+    CALIBRATION = "CALIBRATION"
+    # Validation / audit
+    VALIDATION_REPORT = "VALIDATION_REPORT"
+    AUDIT_REPORT = "AUDIT_REPORT"
+    HUMAN_APPROVAL_REF = "HUMAN_APPROVAL_REF"
+
+
+FORBIDDEN_MESSAGE_TYPES = frozenset({
+    "RUN_SHELL",
+    "RUN_POWERSHELL",
+    "EXECUTE_COMMAND",
+    "MERGE_CANONICAL",
+    "DELETE_FILES",
+    "SHELL_COMMAND",
+    "ARBITRARY_EXEC",
+})
+
+KNOWN_ROLES = frozenset({
+    "HUMAIN",
+    "MAIN-LEAD",
+    "ORCHESTRATOR",
+    "1M",
+    "2M",
+    "MAIN-AUDIT",
+    "ANALYST",
+    "CHAIR",
+    "RED TEAM",
+    "FACT-CHECKER",
+    "RISK OFFICER",
+})

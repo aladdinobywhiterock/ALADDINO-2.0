@@ -378,3 +378,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **189 passed**.
 - **Probleme resolu :** aucune normalisation ni controle d'integrite des donnees externes. Ajout canonicalisation JSON + manifeste SHA-256 (snapshot), normalisation Polymarket (marches/trades Decimal + dedupe) et Polygon (transfers Decimal, block_hash, reorg), statuts qualite.
 - **Prochaine action recommandee :** Phase 0 audit du depot cible + threat model (docs/00_BASELINE) puis Phase 1 schemas formels.
+## 2026-12-17 — PHASE-DEV-022 (ALADDINO LINK : enveloppe + idempotence + FSM)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-022-aladdino-link`.
+- **Fichiers :** `protocol/canonical.py`, `message_types.py`, `envelope.py`, `idempotency.py`, `state_machine.py`, `tests/test_dev022_aladdino_link.py`, `docs/DEV/PHASE-DEV-022.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **221 passed**.
+- **Probleme resolu :** roadmap §7 (protocole ALADDINO LINK) non implemente. Ajout enveloppe signee (hash canonical SHA-256 sur payload + taille recalculee), enum fermee avec refus des types interdits (`RUN_SHELL`, `EXECUTE_COMMAND`, `MERGE_CANONICAL`...), stockage d'idempotence durable (meme cle + meme hash -> existant, hash diff -> conflit, ACK apres insert), machine a etats 18 etats avec transitions interdites (ERROR->VERIFIED, CANCELLED->RUNNING).
+- **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE : audit depot + threat model) ou Phase 3 (identite/mTLS) ou Phase 6 (moteurs quant).

@@ -273,3 +273,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-021-ingestion`.
 - **Changements :** `ingestion/snapshot.py`, `polymarket.py`, `polygon.py`, `quality.py`, `tests/test_dev021_ingestion.py`, `docs/DEV/PHASE-DEV-021.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **189 passed**.
+## PHASE-DEV-022 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-022-aladdino-link`.
+- **Changements :** `protocol/canonical.py`, `message_types.py`, `envelope.py`, `idempotency.py`, `state_machine.py`, `tests/test_dev022_aladdino_link.py`, `docs/DEV/PHASE-DEV-022.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **221 passed**.

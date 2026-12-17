@@ -394,3 +394,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-021-ingestion`.
 - **Implementation :** `ingestion/snapshot.py` (canonicalisation + manifest + SHA-256), `ingestion/polymarket.py` (marches, trades, dedupe), `ingestion/polygon.py` (transfers, reorg), `ingestion/quality.py` (statuts COMPLETE/PARTIAL/STALE/UNAVAILABLE/INVALID), `tests/test_dev021_ingestion.py` (24 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **189 passed**.
+## PHASE-DEV-022 — ALADDINO LINK (enveloppe, idempotence, machine a etats) (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-022-aladdino-link` (empilee sur DEV-021).
+- **Implementation :** `protocol/canonical.py`, `protocol/message_types.py`, `protocol/envelope.py`, `protocol/idempotency.py`, `protocol/state_machine.py`, `tests/test_dev022_aladdino_link.py` (32 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **221 passed**.
