@@ -288,3 +288,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-024-go-allowlist`.
 - **Changements :** `governance/go_approval.py`, `allowlist.py`, `tests/test_dev024_go_allowlist.py`, `docs/DEV/PHASE-DEV-024.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **283 passed**.
+## PHASE-DEV-025 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-025-go-api`.
+- **Changements :** `api/server.py` (4 endpoints governance), `tests/test_dev025_go_api.py` (14 tests), `docs/DEV/PHASE-DEV-025.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.

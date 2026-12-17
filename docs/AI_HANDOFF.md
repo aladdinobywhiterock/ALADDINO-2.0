@@ -402,3 +402,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **283 passed**.
 - **Probleme resolu :** roadmap §8.3 (GO humain) et §O-2 (allowlist ORCHESTRATOR) non implementes. Ajout manifest binding (repo/branche/commit/fichiers/action/portee + SHA-256), nonce a usage unique consomme atomiquement en SQLite, expiration verifiee ; allowlist fermee avec refus des operations interdites (`RUN_SHELL`, `MERGE_CANONICAL`...), arguments types (`bool` refuse pour `int`).
 - **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE) ou Phase 3 (mTLS/identite) ou endpoints HTTP /api/go + UI.
+## 2026-12-17 — PHASE-DEV-025 (endpoints HTTP GO + execution ORCHESTRATOR)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-025-go-api`.
+- **Fichiers :** `api/server.py`, `tests/test_dev025_go_api.py`, `docs/DEV/PHASE-DEV-025.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+- **Probleme resolu :** la gouvernance GO + allowlist (DEV-024) n'etait pas branchable par HTTP. Ajout des endpoints /api/go, /api/go/<id>, /api/orchestrator/execute avec validation allowlist, binding manifest -> SHA-256, consommation atomique du nonce, codes d'erreur explicites (ALLOWLIST_REJECTED, GO_MISSING, GO_REJECTED/NOT_FOUND/ALREADY_CONSUMED/EXPIRED/MANIFEST_MISMATCH).
+- **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE) ou UI Board (tab dediee pour /api/deliberations et /api/go) ou mTLS/identite de noeuds.

@@ -412,3 +412,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-024-go-allowlist` (empilee sur DEV-023).
 - **Implementation :** `governance/go_approval.py` (GoApproval, ManifestCheck, GoStore, consommation atomique du nonce), `governance/allowlist.py` (OperationId ferme, operations interdites, ArgSpec types, validate_args), `tests/test_dev024_go_allowlist.py` (33 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **283 passed**.
+## PHASE-DEV-025 — Endpoints HTTP GO + execution ORCHESTRATOR (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-025-go-api` (empilee sur DEV-024).
+- **Implementation :** `api/server.py` (4 endpoints : POST/GET /api/go, GET /api/go/<id>, POST /api/orchestrator/execute avec validation allowlist + consommation atomique du nonce GO), `tests/test_dev025_go_api.py` (14 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.

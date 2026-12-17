@@ -36,6 +36,9 @@ from aladdino.orchestration.board_runtime import (
 )
 from aladdino.orchestration.chair import build_synthesis
 from aladdino.storage.board_store import BoardStore
+from aladdino.governance.allowlist import validate_args
+from aladdino.governance.go_approval import GoApproval, GoStore, ManifestCheck
+from aladdino.protocol.canonical import canonical_json, sha256_hex
 from aladdino.storage.sqlite_store import SqliteStore
 
 log = logging.getLogger("aladdino.api")
@@ -556,6 +559,189 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
         finally:
             store.close()
+    # --- DEV-025 governance endpoints ---
+    def _go_store(self) -> GoStore:
+        return GoStore(self.app.db_path.parent / "go.db")
+
+    def _handle_list_go(self) -> None:
+        store = self._go_store()
+        try:
+            rows = store._conn.execute(
+                "SELECT go_id, manifest_hash, repo, branch, parent_commit, "
+                "action, scope, approver, created_at, expires_at, nonce, consumed_at "
+                "FROM go_approvals ORDER BY created_at DESC LIMIT 200"
+            ).fetchall()
+            self._send_json(200, {"items": [
+                {
+                    "go_id": r[0], "manifest_hash": r[1], "repo": r[2],
+                    "branch": r[3], "parent_commit": r[4], "action": r[5],
+                    "scope": r[6], "approver": r[7], "created_at": r[8],
+                    "expires_at": r[9], "nonce": r[10], "consumed_at": r[11],
+                }
+                for r in rows
+            ]})
+        finally:
+            store.close()
+
+    def _handle_get_go(self, path: str) -> None:
+        parts = path.split("/")
+        if len(parts) < 4 or not parts[3]:
+            self._send_json(404, {"error": "go_id manquant"})
+            return
+        go_id = parts[3]
+        store = self._go_store()
+        try:
+            approval = store.get(go_id)
+            if approval is None:
+                self._send_json(404, {"error": "GO introuvable"})
+                return
+            self._send_json(200, {
+                "go_id": approval.go_id,
+                "manifest_hash": approval.manifest_hash,
+                "repo": approval.repo,
+                "branch": approval.branch,
+                "parent_commit": approval.parent_commit,
+                "files": list(approval.files),
+                "action": approval.action,
+                "scope": approval.scope,
+                "approver": approval.approver,
+                "created_at": approval.created_at,
+                "expires_at": approval.expires_at,
+                "nonce": approval.nonce,
+                "justification": approval.justification,
+                "consumed_at": approval.consumed_at,
+            })
+        finally:
+            store.close()
+
+    def _handle_create_go(self) -> None:
+        import time as _time
+        try:
+            body = self._read_json_body_strict()
+            manifest = body["manifest"]
+            approver = body["approver"]
+            expires_at = body["expires_at"]
+            nonce = body["nonce"]
+            justification = body.get("justification", "GO humain")
+            go_id = body.get("go_id") or f"go-{nonce}"
+        except KeyError as exc:
+            self._send_json(400, {"error": f"champ manquant: {exc}"})
+            return
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+
+        manifest_hash = "sha256:" + sha256_hex(canonical_json(manifest))
+        created_at = _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())
+
+        try:
+            approval = GoApproval(
+                go_id=go_id,
+                manifest_hash=manifest_hash,
+                repo=manifest["repo"],
+                branch=manifest["branch"],
+                parent_commit=manifest["parent_commit"],
+                files=tuple(manifest["files"]),
+                action=manifest["action"],
+                scope=manifest["scope"],
+                approver=approver,
+                created_at=created_at,
+                expires_at=expires_at,
+                nonce=nonce,
+                justification=justification,
+            )
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+
+        store = self._go_store()
+        try:
+            store.create(approval)
+        except Exception as exc:
+            self._send_json(409, {"error": str(exc)})
+            return
+        finally:
+            store.close()
+
+        self._send_json(201, {
+            "go_id": go_id,
+            "manifest_hash": manifest_hash,
+            "nonce": nonce,
+        })
+
+    def _handle_orchestrator_execute(self) -> None:
+        try:
+            body = self._read_json_body_strict()
+            op_id = body["operation_id"]
+            args = body.get("args", {})
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+
+        ok, reason = validate_args(op_id, args)
+        if not ok:
+            self._send_json(400, {"error": reason, "code": "ALLOWLIST_REJECTED"})
+            return
+
+        OPS_REQUIRING_GO = {
+            "merge_staging_to_canonical",
+            "deploy_pilot",
+            "rollback_deploy",
+        }
+        go_consumed_nonce = None
+
+        if op_id in OPS_REQUIRING_GO:
+            go_id = args.get("go_id")
+            manifest_body = body.get("manifest")
+            if not go_id or not manifest_body:
+                self._send_json(400, {
+                    "error": "go_id (args) et manifest (body) requis",
+                    "code": "GO_MISSING",
+                })
+                return
+            manifest_hash = "sha256:" + sha256_hex(canonical_json(manifest_body))
+            try:
+                mc = ManifestCheck(
+                    manifest_hash=manifest_hash,
+                    repo=manifest_body["repo"],
+                    branch=manifest_body["branch"],
+                    parent_commit=manifest_body["parent_commit"],
+                    files=tuple(manifest_body["files"]),
+                    action=manifest_body["action"],
+                    scope=manifest_body["scope"],
+                )
+            except Exception as exc:
+                self._send_json(400, {"error": f"manifest invalide: {exc}"})
+                return
+            store = self._go_store()
+            try:
+                approval = store.get(go_id)
+                if approval is None:
+                    self._send_json(403, {"error": "NOT_FOUND", "code": "GO_REJECTED"})
+                    return
+                ok, reason = store.consume(approval.nonce, mc)
+            finally:
+                store.close()
+            if not ok:
+                self._send_json(403, {"error": reason, "code": "GO_REJECTED"})
+                return
+            go_consumed_nonce = approval.nonce
+
+        if op_id == "echo_analysis":
+            self._send_json(200, {
+                "operation_id": op_id,
+                "status": "EXECUTED",
+                "result": args.get("payload", {}),
+                "go_consumed_nonce": go_consumed_nonce,
+            })
+            return
+
+        self._send_json(202, {
+            "operation_id": op_id,
+            "status": "ACCEPTED",
+            "note": "side effects non executes (hors perimetre DEV-025)",
+            "go_consumed_nonce": go_consumed_nonce,
+        })
     def do_GET(self) -> None:
         if not self._check_host():
             return
@@ -615,6 +801,12 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         elif path.startswith("/api/deliberations/") and self.command == "GET":
             self._handle_get_deliberation(path)
             return
+        elif path == "/api/go" and self.command == "GET":
+            self._handle_list_go()
+            return
+        elif path.startswith("/api/go/") and self.command == "GET":
+            self._handle_get_go(path)
+            return
         elif not path.startswith("/api/"):
             self._serve_static(path)
         else:
@@ -631,6 +823,12 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             self._send_json(200, self.app.seed_demo_data())
             return
 
+        if path == "/api/go":
+            self._handle_create_go()
+            return
+        if path == "/api/orchestrator/execute":
+            self._handle_orchestrator_execute()
+            return
         if path == "/api/opinions":
             self._handle_create_opinion()
             return
