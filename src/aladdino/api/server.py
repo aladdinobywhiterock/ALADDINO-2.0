@@ -338,7 +338,22 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         elif path == "/api/tasks":
             self._send_json(200, {"tasks": self.app.store.list_tasks()})
         elif path == "/api/executions":
-            self._send_json(200, {"executions": self.app.store.list_executions()})
+            from urllib.parse import parse_qs
+            qs = parse_qs(urlsplit(self.path).query)
+            task_id = (qs.get("task_id") or [None])[0]
+            agent_id = (qs.get("agent_id") or [None])[0]
+            limit_raw = (qs.get("limit") or [None])[0]
+            limit: int | None = None
+            if limit_raw is not None:
+                try:
+                    limit = max(1, min(int(limit_raw), 500))
+                except ValueError:
+                    self._send_json(400, {"error": "limit invalide"})
+                    return
+            rows = self.app.store.list_executions(
+                task_id=task_id, agent_id=agent_id, limit=limit
+            )
+            self._send_json(200, {"executions": rows})
         elif path == "/api/messages":
             self._send_json(
                 200,

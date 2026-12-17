@@ -335,3 +335,11 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Tests :** `tests/test_dev013_unpinned_http_cancel.py` — 4 tests.
 - **Validation locale :** `python -m pytest -q tests` → **112 passed**.
 - **Limites :** précision ~200 ms ; HTTPS non-pinned sans pinning IP (rôle de `pinned_ips`).
+
+## PHASE-DEV-014 — Observabilité des exécutions (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-014-executions-observability` (ou empilé).
+- **Implémentation :** `SqliteStore.list_executions(task_id, agent_id, limit)` + `GET /api/executions`.
+- **Tests :** `tests/test_dev014_executions_api.py` — 4 tests.
+- **Validation locale :** `python -m pytest -q tests` → **116 passed**.
