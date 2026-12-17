@@ -297,3 +297,12 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Tests :** `tests/test_dev009_http_cancellable.py` — 3 tests (annulation en vol < 3s, pre-set, nominal sans event).
 - **Validation locale :** `python -m pytest -q tests` → **94 passed**.
 - **Limites :** précision ~200 ms ; côté serveur fournisseur, le handler continue jusqu'à sa fin ; fallback `urllib` non pinned sans annulation en vol.
+
+## PHASE-DEV-010 — Handlers top-level pour isolation processus (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-009-http-cancel` (même branche, extends PR #5).
+- **Implémentation :** `src/aladdino/orchestration/builtin_handlers.py` — `echo_analysis_handler` et `sensitive_proposal_handler` en fonctions top-level importables. `server.py` importe ces fonctions au lieu de définir des closures.
+- **Tests :** `tests/test_dev010_process_handlers.py` — 3 tests (echo en process, sensitive en process, app enregistre top-level).
+- **Validation locale :** `python -m pytest -q tests` → **97 passed**.
+- **Limites :** `model_invoke` reste une closure (registry non pickle-safe) → DEV-011 si besoin.

@@ -198,3 +198,10 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Validation locale :** `python -m pytest -q tests` → **94 passed**.
 - **Gouvernance :** `main` intacte (`574636f`).
 - **Prochaine action recommandée :** valider la CI de PR #5, puis PHASE-DEV-010 (refactor closures handlers pour `isolation="process"`).
+
+## PHASE-DEV-010 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-009-http-cancel`.
+- **Changements :** nouveau `src/aladdino/orchestration/builtin_handlers.py` (echo + sensitive en top-level) ; `server.py` utilise les imports ; 3 nouveaux tests process isolation.
+- **Validation locale :** `python -m pytest -q tests` → **97 passed**.
+- **Prochaine action recommandée :** vérifier CI PR #5, puis décision humaine sur PHASE-DEV-011 (`model_invoke` en process isolation).
