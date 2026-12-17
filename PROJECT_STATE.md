@@ -205,3 +205,12 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Changements :** nouveau `src/aladdino/orchestration/builtin_handlers.py` (echo + sensitive en top-level) ; `server.py` utilise les imports ; 3 nouveaux tests process isolation.
 - **Validation locale :** `python -m pytest -q tests` → **97 passed**.
 - **Prochaine action recommandée :** vérifier CI PR #5, puis décision humaine sur PHASE-DEV-011 (`model_invoke` en process isolation).
+
+## PHASE-DEV-011 — Mise à jour 2026-12-17
+
+- **Branche courante :** `ai/PHASE-DEV-011-model-invoke-process`.
+- **Base :** `main` @ `d4a23a8` (merge PR #5).
+- **Changements :** `registry.py` (`build_registry_from_configs`), `builtin_handlers.py` (`model_invoke_handler` top-level), `tests/test_dev011_process_model_invoke.py` (5 tests), `docs/DEV/PHASE-DEV-011.md`.
+- **Validation locale :** `python -m pytest -q tests` → **102 passed**.
+- **Gouvernance :** `main` intacte (`d4a23a8`).
+- **Prochaine action recommandée :** valider la CI de la PR DEV-011, puis décision humaine.
