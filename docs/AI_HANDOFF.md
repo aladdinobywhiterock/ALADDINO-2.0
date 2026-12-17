@@ -474,3 +474,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **388 passed**.
 - **Probleme resolu :** roadmap §10 / §0.3 — les operations sensibles renvoyaient un 202 ACCEPTED sans rien faire. Ajout d'un sandbox (staging/canonical/deploy/deploy_backup avec refus de path traversal), de l'execution reelle des 3 operations (merge, deploy, rollback), d'un journal d'audit SQLite, et d'un endpoint `GET /api/audit`. Les tests DEV-025 sont adaptes : le GO est bien consomme, l'operation s'execute et renvoie 200 EXECUTED ou 400 REJECTED.
 - **Prochaine action recommandee :** Phase 9 adaptateurs MAIN-LEAD/1M/2M (operations ORCHESTRATOR en tant que noeuds distincts) OU UI pour lancer les operations + voir l'audit OU mTLS.
+## 2026-12-17 — PHASE-DEV-034 (Phase 9 : tickets + dispatch MAIN-LEAD -> 1M/2M)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-034-adapters-tickets`.
+- **Fichiers :** `adapters/tickets.py`, `node_client.py`, `ticket_dispatcher.py`, `tests/test_dev034_adapters_tickets.py`, `docs/DEV/PHASE-DEV-034.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
+- **Probleme resolu :** Phase 9 roadmap (adaptateurs MAIN-LEAD / 1M / 2M) absente. Ajout du modele Ticket (9 kinds, DIFF_JSON par paires find/replace, CODE avec criteres d'acceptation, owner 1M/2M uniquement), NodeClient HTTP avec X-Node-Token, TicketDispatcher avec dispatch/poll/wait/verify (SELF_REPORT vs MAIN_LEAD_VERIFIED).
+- **Prochaine action recommandee :** routage reel par owner (creation d'agents 1M et 2M distincts cote serveur + assignation selon preferred_role), OU UI Operations/Audit, OU mTLS.

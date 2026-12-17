@@ -466,3 +466,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-033-real-operations`.
 - **Implementation :** `orchestration/sandbox.py`, `orchestration/audit_journal.py`, `orchestration/operations.py`, `api/server.py` (3 operations reelles + `GET /api/audit`), `tests/test_dev033_operations.py` (16 tests), adaptation de 3 assertions dans `test_dev025_go_api.py`.
 - **Validation locale :** `python -m pytest -q tests` -> **388 passed**.
+## PHASE-DEV-034 — Phase 9 : tickets + dispatch MAIN-LEAD -> 1M/2M (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-034-adapters-tickets`.
+- **Implementation :** `adapters/tickets.py` (Ticket, TicketKind, regles DIFF_JSON/CODE), `adapters/node_client.py` (NodeClient HTTP + X-Node-Token), `adapters/ticket_dispatcher.py` (dispatch/poll/wait_for_result/verify), `tests/test_dev034_adapters_tickets.py` (16 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
