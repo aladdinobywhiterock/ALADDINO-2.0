@@ -49,7 +49,14 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
         Validations humaines
       </button>
-    </nav>
+      <button class="tab nav-item" data-screen="board">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+        Board
+      </button>
+      <button class="tab nav-item" data-screen="go">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>
+        GO humain
+      </button>    </nav>
     <div class="side-foot">
       <div class="mode-badge"><span class="dot"></span><span>Mode : console locale</span></div>
       <div class="side-note">127.0.0.1 uniquement — aucune exposition réseau. Les actions sensibles exigent une validation humaine explicite.</div>
@@ -179,7 +186,29 @@
       <p class="notice" style="margin-bottom:14px">Distinction stricte : <strong>PROPOSITION</strong> (tâche créée) &rarr; <strong>VALIDATION</strong> (décision humaine confirmée) &rarr; <strong>EXÉCUTION</strong>.</p>
       <div id="approvals-list"></div>
     </section>
-  </main>
+    <section id="screen-board" class="screen">
+      <div class="pagehead"><h2>Board — Déliberations</h2></div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="board-delib-id" placeholder="deliberation_id" style="min-width:200px"/>
+          <input id="board-analyst-id" placeholder="analyst_id" style="min-width:160px"/>
+          <button class="btn primary small" id="board-refresh">Voir délidération</button>
+          <button class="btn small" id="board-blind">Vue aveugle</button>
+          <button class="btn small" id="board-close">Fermer phase</button>
+          <button class="btn small" id="board-synthesize">Synthèse Chair</button>
+        </div>
+      </div>
+      <pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
+    </section>
+    <section id="screen-go" class="screen">
+      <div class="pagehead"><h2>GO humain</h2></div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary small" id="go-refresh">Lister les GO</button>
+        </div>
+      </div>
+      <pre id="go-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
+    </section>  </main>
 </div>
 
 <div id="status-toast" class="toast hidden"></div>

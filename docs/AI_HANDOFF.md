@@ -410,3 +410,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
 - **Probleme resolu :** la gouvernance GO + allowlist (DEV-024) n'etait pas branchable par HTTP. Ajout des endpoints /api/go, /api/go/<id>, /api/orchestrator/execute avec validation allowlist, binding manifest -> SHA-256, consommation atomique du nonce, codes d'erreur explicites (ALLOWLIST_REJECTED, GO_MISSING, GO_REJECTED/NOT_FOUND/ALREADY_CONSUMED/EXPIRED/MANIFEST_MISMATCH).
 - **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE) ou UI Board (tab dediee pour /api/deliberations et /api/go) ou mTLS/identite de noeuds.
+## 2026-12-17 — PHASE-DEV-026 (UI Board + GO)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-026-ui-board-go`.
+- **Fichiers :** `ui/static/index.html`, `ui/static/app.js`, `docs/DEV/PHASE-DEV-026.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+- **Probleme resolu :** aucune UI pour piloter les deliberations, la vue aveugle, la synthese Chair, ni lister les GO. Ajout de 2 onglets + 2 sections + bindings JS vers les endpoints DEV-020 et DEV-025.
+- **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE) ou creation d'opinion/GO depuis l'UI (formulaires) ou mTLS/identite de noeuds.

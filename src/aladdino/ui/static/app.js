@@ -392,3 +392,63 @@
   refreshAll();
   setupAutoRefresh();
 })();
+
+/* --- DEV-026: Board + GO tabs --- */
+(function () {
+  function api(url, opts) {
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (txt) {
+        var body;
+        try { body = JSON.parse(txt); } catch (e) { body = txt; }
+        return { ok: r.ok, status: r.status, body: body };
+      });
+    });
+  }
+  function show(id, obj) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = (typeof obj === "string") ? obj : JSON.stringify(obj, null, 2);
+  }
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+  function bindOne(id, handler) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", handler);
+  }
+  function bind() {
+    bindOne("board-refresh", function () {
+      var id = val("board-delib-id");
+      if (!id) return show("board-output", "deliberation_id requis");
+      api("/api/deliberations/" + encodeURIComponent(id)).then(function (r) { show("board-output", r); });
+    });
+    bindOne("board-blind", function () {
+      var id = val("board-delib-id");
+      var aid = val("board-analyst-id");
+      if (!id || !aid) return show("board-output", "deliberation_id + analyst_id requis");
+      api("/api/deliberations/" + encodeURIComponent(id) + "/for-analyst/" + encodeURIComponent(aid))
+        .then(function (r) { show("board-output", r); });
+    });
+    bindOne("board-close", function () {
+      var id = val("board-delib-id");
+      if (!id) return show("board-output", "deliberation_id requis");
+      api("/api/deliberations/" + encodeURIComponent(id) + "/close", { method: "POST" })
+        .then(function (r) { show("board-output", r); });
+    });
+    bindOne("board-synthesize", function () {
+      var id = val("board-delib-id");
+      if (!id) return show("board-output", "deliberation_id requis");
+      api("/api/deliberations/" + encodeURIComponent(id) + "/synthesize", { method: "POST" })
+        .then(function (r) { show("board-output", r); });
+    });
+    bindOne("go-refresh", function () {
+      api("/api/go").then(function (r) { show("go-output", r); });
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bind);
+  } else {
+    bind();
+  }
+})();

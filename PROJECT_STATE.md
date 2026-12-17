@@ -293,3 +293,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-025-go-api`.
 - **Changements :** `api/server.py` (4 endpoints governance), `tests/test_dev025_go_api.py` (14 tests), `docs/DEV/PHASE-DEV-025.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-026 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-026-ui-board-go`.
+- **Changements :** `ui/static/index.html`, `ui/static/app.js`, `docs/DEV/PHASE-DEV-026.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.

@@ -418,3 +418,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-025-go-api` (empilee sur DEV-024).
 - **Implementation :** `api/server.py` (4 endpoints : POST/GET /api/go, GET /api/go/<id>, POST /api/orchestrator/execute avec validation allowlist + consommation atomique du nonce GO), `tests/test_dev025_go_api.py` (14 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-026 — UI Board + GO (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-026-ui-board-go` (empilee sur DEV-025).
+- **Implementation :** `ui/static/index.html` (2 onglets + 2 sections), `ui/static/app.js` (IIFE bind sur les endpoints Board et GO).
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed** ; sections HTML 10/10 ; onglets 9.
