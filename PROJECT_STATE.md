@@ -190,3 +190,11 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Validation locale (avant ce commit doc) :** ``python -m pytest -v tests`` → **91 passed in 19.85s**.
 - **Validation CI GitHub :** run **#35** sur ``f7ebbdd`` — 2 jobs SUCCESS (``Run pytest suite`` + ``Verify task handoff files``). Validation indépendante obtenue.
 - **Gouvernance :** ``main`` intacte (``a7b5207``) ; PR #4 non fusionnée.
+## PHASE-DEV-009 — Mise à jour 2026-12-17
+
+- **Branche courante :** `ai/PHASE-DEV-009-http-cancel` (PR #5, non fusionnée).
+- **HEAD :** `f383af4` (précédent : `1c0ab24`, base : `574636f` sur `main`).
+- **Changements :** `http_transport.py` (polling socket 200 ms + fallback `resp.read()`), `ollama_adapter.py` + `providers.py` (propagation `cancel_event`), `tests/test_dev009_http_cancellable.py` (3 nouveaux tests), `docs/DEV/PHASE-DEV-009.md`.
+- **Validation locale :** `python -m pytest -q tests` → **94 passed**.
+- **Gouvernance :** `main` intacte (`574636f`).
+- **Prochaine action recommandée :** valider la CI de PR #5, puis PHASE-DEV-010 (refactor closures handlers pour `isolation="process"`).

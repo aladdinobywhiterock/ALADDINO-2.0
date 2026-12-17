@@ -289,3 +289,11 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Note :** ``TASKS.md:279`` (``87 passed in 19.88s``) décrit l'état après ``42e6c64`` avant les 3 tests IPv6 ; le décompte courant est **91**.
 - **Limites inchangées :** ``decided_by`` déclaratif ; pas de session/CSRF token ; semaphore MessageBus refuse les nouveaux handlers mais ne tue pas les threads bloqués ; isolation processus DEV-008 PoC opt-in ; ``supports_cancellation=False`` sur HTTP adapters.
 - **Agent / date :** DeepSeek Harness + utilisateur — 2026-12-16.
+## PHASE-DEV-009 — Annulation HTTP en vol (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-009-http-cancel` (PR #5 ouverte, non fusionnée).
+- **Implémentation :** `http_transport.py` — polling socket 200 ms + budget global quand `cancel_event` fourni ; fallback `resp.read()` pour mocks ; `ollama_adapter.py` et `providers.py` propagent `cancel_event=cancel_event` aux POST pinned.
+- **Tests :** `tests/test_dev009_http_cancellable.py` — 3 tests (annulation en vol < 3s, pre-set, nominal sans event).
+- **Validation locale :** `python -m pytest -q tests` → **94 passed**.
+- **Limites :** précision ~200 ms ; côté serveur fournisseur, le handler continue jusqu'à sa fin ; fallback `urllib` non pinned sans annulation en vol.
