@@ -233,3 +233,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-014-executions-observability`.
 - **Changements :** `sqlite_store.py` (`list_executions`), `server.py` (`/api/executions`), 4 tests, doc.
 - **Validation locale :** `python -m pytest -q tests` → **116 passed**.
+
+## PHASE-DEV-015 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-015-approval-identity`.
+- **Changements :** `server.py` (token env + identité serveur sur `/api/approvals/<id>/decide`), `tests/test_dev015_approval_identity.py` (5 tests), `docs/DEV/PHASE-DEV-015.md`.
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.
