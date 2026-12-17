@@ -317,3 +317,12 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Tests :** `tests/test_dev011_process_model_invoke.py` — 5 tests (PID distinct, timeout+terminate+ERROR, erreur 500+AVAILABLE, mode thread, configs manquantes).
 - **Validation locale :** `python -m pytest -q tests` → **102 passed**.
 - **Limites :** câblage serveur non fait (AladdinoControlApp reste en thread par défaut) → DEV-012 si besoin.
+
+## PHASE-DEV-012 — Câblage serveur isolation processus (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-012-server-process-wiring`.
+- **Implémentation :** `AladdinoControlApp(..., isolation="thread")` paramètre optionnel ; en mode process `model_invoke` → `model_invoke_handler` top-level ; `_prepare_task_payload` injecte `model_configs` dans le payload HTTP create_task.
+- **Tests :** `tests/test_dev012_server_process_wiring.py` — 6 tests.
+- **Validation locale :** `python -m pytest -q tests` → **108 passed**.
+- **Défaut inchangé :** `isolation="thread"`.

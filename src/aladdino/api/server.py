@@ -64,11 +64,11 @@ def _serialize(obj: Any) -> Any:
 class AladdinoControlApp:
     """Application facade connecting storage, coordinator, engine, and model registry."""
 
-    def __init__(self, db_path: str | Path, config_path: str | Path | None = None) -> None:
+    def __init__(self, db_path: str | Path, config_path: str | Path | None = None, isolation: str = "thread") -> None:
         self.store = SqliteStore(db_path)
         self.bus = MessageBus(self.store)
         self.coordinator = MainLeadCoordinator(self.store, bus=self.bus)
-        self.engine = OrchestratorEngine(self.store, coordinator=self.coordinator, bus=self.bus)
+        self.engine = OrchestratorEngine(self.store, coordinator=self.coordinator, bus=self.bus, isolation=isolation)
         self.registry = ModelRegistry()
         if config_path and Path(config_path).is_file():
             self.registry.load_from_json_file(config_path)
@@ -80,13 +80,27 @@ class AladdinoControlApp:
 
         from aladdino.orchestration.builtin_handlers import (
             echo_analysis_handler,
+            model_invoke_handler,
             sensitive_proposal_handler,
         )
 
         self.engine.register_operation("echo_analysis", echo_analysis_handler)
         self.engine.register_operation("sensitive_proposal", sensitive_proposal_handler)
-        self.engine.register_operation("model_invoke", create_model_operation_handler(self.registry))
+        if self.engine.isolation == "process":
+            self.engine.register_operation("model_invoke", model_invoke_handler)
+        else:
+            self.engine.register_operation("model_invoke", create_model_operation_handler(self.registry))
         self.engine.recover_interrupted_tasks()
+
+    def _prepare_task_payload(self, operation_id: str, payload: dict) -> dict:
+        """DEV-012: en isolation processus, model_invoke a besoin des configs registry dans le payload."""
+        if getattr(self.engine, "isolation", "thread") != "process":
+            return payload
+        if operation_id != "model_invoke":
+            return payload
+        enriched = dict(payload)
+        enriched.setdefault("model_configs", self.registry.list_configs())
+        return enriched
 
     def close(self) -> None:
         self.store.close()
@@ -382,7 +396,7 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                     required_capabilities=caps,
                     preferred_role=pref_role,
                     depends_on=deps,
-                    payload=body.get("payload") or {},
+                    payload=self.app._prepare_task_payload(op_id, body.get("payload") or {}),
                     requires_human_approval=requires_approval,
                     is_demo=bool(body.get("is_demo", False)),
                 )

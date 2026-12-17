@@ -214,3 +214,10 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Validation locale :** `python -m pytest -q tests` → **102 passed**.
 - **Gouvernance :** `main` intacte (`d4a23a8`).
 - **Prochaine action recommandée :** valider la CI de la PR DEV-011, puis décision humaine.
+
+## PHASE-DEV-012 — Mise à jour 2026-12-17
+
+- **Branche courante :** `ai/PHASE-DEV-012-server-process-wiring`.
+- **Base :** `main` @ `4d4a4ff`.
+- **Changements :** `server.py` (isolation param + `_prepare_task_payload` + enregistrement conditionnel), `tests/test_dev012_server_process_wiring.py` (6 tests), `docs/DEV/PHASE-DEV-012.md`.
+- **Validation locale :** `python -m pytest -q tests` → **108 passed**.
