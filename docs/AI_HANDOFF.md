@@ -355,3 +355,10 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **142 passed**.
 - **Probleme resolu :** le depot n'avait aucune notion de Board/opinion/calibration. Ajout des modeles (Forecast probabiliste, Opinion, Challenge, Synthesis, statuts separes §8.1), de l'indice de desaccord (§4.6, seuil 0.60) et de la calibration Brier/log loss (§4.7).
 - **Prochaine action recommandee :** lot B — agregation deterministe + stockage SQLite + endpoint `/api/deliberations`.
+
+## 2026-12-17 — PHASE-DEV-019 (agregation Board + API deliberations)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-019-aggregation-api`.
+- **Fichiers :** `storage/board_store.py`, `orchestration/board_aggregation.py`, `api/server.py`, `tests/test_dev019_board_api.py`, `docs/DEV/PHASE-DEV-019.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **151 passed**.

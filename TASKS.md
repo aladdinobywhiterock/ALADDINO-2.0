@@ -375,3 +375,10 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Implementation :** `domain/board.py` (opinions, forecast probabiliste, challenges, synthese, statuts separes), `domain/disagreement.py` (indice §4.6 + seuil 0.60), `domain/calibration.py` (Brier/log loss multiclasses, reliability bins).
 - **Tests :** `tests/test_dev018_board_domain.py` — 17 tests.
 - **Validation locale :** `python -m pytest -q tests` -> **142 passed**.
+
+## PHASE-DEV-019 — Agregation Board + API deliberations (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-019-aggregation-api` (empilee sur DEV-018).
+- **Implementation :** `storage/board_store.py`, `orchestration/board_aggregation.py`, `api/server.py` (4 endpoints Board), `tests/test_dev019_board_api.py` (9 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **151 passed**.
