@@ -293,3 +293,13 @@ Avant de céder la main, l'agent doit :
 - **Note :** un timeout en process quarantaine l'agent (`AgentStatus.ERROR`, comportement DEV-006) — pas `AVAILABLE`. Test corrigé en conséquence.
 - **Limites :** câblage serveur non fait — `AladdinoControlApp` reste en `isolation="thread"` par défaut. Si l'API doit passer en process, DEV-012 devra injecter `model_configs` dans le payload côté `server.py`.
 - **Prochaine action recommandée :** PR dédiée, CI verte, décision humaine sur merge.
+
+## 2026-12-17 — PHASE-DEV-012 (câblage serveur isolation processus)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-012-server-process-wiring` (depuis `main` @ `4d4a4ff`).
+- **Fichiers :** `src/aladdino/api/server.py`, `tests/test_dev012_server_process_wiring.py`, `docs/DEV/PHASE-DEV-012.md`.
+- **Validation locale :** `python -m pytest -q tests` → **108 passed**.
+- **Problème résolu :** `AladdinoControlApp` était verrouillé en thread ; en mode process `model_invoke` restait une closure rejetée. `_prepare_task_payload` injecte `model_configs` (aucun secret) côté HTTP create_task.
+- **Défaut inchangé :** `isolation="thread"`.
+- **Prochaine action recommandée :** PR dédiée, CI verte, décision humaine.
