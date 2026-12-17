@@ -367,3 +367,11 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Implémentation :** `server.py` — `ALLOWED_STATIC_EXT` étendu (`.png .ico .svg .woff2 .txt`) + `MIME_TYPES` complétés.
 - **Tests :** `tests/test_dev017_static_assets.py` — 4 tests.
 - **Validation locale :** `python -m pytest -q tests` → **125 passed**.
+
+## PHASE-DEV-018 — Domaine Board ALADDINO 2.0 (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-018-board-domain` (empilee sur DEV-017).
+- **Implementation :** `domain/board.py` (opinions, forecast probabiliste, challenges, synthese, statuts separes), `domain/disagreement.py` (indice §4.6 + seuil 0.60), `domain/calibration.py` (Brier/log loss multiclasses, reliability bins).
+- **Tests :** `tests/test_dev018_board_domain.py` — 17 tests.
+- **Validation locale :** `python -m pytest -q tests` -> **142 passed**.

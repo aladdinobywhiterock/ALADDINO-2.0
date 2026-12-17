@@ -251,3 +251,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-017-static-assets-mime`.
 - **Changements :** `src/aladdino/api/server.py` (`ALLOWED_STATIC_EXT` + `MIME_TYPES`), `tests/test_dev017_static_assets.py` (4 tests), handoff.
 - **Validation locale :** `python -m pytest -q tests` → **125 passed**.
+
+## PHASE-DEV-018 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-018-board-domain`.
+- **Changements :** `src/aladdino/domain/board.py`, `disagreement.py`, `calibration.py`, `tests/test_dev018_board_domain.py` (17 tests), `docs/DEV/PHASE-DEV-018.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **142 passed**.

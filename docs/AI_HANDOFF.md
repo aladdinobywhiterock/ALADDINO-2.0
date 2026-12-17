@@ -346,3 +346,12 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` → **125 passed**.
 - **Problème résolu :** le serveur statique n'autorisait que `.html/.css/.js` ; le logo, le favicon et les polices Inter (`.woff2`) ajoutés en DEV-016 renvoyaient 404. `ALLOWED_STATIC_EXT` et `MIME_TYPES` étendus.
 - **Prochaine action recommandée :** PR / CI / décision humaine.
+
+## 2026-12-17 — PHASE-DEV-018 (domaine Board ALADDINO 2.0)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-018-board-domain` (empilee sur DEV-017).
+- **Fichiers :** `src/aladdino/domain/board.py`, `disagreement.py`, `calibration.py`, `tests/test_dev018_board_domain.py`, `docs/DEV/PHASE-DEV-018.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **142 passed**.
+- **Probleme resolu :** le depot n'avait aucune notion de Board/opinion/calibration. Ajout des modeles (Forecast probabiliste, Opinion, Challenge, Synthesis, statuts separes §8.1), de l'indice de desaccord (§4.6, seuil 0.60) et de la calibration Brier/log loss (§4.7).
+- **Prochaine action recommandee :** lot B — agregation deterministe + stockage SQLite + endpoint `/api/deliberations`.
