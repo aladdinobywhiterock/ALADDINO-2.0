@@ -29,6 +29,8 @@ from aladdino.domain.models import (
 from aladdino.orchestration.coordinator import MainLeadCoordinator
 from aladdino.orchestration.executor import OrchestratorEngine
 from aladdino.orchestration.message_bus import MessageBus
+from aladdino.orchestration.board_aggregation import aggregate_deliberation
+from aladdino.storage.board_store import BoardStore
 from aladdino.storage.sqlite_store import SqliteStore
 
 log = logging.getLogger("aladdino.api")
@@ -52,6 +54,10 @@ CSP_HEADER = (
 )
 
 
+def _json_bytes(payload: dict) -> bytes:
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+
+
 def _serialize(obj: Any) -> Any:
     if isinstance(obj, Enum):
         return obj.value
@@ -70,6 +76,8 @@ class AladdinoControlApp:
     """Application facade connecting storage, coordinator, engine, and model registry."""
 
     def __init__(self, db_path: str | Path, config_path: str | Path | None = None, isolation: str = "thread") -> None:
+        self.db_path = Path(db_path)
+        self.db_path = Path(db_path)
         self.store = SqliteStore(db_path)
         self.bus = MessageBus(self.store)
         self.coordinator = MainLeadCoordinator(self.store, bus=self.bus)
@@ -329,6 +337,126 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
+    # --- DEV-019 board endpoints ---
+    def _board_store(self) -> BoardStore:
+        return BoardStore(self.app.db_path.parent / "board.db")
+
+    def _handle_list_deliberations(self) -> None:
+        store = self._board_store()
+        try:
+            rows = store._conn.execute(
+                "SELECT deliberation_id, subject, status, created_at FROM deliberations "
+                "ORDER BY created_at DESC LIMIT 200"
+            ).fetchall()
+            self._send_json(200, {"items": [
+                {"deliberation_id": r[0], "subject": r[1], "status": r[2], "created_at": r[3]}
+                for r in rows
+            ]})
+        finally:
+            store.close()
+
+    def _handle_get_deliberation(self, path: str) -> None:
+        parts = path.split("/")
+        if len(parts) < 4 or not parts[3]:
+            self._send_json(404, {"error": "deliberation inconnue"})
+            return
+        delib_id = parts[3]
+        store = self._board_store()
+        try:
+            opinions = store.list_opinions(delib_id)
+            if not opinions:
+                self._send_json(404, {"error": "deliberation inconnue"})
+                return
+            challenges = store.list_challenges(delib_id)
+            synthesis = aggregate_deliberation(delib_id, opinions, challenges)
+            self._send_json(200, {
+                "deliberation_id": delib_id,
+                "opinion_count": len(opinions),
+                "challenge_count": len(challenges),
+                "synthesis": {
+                    "synthesis_id": synthesis.synthesis_id,
+                    "status": synthesis.status.value,
+                    "distribution": synthesis.distribution,
+                    "disagreement": {
+                        "total": synthesis.disagreement.total,
+                        "stance_dispersion": synthesis.disagreement.stance_dispersion,
+                        "confidence_dispersion": synthesis.disagreement.confidence_dispersion,
+                        "evidence_divergence": synthesis.disagreement.evidence_divergence,
+                        "challenge_severity": synthesis.disagreement.challenge_severity,
+                        "sample_size": synthesis.disagreement.sample_size,
+                        "insufficient_count": synthesis.disagreement.insufficient_count,
+                    },
+                    "dissent_record": list(synthesis.dissent_record),
+                    "not_concluded": list(synthesis.not_concluded),
+                },
+            })
+        finally:
+            store.close()
+
+    def _handle_create_opinion(self) -> None:
+        try:
+            body = self._read_json_body_strict()
+            from aladdino.domain.board import Conviction, Forecast, ForecastIssue, Opinion, Stance
+            fc_raw = body.get("forecast")
+            forecast = None
+            if fc_raw:
+                forecast = Forecast(
+                    issues=tuple(ForecastIssue(l, float(p)) for l, p in fc_raw.items()),
+                    horizon=body.get("horizon", ""),
+                    resolution_date=body.get("resolution_date", ""),
+                )
+            opinion = Opinion(
+                opinion_id=body["opinion_id"],
+                schema_version=body.get("schema_version", "1.0.0"),
+                deliberation_id=body["deliberation_id"],
+                analyst_id=body["analyst_id"],
+                analyst_role=body.get("analyst_role", "ANALYST"),
+                subject=body["subject"],
+                stance=Stance(body["stance"]),
+                conviction=Conviction(body.get("conviction", "MEDIUM")),
+                thesis=body.get("thesis", ""),
+                forecast=forecast,
+                confidence=body.get("confidence"),
+            )
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        store = self._board_store()
+        try:
+            store.add_opinion(opinion)
+        finally:
+            store.close()
+        self._send_json(201, {"opinion_id": opinion.opinion_id})
+
+    def _read_json_body_strict(self) -> dict:
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > 1_000_000:
+            raise ValueError("corps JSON absent ou trop grand")
+        raw = self.rfile.read(length)
+        return json.loads(raw.decode("utf-8"))
+
+    def _handle_aggregate(self) -> None:
+        try:
+            body = self._read_json_body_strict()
+            delib_id = body["deliberation_id"]
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        store = self._board_store()
+        try:
+            opinions = store.list_opinions(delib_id)
+            if not opinions:
+                self._send_json(404, {"error": "deliberation inconnue"})
+                return
+            challenges = store.list_challenges(delib_id)
+            synthesis = aggregate_deliberation(delib_id, opinions, challenges)
+            store.save_synthesis(synthesis, opinions[0].created_at if opinions else "")
+        finally:
+            store.close()
+        self._send_json(200, {
+            "synthesis_id": synthesis.synthesis_id,
+            "status": synthesis.status.value,
+        })
     def do_GET(self) -> None:
         if not self._check_host():
             return
@@ -379,6 +507,12 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"errors": self.app.errors_snapshot()})
         elif path == "/api/approvals":
             self._send_json(200, {"approvals": self.app.store.list_approvals()})
+        elif path == "/api/deliberations" and self.command == "GET":
+            self._handle_list_deliberations()
+            return
+        elif path.startswith("/api/deliberations/") and self.command == "GET":
+            self._handle_get_deliberation(path)
+            return
         elif not path.startswith("/api/"):
             self._serve_static(path)
         else:
@@ -393,6 +527,13 @@ class ControlApiHandler(BaseHTTPRequestHandler):
 
         if path == "/api/demo/seed":
             self._send_json(200, self.app.seed_demo_data())
+            return
+
+        if path == "/api/opinions":
+            self._handle_create_opinion()
+            return
+        if path == "/api/deliberations/aggregate":
+            self._handle_aggregate()
             return
 
         body = self._read_json_body()
