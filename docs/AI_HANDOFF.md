@@ -426,3 +426,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
 - **Probleme resolu :** le Board n'etait pas testable au navigateur (pas de seed, pas de formulaire). Ajout de `POST /api/demo/board/seed` (3 opinions convergentes, phase COLLECTING) + formulaires UI pour creer opinion (stance/P(YES)) et GO (manifest complet).
 - **Prochaine action recommandee :** test manuel sur http://127.0.0.1:8090/ ou Phase 0 (docs/00_BASELINE) ou mTLS/identite.
+## 2026-12-17 — PHASE-DEV-028 (Phase 0 baseline)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-028-baseline`.
+- **Fichiers :** `docs/00_BASELINE/*`, `docs/DEV/PHASE-DEV-028.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+- **Probleme resolu :** Phase 0 roadmap (audit depot + threat model + inventaires) manquante. Ajout baseline complete.
+- **Prochaine action recommandee :** trancher Q-01 (licence), Q-03 (topologie), Q-05 (secrets).

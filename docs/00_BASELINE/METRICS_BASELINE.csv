@@ -1,0 +1,13 @@
+metric,value,unit,method,date
+tests_passed,297,count,pytest -q tests,2026-12-17
+test_duration_seconds,~8,seconds,pytest -q tests (moyenne),2026-12-17
+python_version,3.12.10,version,python --version,2026-12-17
+loc_src,~5200,lines,wc -l src/,2026-12-17
+loc_tests,~2900,lines,wc -l tests/,2026-12-17
+modules_src,~25,count,find src -name *.py,2026-12-17
+api_endpoints,~25,count,GET/POST in server.py,2026-12-17
+phases_completed,27,count,DEV-001..027,2026-12-17
+branches_merged,27,count,git log,2026-12-17
+llm_calls_per_day,0,count,non instrumente,2026-12-17
+network_calls_per_day,0,count,aucun connecteur reseau actif,2026-12-17
+storage_size_mb,<5,MB,data/ + board.db + go.db,2026-12-17

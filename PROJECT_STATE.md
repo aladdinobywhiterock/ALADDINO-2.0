@@ -303,3 +303,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-027-board-seed-forms`.
 - **Changements :** `api/server.py` (seed board), `ui/static/index.html` + `app.js` (formulaires opinion + GO), `docs/DEV/PHASE-DEV-027.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-028 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-028-baseline`.
+- **Changements :** `docs/00_BASELINE/` (10 fichiers), `docs/DEV/PHASE-DEV-028.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
