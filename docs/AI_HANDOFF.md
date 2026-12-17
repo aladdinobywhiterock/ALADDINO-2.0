@@ -434,3 +434,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
 - **Probleme resolu :** Phase 0 roadmap (audit depot + threat model + inventaires) manquante. Ajout baseline complete.
 - **Prochaine action recommandee :** trancher Q-01 (licence), Q-03 (topologie), Q-05 (secrets).
+## 2026-12-17 — PHASE-DEV-029 (identite de noeuds + matrice d'acces)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-029-identity`.
+- **Fichiers :** `governance/node_registry.py`, `access_matrix.py`, `identity.py`, `tests/test_dev029_identity.py`, `docs/DEV/PHASE-DEV-029.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **339 passed**.
+- **Probleme resolu :** Phase 3 roadmap (identite/roles/ACL) manquante. Ajout registre de noeuds (token secret une seule fois, stocke hashe, revocation avec raison), matrice Action x Zone x Role (HUMAIN = tout, ANALYST ne peut pas WRITE_CANONICAL ni READ_OPINIONS, ORCHESTRATOR ne peut pas READ_OPINIONS, 1M/2M separes), paires de roles incompatibles, verification combinee `verify_request`.
+- **Prochaine action recommandee :** endpoints HTTP /api/nodes + integration du token dans les routes sensibles, ou mTLS, ou Phase 9 adaptateurs MAIN-LEAD/1M/2M.

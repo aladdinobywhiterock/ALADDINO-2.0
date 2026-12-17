@@ -308,3 +308,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-028-baseline`.
 - **Changements :** `docs/00_BASELINE/` (10 fichiers), `docs/DEV/PHASE-DEV-028.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-029 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-029-identity`.
+- **Changements :** `governance/node_registry.py`, `access_matrix.py`, `identity.py`, `tests/test_dev029_identity.py`, `docs/DEV/PHASE-DEV-029.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **339 passed**.

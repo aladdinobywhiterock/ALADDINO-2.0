@@ -436,3 +436,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-028-baseline`.
 - **Implementation :** `docs/00_BASELINE/` (10 fichiers), `docs/DEV/PHASE-DEV-028.md`. Aucun changement de code.
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-029 — Identite de noeuds + matrice d'acces (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-029-identity`.
+- **Implementation :** `governance/node_registry.py` (NodeRegistryStore, verify_token), `governance/access_matrix.py` (Action, Zone, _MATRIX, check_access, INCOMPATIBLE_PAIRS), `governance/identity.py` (verify_request combine), `tests/test_dev029_identity.py` (42 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **339 passed**.
