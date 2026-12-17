@@ -320,3 +320,12 @@ Avant de céder la main, l'agent doit :
 - **Fichiers :** `src/aladdino/storage/sqlite_store.py`, `src/aladdino/api/server.py`, `tests/test_dev014_executions_api.py`, `docs/DEV/PHASE-DEV-014.md`.
 - **Validation locale :** `python -m pytest -q tests` → **116 passed**.
 - **Prochaine action recommandée :** PR / CI / décision humaine.
+
+## 2026-12-17 — PHASE-DEV-015 (identité des approbations via token env)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-015-approval-identity`.
+- **Fichiers :** `src/aladdino/api/server.py`, `tests/test_dev015_approval_identity.py`, `docs/DEV/PHASE-DEV-015.md`.
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+- **Problème résolu :** `decided_by` était une déclaration client. `ALADDINO_HUMAN_TOKEN` (env) + header `X-Human-Token` imposent une identité serveur (`ALADDINO_HUMAN_NAME`). `identity_verified` exposé dans la réponse. Mode legacy conservé quand env absent.
+- **Prochaine action recommandée :** PR / CI / décision humaine.

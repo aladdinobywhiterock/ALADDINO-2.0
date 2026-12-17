@@ -343,3 +343,11 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Implémentation :** `SqliteStore.list_executions(task_id, agent_id, limit)` + `GET /api/executions`.
 - **Tests :** `tests/test_dev014_executions_api.py` — 4 tests.
 - **Validation locale :** `python -m pytest -q tests` → **116 passed**.
+
+## PHASE-DEV-015 — Identité des approbations (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-015-approval-identity`.
+- **Implémentation :** `ALADDINO_HUMAN_TOKEN` + header `X-Human-Token` imposés si présents ; `decided_by` dérivé de `ALADDINO_HUMAN_NAME` (défaut `HUMAIN_VERIFIED`) ; réponse `/decide` contient `identity_verified`. Mode legacy si env absent/vide.
+- **Tests :** `tests/test_dev015_approval_identity.py` — 5 tests.
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.

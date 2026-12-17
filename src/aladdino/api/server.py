@@ -471,10 +471,38 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                         {"error": "approved doit être un booléen JSON (true/false), pas une chaîne ni un nombre"},
                     )
                     return
+                enforced = os.environ.get("ALADDINO_HUMAN_TOKEN")
+                if enforced:
+                    got = (self.headers.get("X-Human-Token") or "").strip()
+                    if got != enforced:
+                        self._send_json(
+                            403,
+                            {
+                                "error": (
+                                    "X-Human-Token requis ou incorrect "
+                                    "(ALADDINO_HUMAN_TOKEN est actif)."
+                                )
+                            },
+                        )
+                        return
+                    decided_by_value = (
+                        os.environ.get("ALADDINO_HUMAN_NAME") or "HUMAIN_VERIFIED"
+                    ).strip() or "HUMAIN_VERIFIED"
+                    notice = (
+                        "Identité vérifiée via X-Human-Token "
+                        "(ALADDINO_HUMAN_TOKEN actif) — decided_by dérivé du serveur."
+                    )
+                else:
+                    decided_by_value = str(body.get("decided_by") or "HUMAIN")
+                    notice = (
+                        "decided_by n'est pas authentifié — c'est une déclaration client, "
+                        "pas une identité vérifiée. Activez ALADDINO_HUMAN_TOKEN pour "
+                        "imposer une identité serveur."
+                    )
                 updated = self.app.coordinator.decide_approval(
                     approval_id,
                     approved=approved_raw,
-                    decided_by=str(body.get("decided_by") or "HUMAIN"),
+                    decided_by=decided_by_value,
                     note=str(body.get("note") or ""),
                 )
                 self._send_json(
@@ -482,10 +510,8 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                     {
                         "approval": updated,
                         "stage": "VALIDATION",
-                        "notice": (
-                            "decided_by n'est pas authentifié — c'est une déclaration client, "
-                            "pas une identité vérifiée."
-                        ),
+                        "notice": notice,
+                        "identity_verified": bool(enforced),
                     },
                 )
                 return
