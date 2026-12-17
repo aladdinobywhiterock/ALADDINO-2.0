@@ -151,6 +151,7 @@ class DeepSeekHarnessAdapter(ModelAdapter):
                 headers,
                 timeout,
                 pinned_ips=ips,
+                cancel_event=cancel_event,
             )
         latency_ms = int((time.perf_counter() - t0) * 1000)
         usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
@@ -309,6 +310,7 @@ class RemoteApiAdapter(ModelAdapter):
                 timeout,
                 extra_secrets=(secret or ""),
                 pinned_ips=ips,
+                cancel_event=cancel_event,
             )
         if cancel_event is not None and cancel_event.is_set():
             raise AdapterCancelledError(f"Requête annulée: {request.request_id}")
