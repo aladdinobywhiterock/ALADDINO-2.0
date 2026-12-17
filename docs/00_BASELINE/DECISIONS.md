@@ -17,3 +17,16 @@ Les propositions de conception ne deviennent des décisions approuvées qu'aprè
 
 | DEC-0010 | Reproduction de l'inventaire du poste Windows | REPORTED_TO_MAIN_AUDIT | Une seconde collecte Antigravity a reproduit les principaux constats matériels, logiciels, disques et routes ; preuves expurgées consignées dans PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md. Pas encore de revue indépendante. | Rapport PHASE0-002 ; contre-vérification DeepSeekHarness et revue MAIN-AUDIT à obtenir |
 | DEC-0011 | WSL/Hyper-V et VirtualBox comme mécanisme d'isolation ALADDINO | UNKNOWN | Interfaces et routes virtuelles présentes, mais leur finalité et leur configuration de sécurité ne sont pas établies. | Réponse propriétaire et inventaire autorisé |
+
+## Decisions ajoutees apres DEV-024 (2026-12-17)
+
+| # | Decision | Motif |
+|---|---|---|
+| D-14 | Identite de noeud : token secret retourne une seule fois, stocke hashe SHA-256 | DEV-029 |
+| D-15 | Matrice Action x Zone x Role (18 actions, 10 zones, 11 roles) | DEV-029 |
+| D-16 | Middleware X-Node-Token sur routes sensibles, mode LEGACY si aucun noeud | DEV-031 |
+| D-17 | Operations reelles dans un sandbox (staging/canonical/deploy/deploy_backup), pas dans le vrai depot Git | DEV-033 |
+| D-18 | Journal d'audit SQLite separe (audit.db), expose via GET /api/audit | DEV-033 |
+| D-19 | Tickets structures (9 kinds) : DIFF_JSON par paires find/replace exactes, CODE avec criteres d'acceptation, owner 1M/2M uniquement | DEV-034 |
+| D-20 | UI : patch global window.fetch pour injecter X-Node-Token, stockage localStorage | DEV-032 |
+| D-21 | `data/` entierement ignore par git (SQLite WAL, sandbox, audit) | DEV-028 |

@@ -472,3 +472,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-034-adapters-tickets`.
 - **Implementation :** `adapters/tickets.py` (Ticket, TicketKind, regles DIFF_JSON/CODE), `adapters/node_client.py` (NodeClient HTTP + X-Node-Token), `adapters/ticket_dispatcher.py` (dispatch/poll/wait_for_result/verify), `tests/test_dev034_adapters_tickets.py` (16 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
+## PHASE-DEV-035 — Rafraichissement baseline + checklist roadmap (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
+- **Implementation :** `docs/00_BASELINE/` (7 fichiers mis a jour + `ROADMAP_COVERAGE.md` nouveau), `docs/DEV/PHASE-DEV-035.md`. Aucun code, aucun test.
+- **Validation locale :** `python -m pytest -q tests` -> **404 passed** (inchange).

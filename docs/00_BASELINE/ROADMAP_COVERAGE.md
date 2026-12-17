@@ -1,0 +1,93 @@
+# ROADMAP_COVERAGE — ALADDINO 2.0
+
+> Etat au 2026-12-17, HEAD `9e34064`, DEV-001 -> DEV-034, 404 tests.
+
+## §1 Principes non negociables
+
+- [x] Separation des autorites — roles DEV-029
+- [x] Moindre privilege — matrice Action x Zone x Role DEV-029
+- [x] Refus par defaut — allowlist DEV-024, middleware token DEV-031
+- [x] Preuve avant PASS — tests + audit journal DEV-033
+- [x] Snapshot isole — DEV-021 (canonical JSON + manifest)
+- [x] Production aveugle — DEV-020
+- [x] Desaccord preserve — DEV-018 + DEV-020
+- [x] Tracabilite — audit.db, board.db, go.db, nodes.db
+- [x] Mesure avant optimisation — CBOR non active, baseline metriques
+- [x] Echecs conserves — statuts separes, self_report
+- [x] Pas d'execution implicite — allowlist fermee
+
+## §4 Board — DONE
+
+- [x] Quorum 3 analystes (DEV-019)
+- [x] Production aveugle runtime (DEV-020)
+- [x] Schema d'opinion + forecast probabiliste (DEV-018)
+- [x] Indice de desaccord + seuil 0.60 (DEV-018)
+- [x] Calibration Brier / log loss (DEV-018)
+- [x] Synthese Chair (DEV-020)
+- [ ] UI Red Team / Fact-Checker / Risk Officer
+- [ ] Reproduction deliberation passee
+
+## §5 Ingestion — OFFLINE ONLY
+
+- [x] Normalisation Polymarket (DEV-021)
+- [x] Normalisation Polygon + reorg (DEV-021)
+- [x] Snapshots canonicalises + SHA-256 (DEV-021)
+- [x] Statuts qualite (DEV-021)
+- [ ] Connecteurs reseau reels
+- [ ] Bubblemaps
+
+## §6 Moteurs quant — DONE
+
+- [x] Scoring trader/cluster/timing/risk (DEV-023)
+- [x] VaR/CVaR historique (DEV-023)
+- [x] Concentration + correlation + drawdown (DEV-023)
+- [x] Backtest walk-forward + baseline (DEV-023)
+- [ ] Stress tests parametres
+- [ ] VaR parametrique / Monte Carlo
+
+## §7 ALADDINO LINK — PARTIEL
+
+- [x] Enveloppe signee (DEV-022)
+- [x] Canonical JSON + SHA-256 (DEV-022)
+- [x] Idempotence durable (DEV-022)
+- [x] Machine a etats (DEV-022)
+- [ ] HELLO / CAPABILITIES
+- [ ] Retry / backoff / DLQ
+- [ ] Serveur/client HTTPS inter-noeuds
+
+## §8 Statuts / GO — DONE
+
+- [x] Statuts separes (DEV-018)
+- [x] GO manifest-binding + nonce atomique (DEV-024)
+- [x] Endpoints /api/go (DEV-025)
+- [x] UI GO (DEV-026, 032)
+
+## §9 Phases roadmap
+
+| Phase | Etat | DEV |
+|---|---|---|
+| 0 Cadrage baseline | fait | DEV-028, 035 |
+| 1 Specification | partiel | DEV-022, 034 |
+| 2 Prototype JSON | partiel | DEV-018->020 |
+| 3 Identite | partiel (sans mTLS) | DEV-029, 030, 031 |
+| 4 Artefacts | partiel | DEV-021 |
+| 5 Ingestion | offline only | DEV-021 |
+| 6 Moteurs quant | fait | DEV-023 |
+| 7 Board complet | partiel (Red/Fact/Risk modeles) | DEV-018->020 |
+| 8 Capacites/fallback | non fait | — |
+| 9 Adaptateurs | partiel (sans routage role) | DEV-034 |
+| 10 GO + allowlist | fait | DEV-024, 025, 033 |
+
+## §10 Allowlist ORCHESTRATOR — DONE
+
+- [x] Enum fermee (DEV-024)
+- [x] Operations interdites refusees (DEV-024)
+- [x] Arguments types (DEV-024)
+- [x] Sandbox fichier (DEV-033)
+- [x] Journal d'audit + endpoint /api/audit (DEV-033)
+
+## Synthese
+
+- 34 phases DEV, 404 tests, 0 regression.
+- Couvert : Board (sans UI Red/Fact/Risk), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit.
+- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, routage role 1M/2M, stress tests parametres, UI Operations/Audit, UI Red/Fact/Risk.

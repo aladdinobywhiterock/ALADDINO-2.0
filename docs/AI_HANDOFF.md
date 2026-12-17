@@ -482,3 +482,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
 - **Probleme resolu :** Phase 9 roadmap (adaptateurs MAIN-LEAD / 1M / 2M) absente. Ajout du modele Ticket (9 kinds, DIFF_JSON par paires find/replace, CODE avec criteres d'acceptation, owner 1M/2M uniquement), NodeClient HTTP avec X-Node-Token, TicketDispatcher avec dispatch/poll/wait/verify (SELF_REPORT vs MAIN_LEAD_VERIFIED).
 - **Prochaine action recommandee :** routage reel par owner (creation d'agents 1M et 2M distincts cote serveur + assignation selon preferred_role), OU UI Operations/Audit, OU mTLS.
+## 2026-12-17 — PHASE-DEV-035 (rafraichissement baseline + checklist roadmap)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
+- **Fichiers :** `docs/00_BASELINE/ROADMAP_COVERAGE.md` (nouveau), `ACCEPTANCE_CRITERIA.md`, `REPOSITORY_AUDIT.md`, `DATA_INVENTORY.md`, `THREAT_MODEL.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `docs/DEV/PHASE-DEV-035.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
+- **Probleme resolu :** la baseline Phase 0 datee du HEAD 1aa258a ne refletait plus l'etat apres DEV-017 -> DEV-034. Ajout d'une checklist roadmap § par § (ROADMAP_COVERAGE.md) et actualisation des inventaires, du threat model (menaces couvertes / non couvertes), des decisions (D-14 a D-21) et des questions ouvertes.
+- **Prochaine action recommandee :** trancher Q-01 / Q-03 / Q-05 / Q-12, ou DEV-036 (routage role 1M/2M, UI Operations+Audit, ou mTLS).

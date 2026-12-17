@@ -4,15 +4,20 @@
 
 | Donnee | Emplacement | Sensibilite | Retention |
 |---|---|---|---|
-| Taches + etats | data/aladdino.db (SQLite) | moyenne | indefinie |
-| Messages bus | data/aladdino.db | moyenne | indefinie |
-| Executions | data/aladdino.db | moyenne | indefinie |
-| Approbations humaines | data/aladdino.db | elevee | indefinie |
-| Configs modeles | data/aladdino.db (sans secrets) | faible | indefinie |
-| Opinions Board | board.db | elevee | indefinie |
-| Challenges / syntheses | board.db | elevee | indefinie |
-| GO humains | go.db | critique | indefinie |
-| Snapshots ingestion | (en memoire, pas persistes) | moyenne | n/a |
+| Taches + etats | `data/aladdino.db` | moyenne | indefinie |
+| Messages bus | `data/aladdino.db` | moyenne | indefinie |
+| Executions | `data/aladdino.db` | moyenne | indefinie |
+| Approbations humaines | `data/aladdino.db` | elevee | indefinie |
+| Configs modeles | `data/aladdino.db` | faible | indefinie |
+| Opinions Board | `data/board.db` | elevee | indefinie |
+| Challenges / syntheses | `data/board.db` | elevee | indefinie |
+| GO humains | `data/go.db` | critique | indefinie |
+| Noeuds + tokens hashes | `data/nodes.db` | elevee | indefinie |
+| Journal d'audit | `data/audit.db` | moyenne | indefinie |
+| Sandbox staging/canonical/deploy | `data/sandbox/` | moyenne | indefinie |
+| Snapshots ingestion | en memoire (pas persistes) | moyenne | n/a |
+
+Note : `data/` est dans `.gitignore` depuis DEV-028.
 
 ## Donnees prevues (Phase 5+)
 
@@ -30,10 +35,11 @@
 - Wallets : pseudonymes.
 - Aucun email, aucun nom reel.
 - GO approver : identifiant manuel.
+- Tokens de noeuds : hashes en base (jamais relus).
 
 ## Criteres de sortie
 
-- [x] Donnees actuelles listees.
-- [x] Donnees prevues listees.
-- [ ] ToS / licences : a verifier par connecteur.
-- [ ] Retention, RPO, RTO : a decider HUMAIN.
+- [x] Donnees actuelles listees
+- [x] Donnees prevues listees
+- [ ] ToS / licences : a verifier par connecteur
+- [ ] Retention, RPO, RTO : a decider HUMAIN

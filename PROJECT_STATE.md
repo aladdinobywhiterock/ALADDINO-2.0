@@ -338,3 +338,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-034-adapters-tickets`.
 - **Changements :** `adapters/tickets.py`, `node_client.py`, `ticket_dispatcher.py`, `tests/test_dev034_adapters_tickets.py`, `docs/DEV/PHASE-DEV-034.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
+## PHASE-DEV-035 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
+- **Changements :** `docs/00_BASELINE/` (ROADMAP_COVERAGE nouveau, 6 fichiers mis a jour), `docs/DEV/PHASE-DEV-035.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
