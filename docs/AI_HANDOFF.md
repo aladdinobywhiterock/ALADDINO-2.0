@@ -418,3 +418,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
 - **Probleme resolu :** aucune UI pour piloter les deliberations, la vue aveugle, la synthese Chair, ni lister les GO. Ajout de 2 onglets + 2 sections + bindings JS vers les endpoints DEV-020 et DEV-025.
 - **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE) ou creation d'opinion/GO depuis l'UI (formulaires) ou mTLS/identite de noeuds.
+## 2026-12-17 — PHASE-DEV-027 (seed demo Board + formulaires UI)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-027-board-seed-forms`.
+- **Fichiers :** `api/server.py`, `ui/static/index.html`, `ui/static/app.js`, `docs/DEV/PHASE-DEV-027.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+- **Probleme resolu :** le Board n'etait pas testable au navigateur (pas de seed, pas de formulaire). Ajout de `POST /api/demo/board/seed` (3 opinions convergentes, phase COLLECTING) + formulaires UI pour creer opinion (stance/P(YES)) et GO (manifest complet).
+- **Prochaine action recommandee :** test manuel sur http://127.0.0.1:8090/ ou Phase 0 (docs/00_BASELINE) ou mTLS/identite.

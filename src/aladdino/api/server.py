@@ -742,6 +742,55 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             "note": "side effects non executes (hors perimetre DEV-025)",
             "go_consumed_nonce": go_consumed_nonce,
         })
+    def _handle_board_seed(self) -> None:
+        """Cree une deliberation 'demo-board' avec 3 opinions convergentes."""
+        try:
+            body = self._read_json_body_strict()
+        except Exception:
+            body = {}
+        delib_id = body.get("deliberation_id") or "demo-board"
+        store = self._board_store()
+        try:
+            store.update_deliberation_status(delib_id, "COLLECTING") if store.get_deliberation_status(delib_id) else None
+            from aladdino.domain.board import (
+                Conviction, Forecast, ForecastIssue, Opinion, Stance,
+            )
+            created = []
+            specs = [
+                ("a1", Stance.LONG, 0.70),
+                ("a2", Stance.LONG, 0.72),
+                ("a3", Stance.LONG, 0.68),
+            ]
+            for aid, stance, yes_p in specs:
+                op = Opinion(
+                    opinion_id=f"op-{delib_id}-{aid}",
+                    schema_version="1.0.0",
+                    deliberation_id=delib_id,
+                    analyst_id=aid,
+                    analyst_role="ANALYST",
+                    subject="demo-market",
+                    stance=stance,
+                    conviction=Conviction.MEDIUM,
+                    thesis=f"demo thesis {aid}",
+                    forecast=Forecast(
+                        issues=(
+                            ForecastIssue("YES", yes_p),
+                            ForecastIssue("NO", round(1.0 - yes_p, 6)),
+                        ),
+                        horizon="7d",
+                        resolution_date="2027-01-01T00:00:00Z",
+                    ),
+                    confidence=0.6,
+                )
+                store.add_opinion(op)
+                created.append(op.opinion_id)
+            self._send_json(200, {
+                "deliberation_id": delib_id,
+                "opinions_created": created,
+                "note": "phase = COLLECTING (aveugle)",
+            })
+        finally:
+            store.close()
     def do_GET(self) -> None:
         if not self._check_host():
             return
@@ -823,6 +872,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             self._send_json(200, self.app.seed_demo_data())
             return
 
+        if path == "/api/demo/board/seed":
+            self._handle_board_seed()
+            return
         if path == "/api/go":
             self._handle_create_go()
             return

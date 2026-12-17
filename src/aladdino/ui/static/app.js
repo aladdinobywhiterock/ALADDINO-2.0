@@ -452,3 +452,87 @@
     bind();
   }
 })();
+/* --- DEV-027: opinion + GO creation forms --- */
+(function () {
+  function get(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : "";
+  }
+  function postJSON(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var parsed; try { parsed = JSON.parse(t); } catch (e) { parsed = t; }
+        return { status: r.status, body: parsed };
+      });
+    });
+  }
+  function show(id, obj) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = JSON.stringify(obj, null, 2);
+  }
+  function bind() {
+    var opBtn = document.getElementById("op-create");
+    if (opBtn) opBtn.addEventListener("click", function () {
+      var delib = (document.getElementById("board-delib-id") || {}).value || "demo-board";
+      var analyst = get("op-analyst").trim() || "a1";
+      var stance = get("op-stance");
+      var prob = parseFloat(get("op-yes-prob"));
+      if (!(prob >= 0 && prob <= 1)) return show("board-output", "P(YES) doit etre dans [0,1]");
+      var payload = {
+        opinion_id: "op-" + delib + "-" + analyst + "-" + Date.now(),
+        schema_version: "1.0.0",
+        deliberation_id: delib.trim(),
+        analyst_id: analyst,
+        analyst_role: "ANALYST",
+        subject: "demo-market",
+        stance: stance,
+        conviction: "MEDIUM",
+        thesis: "saisie UI",
+        confidence: 0.6
+      };
+      if (stance !== "INSUFFICIENT_DATA") {
+        payload.forecast = { YES: prob, NO: Math.round((1 - prob) * 1e6) / 1e6 };
+        payload.horizon = "7d";
+        payload.resolution_date = "2027-01-01T00:00:00Z";
+      }
+      postJSON("/api/opinions", payload).then(function (r) { show("board-output", r); });
+    });
+    var seedBtn = document.getElementById("board-seed");
+    if (seedBtn) seedBtn.addEventListener("click", function () {
+      var delib = (document.getElementById("board-delib-id") || {}).value || "demo-board";
+      postJSON("/api/demo/board/seed", { deliberation_id: delib.trim() })
+        .then(function (r) { show("board-output", r); });
+    });
+    var goBtn = document.getElementById("go-create");
+    if (goBtn) goBtn.addEventListener("click", function () {
+      var nonce = get("go-nonce").trim() || ("n-" + Date.now());
+      var expiresAt = new Date(Date.now() + 3600 * 1000).toISOString();
+      var files = get("go-files").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      var manifest = {
+        repo: get("go-repo").trim(),
+        branch: get("go-branch").trim(),
+        parent_commit: get("go-parent").trim(),
+        files: files,
+        action: get("go-action").trim(),
+        scope: get("go-scope").trim()
+      };
+      var payload = {
+        manifest: manifest,
+        approver: get("go-approver").trim() || "HUMAIN",
+        expires_at: expiresAt,
+        nonce: nonce,
+        justification: "cree depuis UI"
+      };
+      postJSON("/api/go", payload).then(function (r) { show("go-output", r); });
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bind);
+  } else {
+    bind();
+  }
+})();

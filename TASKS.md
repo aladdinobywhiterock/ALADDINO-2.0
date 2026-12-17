@@ -424,3 +424,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-026-ui-board-go` (empilee sur DEV-025).
 - **Implementation :** `ui/static/index.html` (2 onglets + 2 sections), `ui/static/app.js` (IIFE bind sur les endpoints Board et GO).
 - **Validation locale :** `python -m pytest -q tests` -> **297 passed** ; sections HTML 10/10 ; onglets 9.
+## PHASE-DEV-027 — Seed demo Board + formulaires UI (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-027-board-seed-forms` (empilee sur DEV-026).
+- **Implementation :** `api/server.py` (POST /api/demo/board/seed), `ui/static/index.html` (2 formulaires), `ui/static/app.js` (bindings).
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.

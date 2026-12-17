@@ -198,7 +198,22 @@
           <button class="btn small" id="board-synthesize">Synthèse Chair</button>
         </div>
       </div>
-      <pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
+            <div class="card" style="margin-bottom:16px">
+        <h3 style="margin-top:0">Créer une opinion</h3>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="op-analyst" placeholder="analyst_id" style="min-width:120px"/>
+          <select id="op-stance" style="min-width:140px">
+            <option value="LONG">LONG</option>
+            <option value="SHORT">SHORT</option>
+            <option value="NEUTRAL">NEUTRAL</option>
+            <option value="AVOID">AVOID</option>
+            <option value="INSUFFICIENT_DATA">INSUFFICIENT_DATA</option>
+          </select>
+          <input id="op-yes-prob" type="number" step="0.01" min="0" max="1" value="0.7" placeholder="P(YES)" style="width:100px"/>
+          <button class="btn primary small" id="op-create">Créer</button>
+          <button class="btn small" id="board-seed">Charger démo Board</button>
+        </div>
+      </div><pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
     </section>
     <section id="screen-go" class="screen">
       <div class="pagehead"><h2>GO humain</h2></div>
@@ -207,7 +222,22 @@
           <button class="btn primary small" id="go-refresh">Lister les GO</button>
         </div>
       </div>
-      <pre id="go-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
+            <div class="card" style="margin-bottom:16px">
+        <h3 style="margin-top:0">Créer un GO</h3>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="go-nonce" placeholder="nonce" style="min-width:140px"/>
+          <input id="go-approver" placeholder="approver" value="HUMAIN" style="min-width:120px"/>
+          <input id="go-parent" placeholder="parent_commit" value="62baf4d" style="min-width:120px"/>
+          <input id="go-files" placeholder="fichiers (virgules)" value="TASKS.md,src/foo.py" style="min-width:200px"/>
+          <button class="btn primary small" id="go-create">Créer</button>
+        </div>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+          <input id="go-repo" value="github.com/aladdinobywhiterock/ALADDINO-2.0" style="min-width:300px"/>
+          <input id="go-branch" value="main" style="min-width:80px"/>
+          <input id="go-action" value="merge" style="min-width:100px"/>
+          <input id="go-scope" value="canonical" style="min-width:100px"/>
+        </div>
+      </div><pre id="go-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
     </section>  </main>
 </div>
 
