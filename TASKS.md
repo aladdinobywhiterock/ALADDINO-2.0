@@ -400,3 +400,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-022-aladdino-link` (empilee sur DEV-021).
 - **Implementation :** `protocol/canonical.py`, `protocol/message_types.py`, `protocol/envelope.py`, `protocol/idempotency.py`, `protocol/state_machine.py`, `tests/test_dev022_aladdino_link.py` (32 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **221 passed**.
+## PHASE-DEV-023 — Moteurs quantitatifs (Phase 6 roadmap) (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-023-quant-engines` (empilee sur DEV-022).
+- **Implementation :** `engines/scoring.py` (trader/cluster/timing/risk), `engines/portfolio.py` (VaR/CVaR historique, concentration, max drawdown, correlation), `engines/backtest.py` (walk-forward + baseline), `tests/test_dev023_engines.py` (29 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **250 passed**.

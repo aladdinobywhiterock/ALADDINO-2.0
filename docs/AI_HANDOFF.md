@@ -386,3 +386,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **221 passed**.
 - **Probleme resolu :** roadmap §7 (protocole ALADDINO LINK) non implemente. Ajout enveloppe signee (hash canonical SHA-256 sur payload + taille recalculee), enum fermee avec refus des types interdits (`RUN_SHELL`, `EXECUTE_COMMAND`, `MERGE_CANONICAL`...), stockage d'idempotence durable (meme cle + meme hash -> existant, hash diff -> conflit, ACK apres insert), machine a etats 18 etats avec transitions interdites (ERROR->VERIFIED, CANCELLED->RUNNING).
 - **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE : audit depot + threat model) ou Phase 3 (identite/mTLS) ou Phase 6 (moteurs quant).
+## 2026-12-17 — PHASE-DEV-023 (moteurs quantitatifs)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-023-quant-engines`.
+- **Fichiers :** `engines/scoring.py`, `portfolio.py`, `backtest.py`, `tests/test_dev023_engines.py`, `docs/DEV/PHASE-DEV-023.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **250 passed**.
+- **Probleme resolu :** roadmap §6 (moteurs quant) non implemente. Ajout scoring trader/cluster/timing/risk (Decimal, seuils d'echantillon, notes "hypothese"), VaR/CVaR historique, concentration, correlation, max drawdown, backtest walk-forward avec preuve par test qu'aucune donnee future n'entre dans le signal, baseline buy-and-hold.
+- **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE : audit depot + threat model) ou Phase 3 (mTLS/identite) ou Phase 9 (adaptateurs MAIN-LEAD/1M/2M/ORCHESTRATOR).

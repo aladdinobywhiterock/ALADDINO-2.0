@@ -278,3 +278,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-022-aladdino-link`.
 - **Changements :** `protocol/canonical.py`, `message_types.py`, `envelope.py`, `idempotency.py`, `state_machine.py`, `tests/test_dev022_aladdino_link.py`, `docs/DEV/PHASE-DEV-022.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **221 passed**.
+## PHASE-DEV-023 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-023-quant-engines`.
+- **Changements :** `engines/scoring.py`, `portfolio.py`, `backtest.py`, `tests/test_dev023_engines.py`, `docs/DEV/PHASE-DEV-023.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **250 passed**.
