@@ -318,3 +318,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-030-nodes-api`.
 - **Changements :** `api/server.py` (endpoints /api/nodes), `tests/test_dev030_nodes_api.py` (18 tests), `docs/DEV/PHASE-DEV-030.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **357 passed**.
+## PHASE-DEV-031 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-031-auth-middleware`.
+- **Changements :** `api/server.py` (middleware X-Node-Token), `tests/test_dev031_auth_middleware.py` (15 tests), `docs/DEV/PHASE-DEV-031.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **372 passed**.

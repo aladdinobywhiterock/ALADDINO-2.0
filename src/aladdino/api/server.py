@@ -415,6 +415,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                 _check_store.close()
             if _status is not None:
                 assert_submit_allowed(_status)
+            ok, _role, _mode = self._require_node_auth(Action.WRITE_OPINION, Zone.STAGING_BOARD)
+            if not ok:
+                return
             from aladdino.domain.board import Conviction, Forecast, ForecastIssue, Opinion, Stance
             fc_raw = body.get("forecast")
             forecast = None
@@ -510,6 +513,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             store.close()
 
     def _handle_close_deliberation(self, path: str) -> None:
+        ok, _role, _mode = self._require_node_auth(Action.CLOSE_DELIBERATION, Zone.ANALYTIC)
+        if not ok:
+            return
         delib_id = self._delib_id_from_path(path, "/close")
         if not delib_id:
             self._send_json(400, {"error": "deliberation_id manquant"})
@@ -525,6 +531,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             store.close()
 
     def _handle_synthesize(self, path: str) -> None:
+        ok, _role, _mode = self._require_node_auth(Action.SYNTHESIZE, Zone.ANALYTIC)
+        if not ok:
+            return
         delib_id = self._delib_id_from_path(path, "/synthesize")
         if not delib_id:
             self._send_json(400, {"error": "deliberation_id manquant"})
@@ -618,6 +627,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             store.close()
 
     def _handle_create_go(self) -> None:
+        ok, _role, _mode = self._require_node_auth(Action.CREATE_GO, Zone.CANONICAL)
+        if not ok:
+            return
         import time as _time
         try:
             body = self._read_json_body_strict()
@@ -681,6 +693,11 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": str(exc)})
             return
 
+        _ok_auth, _role_auth, _mode_auth = self._require_node_auth(
+            Action.EXECUTE_ALLOWLISTED, Zone.CANONICAL,
+        )
+        if not _ok_auth:
+            return
         ok, reason = validate_args(op_id, args)
         if not ok:
             self._send_json(400, {"error": reason, "code": "ALLOWLIST_REJECTED"})
@@ -927,6 +944,31 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         finally:
             store.close()
         self._send_json(200 if decision.ok else 403, decision.to_dict())
+    # --- DEV-031 node auth middleware ---
+    def _require_node_auth(self, action: Action, zone: Zone) -> tuple[bool, str | None, str]:
+        """Retourne (authorized, role, mode).
+
+        mode = "LEGACY" si aucun noeud n'est enregistre (compat tests),
+        mode = "OK" si le token X-Node-Token est valide,
+        sinon envoie 401/403 et retourne (False, None, raison).
+        """
+        store = self._node_store()
+        try:
+            if store.count() == 0:
+                return True, None, "LEGACY"
+            token = self.headers.get("X-Node-Token")
+            if not token:
+                self._send_json(401, {"error": "X-Node-Token requis", "code": "AUTH_REQUIRED"})
+                return False, None, "MISSING"
+            decision = verify_request(store, token, action=action, zone=zone)
+        finally:
+            store.close()
+        if not decision.ok:
+            self._send_json(403, {
+                "error": decision.reason, "code": "AUTH_REJECTED",
+            })
+            return False, None, decision.reason
+        return True, decision.role, "OK"
     def do_GET(self) -> None:
         if not self._check_host():
             return

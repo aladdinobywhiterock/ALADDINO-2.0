@@ -450,3 +450,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **357 passed**.
 - **Probleme resolu :** la gouvernance d'identite (DEV-029) n'etait pas branchable en HTTP. Ajout des endpoints /api/nodes (register retourne le token une seule fois, list, get, revoke, verify qui combine identite + matrice d'acces).
 - **Prochaine action recommandee :** middleware token sur les routes sensibles existantes (/api/deliberations, /api/go, /api/orchestrator/execute) OU UI onglet Noeuds OU Phase 9 adaptateurs MAIN-LEAD/1M/2M.
+## 2026-12-17 — PHASE-DEV-031 (middleware auth X-Node-Token)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-031-auth-middleware`.
+- **Fichiers :** `api/server.py`, `tests/test_dev031_auth_middleware.py`, `docs/DEV/PHASE-DEV-031.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
+- **Probleme resolu :** la gouvernance d'identite (DEV-029/030) n'etait pas appliquee aux routes sensibles. Ajout middleware `X-Node-Token` sur `POST /api/opinions`, `close`, `synthesize`, `POST /api/go`, `POST /api/orchestrator/execute`. Mode LEGACY quand aucun noeud n'existe (compat tests). Mode STRICT : 401 sans token, 403 si token invalide/revoque/expire ou role insuffisant.
+- **Prochaine action recommandee :** UI champ token (Board/GO) OU onglet Noeuds OU Phase 9 adaptateurs MAIN-LEAD/1M/2M OU side effects reels merge/deploy.
