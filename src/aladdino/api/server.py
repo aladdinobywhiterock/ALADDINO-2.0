@@ -36,7 +36,10 @@ from aladdino.orchestration.board_runtime import (
 )
 from aladdino.orchestration.chair import build_synthesis
 from aladdino.storage.board_store import BoardStore
+from aladdino.governance.access_matrix import Action, Zone
 from aladdino.governance.allowlist import validate_args
+from aladdino.governance.identity import verify_request
+from aladdino.governance.node_registry import NodeRegistryError, NodeRegistryStore
 from aladdino.governance.go_approval import GoApproval, GoStore, ManifestCheck
 from aladdino.protocol.canonical import canonical_json, sha256_hex
 from aladdino.storage.sqlite_store import SqliteStore
@@ -791,6 +794,139 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
         finally:
             store.close()
+    # --- DEV-030 node identity endpoints ---
+    def _node_store(self) -> NodeRegistryStore:
+        return NodeRegistryStore(self.app.db_path.parent / "nodes.db")
+
+    def _handle_register_node(self) -> None:
+        try:
+            body = self._read_json_body_strict()
+            node_id = body["node_id"]
+            roles = tuple(body["roles"])
+            instance_id = body.get("instance_id")
+            expires_at = body.get("expires_at")
+        except KeyError as exc:
+            self._send_json(400, {"error": f"champ manquant: {exc}"})
+            return
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        store = self._node_store()
+        try:
+            try:
+                record, secret = store.register(
+                    node_id=node_id, roles=roles,
+                    instance_id=instance_id, expires_at=expires_at,
+                )
+            except NodeRegistryError as exc:
+                self._send_json(409, {"error": str(exc)})
+                return
+        finally:
+            store.close()
+        self._send_json(201, {
+            "node_id": record.node_id,
+            "roles": list(record.roles),
+            "instance_id": record.instance_id,
+            "created_at": record.created_at,
+            "expires_at": record.expires_at,
+            "token": secret,
+            "note": "token affiche UNE seule fois",
+        })
+
+    def _handle_list_nodes(self) -> None:
+        store = self._node_store()
+        try:
+            nodes = store.list_nodes()
+            self._send_json(200, {"items": [
+                {
+                    "node_id": n.node_id,
+                    "instance_id": n.instance_id,
+                    "roles": list(n.roles),
+                    "created_at": n.created_at,
+                    "expires_at": n.expires_at,
+                    "revoked_at": n.revoked_at,
+                    "revoked_reason": n.revoked_reason,
+                }
+                for n in nodes
+            ]})
+        finally:
+            store.close()
+
+    def _handle_get_node(self, path: str) -> None:
+        parts = path.split("/")
+        if len(parts) < 4 or not parts[3]:
+            self._send_json(404, {"error": "node_id manquant"})
+            return
+        node_id = parts[3]
+        store = self._node_store()
+        try:
+            n = store.get(node_id)
+            if n is None:
+                self._send_json(404, {"error": "noeud introuvable"})
+                return
+            self._send_json(200, {
+                "node_id": n.node_id,
+                "instance_id": n.instance_id,
+                "roles": list(n.roles),
+                "created_at": n.created_at,
+                "expires_at": n.expires_at,
+                "revoked_at": n.revoked_at,
+                "revoked_reason": n.revoked_reason,
+            })
+        finally:
+            store.close()
+
+    def _handle_revoke_node(self, path: str) -> None:
+        parts = path.split("/")
+        if len(parts) < 5 or parts[4] != "revoke":
+            self._send_json(404, {"error": "route inconnue"})
+            return
+        node_id = parts[3]
+        try:
+            body = self._read_json_body_strict()
+            reason = body["reason"]
+        except KeyError:
+            self._send_json(400, {"error": "reason requis"})
+            return
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        store = self._node_store()
+        try:
+            try:
+                ok = store.revoke(node_id, reason)
+            except NodeRegistryError as exc:
+                self._send_json(400, {"error": str(exc)})
+                return
+            if not ok:
+                self._send_json(404, {"error": "noeud introuvable ou deja revoque"})
+                return
+            self._send_json(200, {"node_id": node_id, "revoked": True})
+        finally:
+            store.close()
+
+    def _handle_verify_token(self) -> None:
+        try:
+            body = self._read_json_body_strict()
+            token = body["token"]
+            action = Action(body["action"])
+            zone = Zone(body["zone"])
+            required_role = body.get("required_role")
+        except KeyError as exc:
+            self._send_json(400, {"error": f"champ manquant: {exc}"})
+            return
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        store = self._node_store()
+        try:
+            decision = verify_request(
+                store, token, action=action, zone=zone,
+                required_role=required_role,
+            )
+        finally:
+            store.close()
+        self._send_json(200 if decision.ok else 403, decision.to_dict())
     def do_GET(self) -> None:
         if not self._check_host():
             return
@@ -850,6 +986,12 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         elif path.startswith("/api/deliberations/") and self.command == "GET":
             self._handle_get_deliberation(path)
             return
+        elif path == "/api/nodes" and self.command == "GET":
+            self._handle_list_nodes()
+            return
+        elif path.startswith("/api/nodes/") and self.command == "GET":
+            self._handle_get_node(path)
+            return
         elif path == "/api/go" and self.command == "GET":
             self._handle_list_go()
             return
@@ -874,6 +1016,15 @@ class ControlApiHandler(BaseHTTPRequestHandler):
 
         if path == "/api/demo/board/seed":
             self._handle_board_seed()
+            return
+        if path == "/api/nodes":
+            self._handle_register_node()
+            return
+        if path == "/api/nodes/verify":
+            self._handle_verify_token()
+            return
+        if path.startswith("/api/nodes/") and path.endswith("/revoke"):
+            self._handle_revoke_node(path)
             return
         if path == "/api/go":
             self._handle_create_go()

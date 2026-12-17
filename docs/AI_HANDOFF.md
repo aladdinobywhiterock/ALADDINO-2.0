@@ -442,3 +442,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **339 passed**.
 - **Probleme resolu :** Phase 3 roadmap (identite/roles/ACL) manquante. Ajout registre de noeuds (token secret une seule fois, stocke hashe, revocation avec raison), matrice Action x Zone x Role (HUMAIN = tout, ANALYST ne peut pas WRITE_CANONICAL ni READ_OPINIONS, ORCHESTRATOR ne peut pas READ_OPINIONS, 1M/2M separes), paires de roles incompatibles, verification combinee `verify_request`.
 - **Prochaine action recommandee :** endpoints HTTP /api/nodes + integration du token dans les routes sensibles, ou mTLS, ou Phase 9 adaptateurs MAIN-LEAD/1M/2M.
+## 2026-12-17 — PHASE-DEV-030 (endpoints HTTP /api/nodes)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-030-nodes-api`.
+- **Fichiers :** `api/server.py`, `tests/test_dev030_nodes_api.py`, `docs/DEV/PHASE-DEV-030.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **357 passed**.
+- **Probleme resolu :** la gouvernance d'identite (DEV-029) n'etait pas branchable en HTTP. Ajout des endpoints /api/nodes (register retourne le token une seule fois, list, get, revoke, verify qui combine identite + matrice d'acces).
+- **Prochaine action recommandee :** middleware token sur les routes sensibles existantes (/api/deliberations, /api/go, /api/orchestrator/execute) OU UI onglet Noeuds OU Phase 9 adaptateurs MAIN-LEAD/1M/2M.

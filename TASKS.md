@@ -442,3 +442,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-029-identity`.
 - **Implementation :** `governance/node_registry.py` (NodeRegistryStore, verify_token), `governance/access_matrix.py` (Action, Zone, _MATRIX, check_access, INCOMPATIBLE_PAIRS), `governance/identity.py` (verify_request combine), `tests/test_dev029_identity.py` (42 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **339 passed**.
+## PHASE-DEV-030 — Endpoints HTTP /api/nodes (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-030-nodes-api`.
+- **Implementation :** `api/server.py` (5 endpoints /api/nodes), `tests/test_dev030_nodes_api.py` (18 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **357 passed**.

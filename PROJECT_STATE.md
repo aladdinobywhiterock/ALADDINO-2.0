@@ -313,3 +313,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-029-identity`.
 - **Changements :** `governance/node_registry.py`, `access_matrix.py`, `identity.py`, `tests/test_dev029_identity.py`, `docs/DEV/PHASE-DEV-029.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **339 passed**.
+## PHASE-DEV-030 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-030-nodes-api`.
+- **Changements :** `api/server.py` (endpoints /api/nodes), `tests/test_dev030_nodes_api.py` (18 tests), `docs/DEV/PHASE-DEV-030.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **357 passed**.
