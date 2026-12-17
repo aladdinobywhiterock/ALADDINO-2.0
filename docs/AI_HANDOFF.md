@@ -394,3 +394,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **250 passed**.
 - **Probleme resolu :** roadmap §6 (moteurs quant) non implemente. Ajout scoring trader/cluster/timing/risk (Decimal, seuils d'echantillon, notes "hypothese"), VaR/CVaR historique, concentration, correlation, max drawdown, backtest walk-forward avec preuve par test qu'aucune donnee future n'entre dans le signal, baseline buy-and-hold.
 - **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE : audit depot + threat model) ou Phase 3 (mTLS/identite) ou Phase 9 (adaptateurs MAIN-LEAD/1M/2M/ORCHESTRATOR).
+## 2026-12-17 — PHASE-DEV-024 (GO humain + allowlist ORCHESTRATOR)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-024-go-allowlist`.
+- **Fichiers :** `governance/go_approval.py`, `allowlist.py`, `tests/test_dev024_go_allowlist.py`, `docs/DEV/PHASE-DEV-024.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **283 passed**.
+- **Probleme resolu :** roadmap §8.3 (GO humain) et §O-2 (allowlist ORCHESTRATOR) non implementes. Ajout manifest binding (repo/branche/commit/fichiers/action/portee + SHA-256), nonce a usage unique consomme atomiquement en SQLite, expiration verifiee ; allowlist fermee avec refus des operations interdites (`RUN_SHELL`, `MERGE_CANONICAL`...), arguments types (`bool` refuse pour `int`).
+- **Prochaine action recommandee :** Phase 0 (docs/00_BASELINE) ou Phase 3 (mTLS/identite) ou endpoints HTTP /api/go + UI.

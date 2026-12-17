@@ -406,3 +406,9 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-023-quant-engines` (empilee sur DEV-022).
 - **Implementation :** `engines/scoring.py` (trader/cluster/timing/risk), `engines/portfolio.py` (VaR/CVaR historique, concentration, max drawdown, correlation), `engines/backtest.py` (walk-forward + baseline), `tests/test_dev023_engines.py` (29 tests).
 - **Validation locale :** `python -m pytest -q tests` -> **250 passed**.
+## PHASE-DEV-024 — GO humain + allowlist ORCHESTRATOR (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-024-go-allowlist` (empilee sur DEV-023).
+- **Implementation :** `governance/go_approval.py` (GoApproval, ManifestCheck, GoStore, consommation atomique du nonce), `governance/allowlist.py` (OperationId ferme, operations interdites, ArgSpec types, validate_args), `tests/test_dev024_go_allowlist.py` (33 tests).
+- **Validation locale :** `python -m pytest -q tests` -> **283 passed**.

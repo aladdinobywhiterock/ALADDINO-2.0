@@ -283,3 +283,8 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-023-quant-engines`.
 - **Changements :** `engines/scoring.py`, `portfolio.py`, `backtest.py`, `tests/test_dev023_engines.py`, `docs/DEV/PHASE-DEV-023.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **250 passed**.
+## PHASE-DEV-024 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-024-go-allowlist`.
+- **Changements :** `governance/go_approval.py`, `allowlist.py`, `tests/test_dev024_go_allowlist.py`, `docs/DEV/PHASE-DEV-024.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **283 passed**.
