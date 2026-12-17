@@ -337,3 +337,12 @@ Avant de céder la main, l'agent doit :
 - **Fichiers :** `src/aladdino/ui/static/index.html`, `styles.css`, assets (logo.png, favicon.png, fonts/*).
 - **Validation locale :** `python -m pytest -q tests` → **121 passed**.
 - **Note :** aucun changement JS — app.js reste compatible (mêmes ids, mêmes classes .tab/.screen/.card/.badge/.btn).
+
+## 2026-12-17 — PHASE-DEV-017 (assets statiques : png/ico/svg/woff2/txt)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-017-static-assets-mime`.
+- **Fichiers :** `src/aladdino/api/server.py`, `tests/test_dev017_static_assets.py`.
+- **Validation locale :** `python -m pytest -q tests` → **125 passed**.
+- **Problème résolu :** le serveur statique n'autorisait que `.html/.css/.js` ; le logo, le favicon et les polices Inter (`.woff2`) ajoutés en DEV-016 renvoyaient 404. `ALLOWED_STATIC_EXT` et `MIME_TYPES` étendus.
+- **Prochaine action recommandée :** PR / CI / décision humaine.

@@ -245,3 +245,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-016-dashboard-v1-style`.
 - **Changements :** `ui/static/index.html`, `ui/static/styles.css`, assets (logo/favicon/fonts), handoff.
 - **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+
+## PHASE-DEV-017 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-017-static-assets-mime`.
+- **Changements :** `src/aladdino/api/server.py` (`ALLOWED_STATIC_EXT` + `MIME_TYPES`), `tests/test_dev017_static_assets.py` (4 tests), handoff.
+- **Validation locale :** `python -m pytest -q tests` → **125 passed**.

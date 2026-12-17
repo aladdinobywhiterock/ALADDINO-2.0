@@ -34,11 +34,16 @@ from aladdino.storage.sqlite_store import SqliteStore
 log = logging.getLogger("aladdino.api")
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "ui" / "static"
-ALLOWED_STATIC_EXT = {".html", ".css", ".js"}
+ALLOWED_STATIC_EXT = {".html", ".css", ".js", ".png", ".ico", ".svg", ".woff2", ".txt"}
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+    ".svg": "image/svg+xml",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain; charset=utf-8",
 }
 CSP_HEADER = (
     "default-src 'self'; script-src 'self'; style-src 'self'; "

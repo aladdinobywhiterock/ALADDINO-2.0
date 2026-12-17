@@ -358,3 +358,12 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-016-dashboard-v1-style`.
 - **Implémentation :** `ui/static/index.html` + `styles.css` réécrits avec le design ALADDINO 1.0 (thème navy #070c14, sidebar fixe 248px, cartes KPI 20px, tables sombres, accent cyan). Assets copiés depuis la v1 (logo.png, favicon.png, fonts Inter). Aucun changement dans `app.js` — tous les ids/classes inchangés.
 - **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+
+## PHASE-DEV-017 — Assets statiques (png/ico/svg/woff2/txt) servis (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-017-static-assets-mime`.
+- **Problème :** `ALLOWED_STATIC_EXT` limité à `.html/.css/.js` → `/logo.png`, `/favicon.png`, `/fonts/*.woff2` renvoyaient 404 (dashboard DEV-016 sans logo ni police Inter).
+- **Implémentation :** `server.py` — `ALLOWED_STATIC_EXT` étendu (`.png .ico .svg .woff2 .txt`) + `MIME_TYPES` complétés.
+- **Tests :** `tests/test_dev017_static_assets.py` — 4 tests.
+- **Validation locale :** `python -m pytest -q tests` → **125 passed**.
