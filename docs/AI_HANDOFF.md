@@ -329,3 +329,11 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` → **121 passed**.
 - **Problème résolu :** `decided_by` était une déclaration client. `ALADDINO_HUMAN_TOKEN` (env) + header `X-Human-Token` imposent une identité serveur (`ALADDINO_HUMAN_NAME`). `identity_verified` exposé dans la réponse. Mode legacy conservé quand env absent.
 - **Prochaine action recommandée :** PR / CI / décision humaine.
+
+## 2026-12-17 — PHASE-DEV-016 (dashboard style ALADDINO 1.0)
+
+- **Agent :** DeepSeek Harness + utilisateur.
+- **Branche :** `ai/PHASE-DEV-016-dashboard-v1-style`.
+- **Fichiers :** `src/aladdino/ui/static/index.html`, `styles.css`, assets (logo.png, favicon.png, fonts/*).
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+- **Note :** aucun changement JS — app.js reste compatible (mêmes ids, mêmes classes .tab/.screen/.card/.badge/.btn).

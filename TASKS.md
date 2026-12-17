@@ -351,3 +351,10 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Implémentation :** `ALADDINO_HUMAN_TOKEN` + header `X-Human-Token` imposés si présents ; `decided_by` dérivé de `ALADDINO_HUMAN_NAME` (défaut `HUMAIN_VERIFIED`) ; réponse `/decide` contient `identity_verified`. Mode legacy si env absent/vide.
 - **Tests :** `tests/test_dev015_approval_identity.py` — 5 tests.
 - **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+
+## PHASE-DEV-016 — Dashboard aligné sur le style ALADDINO 1.0 (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-016-dashboard-v1-style`.
+- **Implémentation :** `ui/static/index.html` + `styles.css` réécrits avec le design ALADDINO 1.0 (thème navy #070c14, sidebar fixe 248px, cartes KPI 20px, tables sombres, accent cyan). Assets copiés depuis la v1 (logo.png, favicon.png, fonts Inter). Aucun changement dans `app.js` — tous les ids/classes inchangés.
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.
