@@ -555,7 +555,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **PR #14 / DEV-038 :** fusionnée dans la branche ai/PHASE-DEV-037-operations-audit-ui ; commit de merge 96293ebdbb4069b5ee717173ecf9d68ae0c71e60. La branche dédiée DEV-038 a été supprimée selon le retour utilisateur.
 - **PR #13 :** toujours ouverte, cible main, tête 96293eb... contenant DEV-037 + DEV-038. main reste f658e16... ; aucune intégration canonique n'est présumée.
 - **Validation locale rapportée par l'utilisateur :** DEV-037 425 passed ; DEV-038 428 passed. Ces nombres sont des rapports locaux, pas des résultats exécutés par MAIN-LEAD.
-- **CI sur la tête agrégée PR #13 :** run 50284637255 en cours au dernier contrôle ; Verify task handoff files SUCCESS, Run pytest suite IN_PROGRESS.
+- **CI sur la tête agrégée PR #13 :** run 50284637255 SUCCESS ; Verify task handoff files et Run pytest suite SUCCESS.
 
 ## PHASE-DEV-039 — File ROLE_UNAVAILABLE et retry idempotent (IN_PROGRESS)
 
