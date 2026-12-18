@@ -168,7 +168,7 @@ def test_expired_lease_at_attempt_limit_becomes_exhausted(app):
     item = app.store.list_role_retries()[0]
     assert item["status"] == "EXHAUSTED"
     assert item["attempts"] == 1
-    assert item["lease_token"] is None
+    assert "lease_token" not in item
 
 
 def test_role_retry_queue_survives_store_reopen(tmp_path):
