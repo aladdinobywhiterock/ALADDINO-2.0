@@ -592,3 +592,5 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - [x] Formulaires UI et affichage séparé des enregistrements formels.
 - [x] Tests d'intégration ajoutés pour autorisation, refus sans token, liens invalides, persistance et audit.
 - [ ] CI verte sur le HEAD final et validation locale DSH.
+
+- Mission DSH de validation locale/revue technique : `docs/DEV/DSH_HANDOFF_DEV-040.md`.
