@@ -594,6 +594,6 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Nouvelle collecte locale rapportée à 2026-12-18T14:41:51Z, consignée dans `docs/00_BASELINE/PHASE0-001_COLLECTION_2026-12-18.md` sur PR #25.
 - Qualification : FACT_REPORTED uniquement ; pas de reproduction MAIN-AUDIT ni de FACT_VERIFIED.
 - Divergences majeures à instruire : présence de `.git` vs rapports du 16/12 ; TEMP/TMP dirigés vers le dossier temporaire de CAROL ; inventaire de onze dossiers frères et zones racine supplémentaires.
-- PR #25 est ouverte ; CI observée en attente (queued) lors de cette mise à jour. Aucun test applicatif n'a été exécuté ou revendiqué.
+- PR #25 est ouverte et mergeable ; CI `AI handoff checklist` terminée avec succès sur HEAD `cd4c510360abc9115ed42300d249a6a313b53238` (vérification du 2026-12-18). Aucun test applicatif n'a été exécuté ou revendiqué.
 - Les références historiques de ce fichier plus haut ne décrivent pas l'état Git courant ; utiliser le HEAD ci-dessus pour l'état vérifié le plus récent.
 - PHASE0-001 reste IN_PROGRESS ; PHASE0-006 reste PROPOSED ; LINK non activé.
