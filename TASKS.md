@@ -535,7 +535,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 ### [ ] PHASE-DEV-038 — Board Red Team / Fact-Checker / Risk Officer
 - **Statut :** IN_PROGRESS — implémentation sur branche GitHub dédiée, CI en attente.
 - **Branche :** `ai/PHASE-DEV-038-board-role-views`.
-- **Base :** branche DEV-037 / PR #13 (empilement explicite ; PR #13 non fusionnée).
+- **Base :** branche DEV-037 / [PR #13](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13) (empilement explicite ; PR #13 non fusionnée).\n- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037.
 - **Objectif :** vues read-only spécialisées pour challenges Red Team, assertions/preuves Fact-Checker et facteurs de risque Risk Officer.
 - **Livré sur branche :**
   - [x] Sérialiser et restaurer contre-preuves, conditions d'invalidation et facteurs de risque dans les opinions.
