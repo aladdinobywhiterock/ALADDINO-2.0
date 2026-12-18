@@ -199,6 +199,7 @@ def test_role_retry_api_lists_queue_and_protects_processing(app):
         assert response.status == 200
         assert payload["count"] == 1
         assert payload["items"][0]["task_id"] == task.task_id
+        assert "lease_token" not in payload["items"][0]
 
         request = urllib.request.Request(
             f"{base}/api/role-retries/process",
