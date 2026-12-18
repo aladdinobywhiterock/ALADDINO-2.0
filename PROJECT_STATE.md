@@ -1,14 +1,17 @@
-# État courant — 2026-12-18 — après fusion PR #26
+# État courant — 2026-12-18 — après fusion PR #27
 
-- `main` : merge commit `41a234774f1b38cf4237cc95f2fb1d084900a69e` (PR #26 fusionnée).
-- PR #26 : décisions humaines DEC-0014 à DEC-0021 consignées ; CI « AI handoff checklist » PASS sur le HEAD `ec6abba3c55dc781a3ef097ab8c9ad78ab5482d8`.
-- Q-03/Q-05 : approuvées par HUMAIN (DEC-0012/0013), précisées par DEC-0014 ; elles ne constituent pas une vérification indépendante de l'inventaire.
-- PHASE0-001 : IN_PROGRESS. Collectes locales disponibles = FACT_REPORTED ; reproduction indépendante et revue MAIN-AUDIT encore requises.
-- Q-06 reste ouverte ; sources Polymarket/RPC/Bubblemaps OFFLINE ONLY, aucun appel réseau réel autorisé en Phase 0.
-- Workloads WL-001 à WL-005 : mesures autorisées uniquement sur entrées synthétiques figées.
+- `main` : merge commit `aaa90033deb79361c675874cb9ab7d6282528f47` (PR #27 fusionnée après PR #26).
+- PR #27 : réconciliation des décisions DEC-0014 à DEC-0021 ; CI « AI handoff checklist » SUCCESS sur le HEAD de PR `76eb4301e6a6516247b812400a5c4c0f2f52f0ac`. Le commit de merge est identique à `main`.
+- État Git local communiqué par HUMAIN : `main` synchronisée avec `origin/main` à `aaa9003`, working tree propre ; fast-forward depuis `bdc5d6a`. Cette observation locale est FACT_REPORTED par HUMAIN, non vérifiée indépendamment par MAIN-LEAD.
+- Tests locaux communiqués par HUMAIN : `478 passed, 0 failed` en 79,38 s sous Windows / Python 3.12.10 / pytest 9.1.1. Résultat FACT_REPORTED ; MAIN-LEAD n'a pas exécuté cette suite et ne le qualifie pas FACT_VERIFIED.
+- Fichiers locaux déclarés synchronisés : `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/DECISIONS.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `TASKS.md`, `AGENTS.md`.
+- PHASE0-001 : IN_PROGRESS. Collectes locales toujours FACT_REPORTED ; reproduction indépendante et revue MAIN-AUDIT encore requises.
+- Q-03/Q-05 approuvées (DEC-0012/0013), précisées par DEC-0014 ; aucune vérification indépendante de l'inventaire n'en découle.
+- Q-06 reste ouverte ; Polymarket/RPC/Bubblemaps OFFLINE ONLY, aucun appel réseau réel autorisé en Phase 0.
+- WL-001 à WL-005 : mesures autorisées uniquement sur entrées synthétiques figées.
 - Threat model : validation différée après revue MAIN-AUDIT (DEC-0019).
 - Phase 1 bloquée jusqu'à clôture et approbation formelles de Phase 0. Aucun GO LINK, socket, certificat réel ou déploiement (DEC-0020/0021).
-- MAIN-LEAD ne peut pas exécuter les agents installés sur le poste local ; les missions doivent être lancées localement par HUMAIN et leurs rapports transmis pour qualification. Aucun constat local n'est requalifié ici.
+- MAIN-LEAD ne peut pas exécuter les agents installés sur le poste local ; HUMAIN doit transmettre leurs rapports et celui de MAIN-AUDIT pour qualification.
 
 ---
 
