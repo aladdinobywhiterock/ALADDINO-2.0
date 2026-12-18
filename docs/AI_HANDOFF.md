@@ -695,3 +695,14 @@ Avant de céder la main, l'agent doit :
 - **Validation :** inspection documentaire GitHub uniquement ; aucun test applicatif exécuté. CI à contrôler sur la PR.
 - **Limites :** aucune action sur `main`, aucun merge, aucune activation réseau, aucun changement local TEMP/TMP, aucune clôture de Phase 0.
 - **Suite :** rapports Antigravity, DeepSeekHarness et MAIN-AUDIT ; revue indépendante des divergences et du threat model.
+
+
+## 2026-12-18 — PHASE0-001 — réconciliation après fusion PR #26
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** PR #26 fusionnée ; décisions DEC-0014 à DEC-0021 désormais sur main. Réconciliation des mentions obsolètes dans TASKS.md et ajout de l'état courant du projet.
+- **Fichiers modifiés :** TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
+- **Validation exécutée :** inspection GitHub du merge commit `41a234774f1b38cf4237cc95f2fb1d084900a69e`, des fichiers courants et de l'état PR #26. CI AI handoff checklist PASS sur le HEAD de PR #26 (`ec6abba3c55dc781a3ef097ab8c9ad78ab5482d8`). Aucun test applicatif exécuté.
+- **Résultat / preuves :** Q-03/Q-05 approuvées ; un seul hôte avec séparation logique ; aucun changement de qualification FACT_REPORTED ; PHASE0-001 reste IN_PROGRESS.
+- **Commit / PR :** branche `ai/PHASE0-001-reconcile-current-state-2026-12-18`, PR à créer.
+- **Risques ou points d'attention :** inventaire local, divergences .git/TEMP/TMP, permissions, réseau et threat model restent à vérifier par MAIN-AUDIT. MAIN-LEAD n'a pas accès à l'environnement local pour exécuter Antigravity ou DeepSeekHarness.
+- **Prochaine action recommandée :** HUMAIN transmet la mission locale aux agents Antigravity et DeepSeekHarness, puis fait réaliser la revue indépendante MAIN-AUDIT ; transmettre les trois rapports pour réconciliation. Aucun accès réseau réel, transport LINK ou déploiement.
