@@ -279,33 +279,56 @@ class OrchestratorEngine:
         )
         return failed_task
 
+    def _run_and_finish_role_retry(self, task_id: str, lease_token: str) -> dict[str, Any]:
+        """Run one claimed retry and persist its outcome under the fencing lease."""
+        try:
+            result = self.execute_task(task_id)
+        except NoEligibleAgentError as exc:
+            return self.store.finish_role_retry(task_id, lease_token=lease_token, error=str(exc))
+        except Exception as exc:
+            return self.store.finish_role_retry(
+                task_id, lease_token=lease_token,
+                error=f"{type(exc).__name__}: {exc}", terminal=True,
+            )
+        succeeded = result.status == TaskStatus.DONE
+        return self.store.finish_role_retry(
+            task_id,
+            lease_token=lease_token,
+            succeeded=succeeded,
+            terminal=not succeeded,
+            error=None if succeeded else (result.last_error or "T\u00e2che non termin\u00e9e"),
+        )
+
     def process_role_retries(self, limit: int = 10) -> dict[str, Any]:
-        """Process due ROLE_UNAVAILABLE retries once; retries remain bounded and auditable."""
+        """Process due ROLE_UNAVAILABLE retries once; retries remain bounded and auditable.
+
+        A lease lost to a newer worker (fencing) is recorded as ROLE_RETRY_LEASE_LOST
+        and skipped: it never aborts the rest of the batch.
+        """
         claimed = self.store.claim_due_role_retries(limit=limit)
         items: list[dict[str, Any]] = []
         for queued in claimed:
             task_id = str(queued["task_id"])
+            lease_token = queued["lease_token"]
             try:
-                result = self.execute_task(task_id)
-            except NoEligibleAgentError as exc:
-                updated = self.store.finish_role_retry(task_id, lease_token=queued["lease_token"], error=str(exc))
-                outcome = "RESCHEDULED" if updated["status"] == "PENDING" else updated["status"]
-            except Exception as exc:
-                updated = self.store.finish_role_retry(
-                    task_id, lease_token=queued["lease_token"],
-                    error=f"{type(exc).__name__}: {exc}", terminal=True,
+                updated = self._run_and_finish_role_retry(task_id, lease_token)
+            except ValueError as exc:
+                self.store.record_audit(
+                    "ROLE_RETRY_LEASE_LOST",
+                    "ORCHESTRATOR",
+                    {"retry_key": queued["retry_key"], "error": str(exc)},
+                    target_id=task_id,
                 )
-                outcome = updated["status"]
-            else:
-                succeeded = result.status == TaskStatus.DONE
-                updated = self.store.finish_role_retry(
-                    task_id,
-                    lease_token=queued["lease_token"],
-                    succeeded=succeeded,
-                    terminal=not succeeded,
-                    error=None if succeeded else (result.last_error or "Tâche non terminée"),
-                )
-                outcome = updated["status"]
+                items.append({
+                    "task_id": task_id,
+                    "retry_key": queued["retry_key"],
+                    "status": "LEASE_LOST",
+                    "attempts": queued["attempts"],
+                    "next_attempt_at": queued["next_attempt_at"],
+                    "outcome": "LEASE_LOST",
+                })
+                continue
+            outcome = "RESCHEDULED" if updated["status"] == "PENDING" else updated["status"]
             self.store.record_audit(
                 "ROLE_RETRY_PROCESSED",
                 "ORCHESTRATOR",

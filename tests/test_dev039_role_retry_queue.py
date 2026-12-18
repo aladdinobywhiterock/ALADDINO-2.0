@@ -272,3 +272,36 @@ def test_role_retry_api_lists_queue_and_requires_orchestrator_token(app):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_lease_lost_during_batch_does_not_abort_other_retries(app, monkeypatch):
+    task_a = _task(app, "task-lease-a")
+    task_b = _task(app, "task-lease-b")
+    for agent_id in ("agent-a", "agent-b"):
+        app.coordinator.register_agent(
+            agent_id=agent_id, name=agent_id, role=AgentRole.HAND_2M,
+            responsibilities="2M execution", capabilities=("analysis",),
+        )
+    app.coordinator.assign_task(task_a.task_id, agent_id="agent-a")
+    app.coordinator.assign_task(task_b.task_id, agent_id="agent-b")
+    app.store.enqueue_role_retry(task_a.task_id, "no role")
+    app.store.enqueue_role_retry(task_b.task_id, "no role")
+    _make_due(app, task_a.task_id)
+    _make_due(app, task_b.task_id)
+    real_finish = app.store.finish_role_retry
+
+    def flaky_finish(task_id, **kwargs):
+        if task_id == task_a.task_id:
+            raise ValueError("Lease de retry expir\u00e9 ou remplac\u00e9")
+        return real_finish(task_id, **kwargs)
+
+    monkeypatch.setattr(app.store, "finish_role_retry", flaky_finish)
+
+    result = app.engine.process_role_retries(limit=5)
+
+    assert result["processed"] == 2
+    outcomes = {item["task_id"]: item["outcome"] for item in result["items"]}
+    assert outcomes[task_a.task_id] == "LEASE_LOST"
+    assert outcomes[task_b.task_id] == "COMPLETED"
+    events = app.store.list_audit_events(limit=50)
+    assert any(e["event_type"] == "ROLE_RETRY_LEASE_LOST" for e in events)
