@@ -149,3 +149,14 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 - [ ] Décisions Q-03/Q-05 approuvées et enregistrées.
 - [ ] Modèle de menace et frontières de confiance revus.
 - **Blocage maintenu :** transport ALADDINO LINK, mTLS, HELLO/CAPABILITIES et retry/DLQ inter-nœuds ne sont pas autorisés avant arbitrage et revue.
+
+## État canonique réconcilié — 2026-12-18
+
+Mise à jour de référence après intégration dans `main` :
+- DEV-037 Console Operations & Audit — DONE, PR #13, merge `18dc7fa`.
+- DEV-038 Vues Board Red Team / Fact-Checker / Risk Officer — DONE, intégrée avec PR #13 (PR #14), merge `18dc7fa`.
+- DEV-039 reprise ROLE_UNAVAILABLE — DONE, PR #15, merge `f3d4f85`.
+- DEV-040 persistance formelle FactCheck/RiskReview — DONE, PR #16, merge `0060710` ; 447 tests rapportés passés.
+- PHASE0-003 — dossier Q-03/Q-05 intégré par PR #17, merge `492cb9c` ; les décisions elles-mêmes restent ouvertes (`PROPOSED / PENDING_HUMAN`).
+
+Le statut global Phase 0 reste IN_PROGRESS : PHASE0-001 n'est pas clôturée. Les connecteurs réseau réels, le transport inter-nœuds, mTLS, HELLO/CAPABILITIES et retry/DLQ inter-nœuds restent non autorisés tant que les arbitrages et la revue de sécurité requis ne sont pas terminés.

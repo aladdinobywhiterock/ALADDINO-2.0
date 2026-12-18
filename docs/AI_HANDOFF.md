@@ -598,3 +598,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche ai/PHASE0-003-q03-q05-architecture-decisions ; PR #17 ouverte vers main, en draft.
 - **Risques ou points d'attention :** ne pas lancer le transport réseau/mTLS ni créer/configurer de secrets avant arbitrage explicite et revue du modèle de menace.
 - **Prochaine action recommandée :** revue HUMAIN des options et décisions explicites Q-03/Q-05, puis MAIN-AUDIT.
+
+## Transmission — état canonique au 2026-12-18T13:11Z
+
+- HEAD `main` observé : `492cb9c8fa92a29e0af931c95240ebbd1d341317` (merge PHASE0-003 / PR #17).
+- DEV-037/038 intégrées via PR #13 (`18dc7fa`), DEV-039 via PR #15 (`f3d4f85`), DEV-040 via PR #16 (`0060710`). DEV-040 : 447 tests passés rapportés.
+- PHASE0-003 est un dossier documentaire intégré ; Q-03/Q-05 restent ouvertes. DEC-0012/DEC-0013 ne sont pas approuvées.
+- PHASE0-001 reste IN_PROGRESS. Ne pas déclarer Phase 0 terminée.
+- Aucun transport réseau inter-nœuds, mTLS, ouverture de port, installation, création de secret, configuration d'hôte, merge additionnel ou déploiement n'est autorisé par cette transmission.
+- Avant toute implémentation connectée : arbitrage HUMAIN Q-03/Q-05, compléments PHASE0-001, puis revue de sécurité indépendante.

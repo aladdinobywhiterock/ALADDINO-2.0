@@ -626,3 +626,17 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [ ] Mettre à jour les décisions et critères Phase 0 après arbitrage.
 - **Interdictions :** aucun scan, ouverture de port, installation, création de secret, configuration locale, accès réseau réel, merge ou déploiement.
 - **Dépendance :** ALADDINO LINK transport/mTLS/HELLO-CAPABILITIES/retry-DLQ reste BLOCKED jusqu'aux décisions Q-03/Q-05 approuvées.
+
+## Réconciliation d'état — 2026-12-18 (après merges DEV-037 à DEV-040 et PHASE0-003)
+
+Cette section fait foi en cas de contradiction avec les notes opérationnelles historiques ci-dessus.
+
+- **DEV-037 / PR #13** : intégrée dans `main` par merge `18dc7fa`.
+- **DEV-038 / PR #14** : intégrée dans `main` avec l'agrégat PR #13, merge `18dc7fa`.
+- **DEV-039 / PR #15** : intégrée dans `main` par merge `f3d4f85`.
+- **DEV-040 / PR #16** : intégrée dans `main` par merge `0060710` ; validation complète rapportée : 447 tests passés.
+- **PHASE0-003 / PR #17** : intégrée dans `main` par merge `492cb9c` ; dossier Q-03/Q-05 livré.
+- **Décisions Q-03 et Q-05** : toujours ouvertes ; DEC-0012 et DEC-0013 restent des propositions `PROPOSED / PENDING_HUMAN`. Aucun choix de topologie physique ni de fournisseur concret de secrets n'est approuvé.
+- **PHASE0-001** : reste `IN_PROGRESS`. Les travaux DEV et PHASE0-003 ne valent pas clôture de la baseline.
+- **Séquence** : pas de transport inter-nœuds, mTLS ou configuration réseau réelle avant arbitrages humains et revue de sécurité.
+- **État canonique observé** : `main` à `492cb9c8fa92a29e0af931c95240ebbd1d341317` au 2026-12-18T13:11:11Z.
