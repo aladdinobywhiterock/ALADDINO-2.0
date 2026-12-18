@@ -13,7 +13,7 @@ Remplacer l'échec 409 immédiat dû à l'absence d'agent disponible pour le rô
 - Aucun thread de fond, aucune exécution implicite, aucun fallback vers un autre rôle.
 
 ## Validation
-- Tests ajoutés dans tests/test_dev039_role_retry_queue.py : idempotence, persistance, disponibilité différée, claim concurrent, backoff/épuisement, endpoints.
+- Tests ajoutés dans tests/test_dev039_role_retry_queue.py : idempotence, persistance, disponibilité différée pour agent non assigné et agent assigné/BUSY, claim concurrent, récupération/fencing de lease, backoff/épuisement, endpoints.
 - Mise à jour du test de migration pour v4/v5 et test d'upgrade depuis un schéma v4 existant.
 - MAIN-LEAD n'a pas exécuté Python localement. Attendre le rapport DSH et la CI GitHub sur le HEAD final. La PR #15 est ouverte sur la branche agrégée DEV-037/038.
 
