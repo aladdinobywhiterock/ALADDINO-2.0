@@ -567,7 +567,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - claim atomique des éléments arrivés à échéance, avec lease temporaire et token de fencing pour refuser les workers périmés ;
   - backoff exponentiel borné (1–60 s), budget de 5 tentatives par défaut et épuisement terminal ;
   - audit ROLE_RETRY_ENQUEUED / ROLE_RETRY_PROCESSED ;
-  - GET /api/role-retries en lecture seule et POST /api/role-retries/process protégé par le middleware de rôle/nœud existant ;
+  - GET /api/role-retries en lecture seule et POST /api/role-retries/process protégé par le middleware de rôle/nœud existant (ORCHESTRATOR en mode strict, LEGACY sans nœud enregistré) ;
   - aucun fallback 1M/2M, aucun shell/code libre, aucun retry automatique en tâche de fond.
 - **Tests ajoutés :** persistance, idempotence, réservation concurrente de retry, backoff/épuisement, reprise après disponibilité, récupération de lease expiré, migration v4→v5 et API.
 - **Validation :** MAIN-LEAD n'a pas exécuté Python localement. Tests DSH et CI sur le HEAD final restent à obtenir.
