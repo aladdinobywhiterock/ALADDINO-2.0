@@ -40,7 +40,7 @@ def _validate_identifier(value: Any, field: str) -> str:
     return value
 
 
-_UTC_TIMESTAMP_RE = re.compile(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\Z", re.ASCII)
+_UTC_TIMESTAMP_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)
 
 
 def _parse_timestamp(value: Any, field: str) -> datetime:
