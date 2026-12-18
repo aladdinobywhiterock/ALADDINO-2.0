@@ -9,7 +9,7 @@ Remplacer l'échec 409 immédiat dû à l'absence d'agent disponible pour le rô
 - Claim atomique des lignes échues, évitant le double traitement par plusieurs workers ; lease temporaire, récupération des leases expirés et token de fencing qui empêche un ancien worker de finaliser le retry d'un nouveau worker.
 - Backoff exponentiel borné (1 à 60 secondes), maximum 5 tentatives par défaut, épuisement terminal.
 - Audit des événements d'enqueue et de traitement.
-- GET /api/role-retries pour consultation ; POST /api/role-retries/process pour déclencher explicitement le traitement, protégé par _require_node_auth(Action.EXECUTE_ALLOWLISTED, Zone.CANONICAL).
+- GET /api/role-retries pour consultation ; POST /api/role-retries/process pour déclencher explicitement le traitement, protégé par _require_node_auth(Action.EXECUTE_ALLOWLISTED, Zone.CANONICAL) : rôle ORCHESTRATOR requis en mode strict ; compatibilité LEGACY maintenue lorsqu'aucun nœud n'est enregistré.
 - Aucun thread de fond, aucune exécution implicite, aucun fallback vers un autre rôle.
 
 ## Validation
