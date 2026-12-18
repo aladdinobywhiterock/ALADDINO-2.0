@@ -181,7 +181,9 @@ class CapabilitiesContract:
     def __post_init__(self) -> None:
         _validate_identifier(self.node_id, "node_id")
         _validate_identifier(self.instance_id, "instance_id")
-        _validate_lifetime(self.issued_at, self.expires_at, now=None)
+        _validate_lifetime(
+            self.issued_at, self.expires_at, now=_parse_timestamp(self.issued_at, "issued_at")
+        )
         if self.protocol != PROTOCOL or self.protocol_version != PROTOCOL_VERSION:
             raise LinkHandshakeError("version de protocole incompatible")
         if not isinstance(self.message_types, tuple) or len(self.message_types) > MAX_MESSAGE_TYPES:
