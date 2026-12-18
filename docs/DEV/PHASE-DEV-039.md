@@ -15,7 +15,9 @@ Remplacer l'échec 409 immédiat dû à l'absence d'agent disponible pour le rô
 ## Validation
 - Tests ajoutés dans tests/test_dev039_role_retry_queue.py : idempotence, persistance, disponibilité différée pour agent non assigné et agent assigné/BUSY, claim concurrent, récupération/fencing de lease, backoff/épuisement, endpoints.
 - Mise à jour du test de migration pour v4/v5 et test d'upgrade depuis un schéma v4 existant.
-- MAIN-LEAD n'a pas exécuté Python localement. Attendre le rapport DSH et la CI GitHub sur le HEAD final. La PR #15 est ouverte sur la branche agrégée DEV-037/038.
+- **Validation locale DSH sur HEAD 6e305e5 :** 13 tests ciblés passed (2.09 s), 439 tests complets passed (79.17 s), `git diff --check` sans erreur hors warnings CRLF/LF attendus Windows ; working tree propre et aligné sur origin.
+- **Correctif DSH :** `_run_and_finish_role_retry` extrait ; si le fencing rejette un lease périmé (`ValueError`), l'item est audité `ROLE_RETRY_LEASE_LOST`, marqué `LEASE_LOST` et le traitement continue pour les autres items du lot. Test de non-interruption du lot ajouté.
+- **CI GitHub :** doit être confirmée sur le HEAD 6e305e5. MAIN-LEAD n'a pas exécuté Python localement. PR #15 ouverte sur la branche agrégée DEV-037/038.
 
 ## Dépendances et séquencement
 - Branche créée depuis le HEAD agrégé DEV-037/038 96293ebdbb4069b5ee717173ecf9d68ae0c71e60.
