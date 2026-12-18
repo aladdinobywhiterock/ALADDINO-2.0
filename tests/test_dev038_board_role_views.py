@@ -65,8 +65,12 @@ def test_board_detail_exposes_traceable_review_evidence(tmp_path):
         assert opinion_payload["invalidation_conditions"][0]["description"] == "Seuil invalidant"
         assert result["challenges"][0]["reviewer"] == "red-team-1"
         assert result["review_traceability"]["red_team"]["records"] == 1
-        assert result["review_traceability"]["fact_checker"]["fact_check_records_persisted"] is False
-        assert result["review_traceability"]["risk_officer"]["risk_review_records_persisted"] is False
+        assert result["review_traceability"]["fact_checker"]["fact_check_records_persisted"] is True
+        assert result["review_traceability"]["fact_checker"]["fact_check_records"] == 0
+        assert result["fact_checks"] == []
+        assert result["review_traceability"]["risk_officer"]["risk_review_records_persisted"] is True
+        assert result["review_traceability"]["risk_officer"]["risk_review_records"] == 0
+        assert result["risk_reviews"] == []
     finally:
         store.close()
         server.shutdown()
