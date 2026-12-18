@@ -1,4 +1,4 @@
-"""DEV-PHASE0-006 — Contrats purs HELLO/CAPABILITIES (sans transport).
+"""DEV-PHASE0-007 — Contrats purs HELLO/CAPABILITIES (sans transport).
 
 Ces contrats valident uniquement la structure et les bornes déclaratives.
 Ils ne réalisent ni authentification, ni anti-rejeu persistant, ni ACL, ni I/O.
@@ -154,7 +154,7 @@ class HelloContract:
         _validate_identifier(self.node_id, "node_id")
         _validate_identifier(self.instance_id, "instance_id")
         _validate_nonce(self.nonce)
-        if self.role not in KNOWN_ROLES:
+        if not isinstance(self.role, str) or self.role not in KNOWN_ROLES:
             raise LinkHandshakeError("role inconnu")
         _validate_capability_ids(self.capabilities)
         _validate_message_types(self.supported_message_types)
