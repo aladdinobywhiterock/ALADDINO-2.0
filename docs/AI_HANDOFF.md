@@ -511,3 +511,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** sur `ai/PHASE-DEV-036-role-routing` ; PR à ouvrir après revue du diff.
 - **Risques ou points d'attention :** `assigned_role` colonne v3 (NULL pour tâches historiques) ; pas de file d'attente si rôle indisponible (échec 409 immédiat) ; mTLS/HELLO/CAPABILITIES/transport inter-nœuds restent hors périmètre (Q-03/Q-05) ; isolation processus : sélection dans le processus parent (RLock intra-processus), mais la contrainte SQLite `UPDATE ... WHERE status` reste atomique inter-processus (WAL).
 - **Prochaine action recommandée :** revue humaine du diff + ouverture PR ; ensuite DEV-037 (UI Operations/Audit) ou décisions Q-03/Q-05.
+
+### 2026-12-18 — PHASE-DEV-037 — IN_PROGRESS (cadrage MAIN-LEAD)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** après merge DEV-036/PR #12, inspection ciblée de l'UI existante, de `GET /api/audit`, de `AuditJournal`, des routes serveur et du registre roadmap. Choix d'un lot UI Operations & Audit dédié, read-only ; Board Red Team/Fact-Checker/Risk Officer isolé dans DEV-038.
+- **Fichiers préparés :** `docs/DEV/PHASE-DEV-037.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Constats :** `GET /api/audit` et journal SQLite existent ; la UI a déjà des vues opérationnelles et montre des événements d'audit dans Messages, mais ne dispose pas d'une console audit dédiée avec filtres/pagination/détail. La UI doit rester read-only et préserver CSP/X-Node-Token.
+- **Validation :** inspection de fichiers sur GitHub au commit merge DEV-036 `f658e160fe91e9c6082929672c1daf07274c6afe`. 421 tests est un résultat local rapporté dans le handoff utilisateur ; MAIN-LEAD n'a pas exécuté les tests.
+- **Branche :** `ai/PHASE-DEV-037-operations-audit-ui`, créée depuis `f658e16`. Aucun changement sur main.
+- **Prochaine action :** transmettre la fiche à DSH/Antigravity pour implémentation locale, tests, revue du diff et push sur cette branche.
