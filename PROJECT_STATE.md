@@ -499,3 +499,13 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - Statut reste IN_PROGRESS ; aucune modification de main ni merge.
 
 - Mission DSH locale préparée : `docs/DEV/DSH_HANDOFF_DEV-040.md` ; rapport de validation attendu.
+
+
+## Mise à jour opérationnelle — DEV-040 corrigé (2026-12-18)
+
+- **Branche :** `ai/PHASE-DEV-040-board-review-persistence` ; PR [#16](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/16), ouverte et non fusionnée.
+- **HEAD :** `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` — correctif des deux handlers d'écriture FactCheck/RiskReview (identifiant lu dans `parts[3]`) et import `sqlite3`.
+- **Validation DSH rapportée sur ce HEAD :** 11 tests ciblés passés ; suite complète **447 passed** ; `git diff --check` sans erreur hors warnings CRLF/LF attendus Windows. La revue rapporte append-only, round-trip SQLite, validations de payload/liens, RBAC, token de nœud et audit.
+- **CI :** run `50298160174` associé au commit corrigé, état **in_progress** au dernier contrôle. Aucun succès CI n'est présumé.
+- **Canonique :** `main` reste `f3d4f85` ; aucun merge ni déploiement.
+- **Prochaine action unique :** attendre la fin de la CI sur le HEAD final, traiter tout échec, puis revue humaine de la PR #16.
