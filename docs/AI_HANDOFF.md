@@ -542,3 +542,14 @@ Avant de céder la main, l'agent doit :
 - **Limites / risques :** les challenges Red Team sont persistés ; les claims/preuves et facteurs de risque sont portés par les opinions. Les objets FactCheck/RiskReview formels ne sont pas encore persistés ; la UI le signale explicitement et ne les invente pas.
 - **Garde-fous :** aucun endpoint mutatif ajouté, aucun changement main, aucun merge, aucun déploiement.
 - **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037. Run CI #51 en cours à l'ouverture.\n- **Prochaine action :** vérifier la CI, corriger les régressions et attendre l'intégration humaine de DEV-037 avant tout merge de DEV-038.
+
+
+### 2026-12-18 — DEV-039 — file ROLE_UNAVAILABLE et retry idempotent (implémentation GitHub)
+- **Base :** branche agrégée DEV-037/038, commit 96293ebdbb4069b5ee717173ecf9d68ae0c71e60 ; PR #13 toujours ouverte, main inchangée à f658e16.
+- **Branche :** ai/PHASE-DEV-039-role-unavailable-retry.
+- **Changements :** migration SQLite v4 et table role_retry_queue ; enqueue idempotent par task_id ; claim atomique ; backoff exponentiel borné 1–60 s ; budget par défaut de 5 tentatives ; statuts PENDING/PROCESSING/COMPLETED/EXHAUSTED/FAILED ; événements d'audit ; endpoints GET /api/role-retries et POST /api/role-retries/process avec middleware existant.
+- **Tests ajoutés :** tests/test_dev039_role_retry_queue.py : absence de rôle, idempotence, disponibilité ultérieure, backoff/épuisement, claim concurrent, persistance après redémarrage et API.
+- **Garde-fous :** pas de fallback vers l'autre rôle ; pas de worker de fond ni retry automatique non supervisé ; traitement explicite d'une file bornée ; aucune opération shell/code arbitraire ; aucun merge main.
+- **Validation :** MAIN-LEAD a inspecté les sources GitHub mais n'a pas exécuté les tests Python localement. Résultats DSH et CI finale attendus.
+- **Intégration précédente :** PR #14 / DEV-038 fusionnée dans la branche DEV-037 au commit 96293eb ; PR #13 agrège désormais DEV-037/038 et reste ouverte. CI agrégée #50284637255 en cours au dernier contrôle.
+- **Prochaine action :** transmettre à DSH pour exécution complète, revue du diff et corrections ; attendre CI, puis retargeter DEV-039 sur main après intégration de PR #13.
