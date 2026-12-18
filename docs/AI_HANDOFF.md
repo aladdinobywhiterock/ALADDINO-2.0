@@ -576,3 +576,14 @@ Avant de céder la main, l'agent doit :
 - MAIN-LEAD n'a pas exécuté les tests localement. CI du HEAD final et rapport DSH restent requis.
 
 - Mission DSH-DEV-040-VALIDATION préparée dans `docs/DEV/DSH_HANDOFF_DEV-040.md` : tests ciblés, suite complète, diff-check et revue RBAC/API/SQLite/UI sur la branche dédiée ; aucun merge.
+
+
+### 2026-12-18 — DEV-040 — IN_PROGRESS (validation DSH et correctif)
+- **Agent / modèle :** DeepSeek Harness + utilisateur ; synchronisation par MAIN-LEAD.
+- **Résumé :** validation locale de DEV-040 et correction de deux erreurs bloquantes dans les handlers POST FactCheck/RiskReview.
+- **Fichiers modifiés par le correctif :** `src/aladdino/api/server.py` ; import `sqlite3` ajouté et `deliberation_id` extrait de `parts[3]` dans les deux handlers.
+- **Validation exécutée (rapport DSH) :** tests ciblés `test_dev040_board_review_api.py`, `test_dev040_board_review_persistence.py` et `test_dev038_board_role_views.py` : **11 passed in 2.84s** ; suite `python -m pytest tests` : **447 passed in 79.75s** ; `git diff --check` sans erreur (warnings CRLF/LF attendus Windows).
+- **Résultat / preuves :** les deux POST renvoient désormais le chemin d'identifiant attendu ; revue DSH rapporte append-only, unicité, round-trip SQLite, bornage de confidence, RBAC/token, validation des liens et audit conformes.
+- **Commit / PR :** `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` (`fix(dev-040): read deliberation_id from path segment 3 for review writes`) poussé sur `ai/PHASE-DEV-040-board-review-persistence` ; PR #16 reste ouverte et non fusionnée.
+- **Risques ou points d'attention :** CI GitHub run `50298160174` encore `in_progress` au dernier contrôle ; le comportement de la fixture `tmp_path` / `nodes.db` est signalé comme dépendant du partage de répertoire dans les tests.
+- **Prochaine action recommandée :** attendre la CI sur le HEAD corrigé ; corriger tout échec sur la même branche. Aucun merge.
