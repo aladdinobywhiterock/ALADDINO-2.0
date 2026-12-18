@@ -20,7 +20,7 @@ def test_migrations_and_wal_mode(tmp_path):
     # Re-opening must be idempotent
     store2 = SqliteStore(db_path)
     assert store2.applied_migrations == []
-    assert store2.schema_versions() == [1, 2, 3, 4]
+    assert store2.schema_versions() == [1, 2, 3, 4, 5]
     store2.close()
 
 
