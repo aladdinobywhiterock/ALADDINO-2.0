@@ -78,7 +78,7 @@ def _redact_audit_detail(raw: Any) -> Any:
         if isinstance(item, (list, tuple)):
             return [clean(val) for val in item]
         if isinstance(item, str):
-            return re.sub(r"(?i)\\bBearer\\s+[^\\s,;]+", "Bearer [REDACTED]", item)
+            return re.sub(r"(?i)\bBearer\s+[^\s,;]+", "Bearer [REDACTED]", item)
         if item is None or isinstance(item, (bool, int, float)):
             return item
         return str(item)
@@ -1048,7 +1048,13 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return False, None, decision.reason
         return True, decision.role, "OK"
     def _handle_list_audit(self) -> None:
-        query = parse_qs(urlsplit(self.path).query, keep_blank_values=False)
+        try:
+            query = parse_qs(
+                urlsplit(self.path).query, keep_blank_values=False, max_num_fields=8
+            )
+        except ValueError:
+            self._send_json(400, {"error": "Paramètres de recherche invalides"})
+            return
         if len(query) > 8 or any(len(values) != 1 for values in query.values()):
             self._send_json(400, {"error": "Paramètres de recherche invalides"})
             return
