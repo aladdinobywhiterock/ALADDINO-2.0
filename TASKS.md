@@ -33,6 +33,7 @@
 - **Critères de sortie :** voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
 - **Limites d'autorisation :** cette tâche autorise l'audit et la documentation en staging/branche PR. Elle n'autorise aucune installation, ouverture de port, création de secret, migration, transaction, écriture sur les PC ou zone canonique, merge, déploiement ou diffusion externe.
 - **Preuves :** rapport Antigravity daté 2026-12-16T16:18:21Z dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md` ; validation indépendante et sorties brutes encore attendues.
+- **Réconciliation MAIN-LEAD :** `docs/00_BASELINE/PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md` — revue documentaire des deux collectes, qualification des preuves, lacunes et paquet attendu MAIN-AUDIT. Aucun élément local n'est requalifié comme vérifié indépendamment.
 
 ## Tâches en attente
 
