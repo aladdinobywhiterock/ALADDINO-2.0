@@ -400,7 +400,7 @@ class SqliteStore:
             status = "PENDING"
             due = (now + timedelta(seconds=delay)).strftime("%Y-%m-%dT%H:%M:%SZ")
         with self._conn:
-            self._conn.execute(
+            cur = self._conn.execute(
                 """
                 UPDATE role_retry_queue
                 SET status=?, next_attempt_at=?, lease_until=NULL, lease_token=NULL,
@@ -409,6 +409,8 @@ class SqliteStore:
                 """,
                 (status, due, str(error)[:1000] if error else None, now_text, task_id, lease_token),
             )
+            if cur.rowcount != 1:
+                raise ValueError(f"Lease de retry remplacé pendant la finalisation: {task_id}")
         updated = self._conn.execute(
             "SELECT * FROM role_retry_queue WHERE task_id=?", (task_id,)
         ).fetchone()
