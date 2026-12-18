@@ -173,7 +173,7 @@ def test_role_retry_queue_survives_store_reopen(tmp_path):
     db = tmp_path / "durable.db"
     app = AladdinoControlApp(db, config_path=str(config))
     task = _task(app)
-    app.store.enqueue_role_retry(task.task_id, "role missing")
+    app.store.enqueue_role_retry(task.task_id, "role missing", initial_delay_seconds=60)
     app.close()
 
     reopened = AladdinoControlApp(db, config_path=str(config))
