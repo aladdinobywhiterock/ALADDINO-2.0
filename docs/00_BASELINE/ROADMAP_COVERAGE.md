@@ -100,7 +100,7 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 - [x] Vue Audit dédiée via `GET /api/audit`.
 - [x] Filtres bornés, pagination stable et détails expurgés côté serveur.
 - [x] Rendu DOM sûr, CSP conservée, auth existante et aucun token ajouté au navigateur.
-- [x] Tests API/UI ajoutés. Tests locaux rapportés : 425 passed ; CI run #50 SUCCESS sur le HEAD DEV-037 antérieur. CI sur le HEAD agrégé DEV-037/038 : run #50284637255 en cours au dernier contrôle.
+- [x] Tests API/UI ajoutés. Tests locaux rapportés : 425 passed ; CI run #50 SUCCESS sur le HEAD DEV-037 antérieur. CI sur le HEAD agrégé DEV-037/038 : run #50284637255 SUCCESS (pytest et contrôle des fichiers).
 
 ## Prochain séquencement proposé
 - DEV-037 : console Operations/Audit.
