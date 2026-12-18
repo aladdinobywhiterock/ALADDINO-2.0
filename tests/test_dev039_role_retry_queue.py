@@ -55,7 +55,9 @@ def test_role_unavailable_enqueues_one_durable_idempotent_item(app):
     assert items[0]["retry_key"] == f"role-unavailable:{task.task_id}"
     assert items[0]["status"] == "PENDING"
     assert items[0]["attempts"] == 0
-    assert app.store.get_task(task.task_id).status == TaskStatus.TODO
+    saved = app.store.get_task(task.task_id)
+    assert saved.status == TaskStatus.TODO
+    assert "Aucun agent disponible" in (saved.last_error or "")
 
 
 def test_role_retry_processes_after_matching_agent_becomes_available(app):
@@ -73,7 +75,9 @@ def test_role_retry_processes_after_matching_agent_becomes_available(app):
     assert result["processed"] == 1
     assert result["items"][0]["status"] == "COMPLETED"
     assert result["items"][0]["attempts"] == 1
-    assert app.store.get_task(task.task_id).status == TaskStatus.DONE
+    saved = app.store.get_task(task.task_id)
+    assert saved.status == TaskStatus.DONE
+    assert saved.last_error is None
     assert app.store.list_role_retries()[0]["status"] == "COMPLETED"
     events = app.store.list_audit_events(limit=20)
     assert any(e["event_type"] == "ROLE_RETRY_ENQUEUED" for e in events)
