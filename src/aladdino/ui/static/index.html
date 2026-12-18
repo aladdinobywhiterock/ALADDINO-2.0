@@ -272,7 +272,7 @@
       <section class="board-review-workbench">
         <div class="pagehead">
           <div><h3>Revues spécialisées — consultation et traçabilité</h3>
-            <p class="notice">Les trois vues ci-dessous sont en lecture seule. Elles affichent les éléments réellement enregistrés, sans créer ni valider de revue.</p>
+            <p class="notice">Les revues formelles sont enregistrées séparément des déclarations d’opinion. Les écritures exigent un token de nœud portant le rôle correspondant.</p>
           </div>
         </div>
         <div class="card board-review-controls">
@@ -289,13 +289,36 @@
           <article class="card">
             <h3>Fact-Checker</h3><p class="notice">Assertions, sources et statut des preuves.</p>
             <div id="board-review-fact-check"></div>
+            <div class="board-review-entry">
+              <h4>Enregistrer un FactCheck</h4>
+              <input id="fc-id" placeholder="fact_check_id"/>
+              <input id="fc-claim" placeholder="claim_id"/>
+              <select id="fc-status"><option>VERIFIED</option><option>UNVERIFIED</option><option>REFUTED</option><option>NOT_APPLICABLE</option></select>
+              <input id="fc-source" placeholder="Source primaire"/>
+              <input id="fc-accessed" placeholder="Date ISO avec fuseau" value="2026-12-18T12:00:00Z"/>
+              <input id="fc-evidence" placeholder="Référence de preuve"/>
+              <input id="fc-confidence" type="number" min="0" max="1" step="0.01" placeholder="Confiance (0–1)"/>
+              <button class="btn primary small" id="fc-submit" type="button">Enregistrer FactCheck</button>
+            </div>
           </article>
           <article class="card">
             <h3>Risk Officer</h3><p class="notice">Facteurs de risque et mesures d'atténuation.</p>
             <div id="board-review-risk"></div>
+            <div class="board-review-entry">
+              <h4>Enregistrer un RiskReview</h4>
+              <input id="rr-id" placeholder="risk_review_id"/>
+              <input id="rr-opinion" placeholder="opinion_id"/>
+              <select id="rr-severity"><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL</option></select>
+              <input id="rr-rule" placeholder="Règle de risque"/>
+              <input id="rr-factor" placeholder="Nom du facteur"/>
+              <input id="rr-description" placeholder="Description du risque"/>
+              <input id="rr-mitigation" placeholder="Mesure d'atténuation"/>
+              <input id="rr-evidence" placeholder="Référence de preuve"/>
+              <button class="btn primary small" id="rr-submit" type="button">Enregistrer RiskReview</button>
+            </div>
           </article>
         </div>
-        <p class="notice board-review-limit">Limite actuelle du modèle : les challenges Red Team sont persistés avec reviewer/résolution. Les assertions sont visibles avec leur statut de preuve. Les objets FactCheck et RiskReview formels ne sont pas encore persistés ; aucune revue formelle n'est donc inférée à partir de ces éléments.</p>
+        <p class="notice board-review-limit">Les enregistrements formels sont append-only. Les corrections doivent créer une nouvelle revue ; aucune validation humaine ou décision de clôture n’est déclenchée par ces formulaires.</p>
       </section>
       <pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
     </section>

@@ -574,3 +574,32 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Correction DSH :** `process_role_retries` isole les pertes de lease (`ValueError`) par item, journalise `ROLE_RETRY_LEASE_LOST` et continue le lot ; test `test_lease_lost_during_batch_does_not_abort_other_retries` ajouté.
 - **CI GitHub :** résultat sur le HEAD 6e305e5 à vérifier ; ne pas assimiler les résultats CI de commits antérieurs à cette validation.
 - **Prochaine étape :** attendre la CI sur 6e305e5, puis revue finale ; PR #15 à retargeter vers main après intégration de PR #13. Aucun merge sans GO humain.
+
+
+## PHASE-DEV-040 — Persistance formelle FactCheck / RiskReview (IN_PROGRESS)
+
+- **Branche :** `ai/PHASE-DEV-040-board-review-persistence`, issue de `main` après merge DEV-039 (`f3d4f85`).
+- **Livré :** tables SQLite Board dédiées, méthodes append-only de création/lecture, sérialisation des RiskFactor/evidence, validation de confidence FactCheck et unicité des IDs.
+- **Tests ajoutés :** `tests/test_dev040_board_review_persistence.py` — round-trip après réouverture, champs imbriqués, append-only/duplicate ID, borne confidence.
+- **Reste :** endpoints API authentifiés et auditables par rôle, enrichissement API détail, UI séparant données déclarées et revues formelles, tests API/UI et validation CI/DSH.
+- **Fiche :** `docs/DEV/PHASE-DEV-040.md`.
+- **Limite :** aucune revue formelle n'est déclarée validée par la seule présence de données ; aucun GO, merge ou déploiement.
+
+
+### DEV-040 — complément API et UI (2026-12-18)
+- [x] POST FactCheck avec rôle FACT-CHECKER, validation claim/délibération, authentification nœud et audit.
+- [x] POST RiskReview avec rôle RISK OFFICER, validation opinion/délibération, facteurs/preuves, authentification nœud et audit.
+- [x] Formulaires UI et affichage séparé des enregistrements formels.
+- [x] Tests d'intégration ajoutés pour autorisation, refus sans token, liens invalides, persistance et audit.
+- [ ] CI verte sur le HEAD final et validation locale DSH.
+
+- Mission DSH de validation locale/revue technique : `docs/DEV/DSH_HANDOFF_DEV-040.md`.
+
+
+### DEV-040 — validation DSH et correctif API (2026-12-18)
+- **HEAD validé localement :** `5a0fa3e` (branche `ai/PHASE-DEV-040-board-review-persistence`).
+- **Correctif bloquant :** les handlers FactCheck/RiskReview lisent désormais l'identifiant de délibération dans `parts[3]` ; ajout de l'import `sqlite3` pour traiter les conflits d'identifiant.
+- **Validation DSH rapportée sur le HEAD corrigé :** tests ciblés **11 passed** ; suite complète **447 passed** ; `git diff --check` sans erreur (warnings CRLF/LF attendus sous Windows).
+- **Revue rapportée :** persistance append-only et round-trip SQLite, contraintes confidence, RBAC `WRITE_FACT_CHECK` / `WRITE_RISK_REVIEW`, authentification `X-Node-Token`, validation des liens et audit vérifiés.
+- **CI GitHub :** run `50298160174` sur le commit `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` encore IN_PROGRESS au dernier contrôle ; aucun PASS CI déclaré.
+- **Statut :** DEV-040 reste IN_PROGRESS jusqu'à vérification CI et revue/GO humain. PR #16 ouverte, non fusionnée ; `main` inchangée à `f3d4f85`.

@@ -1,3 +1,13 @@
+# Mise à jour opérationnelle — 2026-12-18 — DEV-040
+
+- `main` observée à `f3d4f85ce358f39f0363bbb27ea524b7ba9d83d9` après intégration de DEV-037/038/039.
+- DEV-040 est ouverte sur `ai/PHASE-DEV-040-board-review-persistence`, issue de main.
+- Première tranche implémentée : persistance SQLite append-only de FactCheck/RiskReview dans BoardStore et tests de round-trip/contraintes.
+- API authentifiée, audit, enrichissement des vues et validation restent à faire.
+- Aucun test local exécuté par MAIN-LEAD ; aucun merge, changement de main ou déploiement.
+
+---
+
 # État opérationnel — 2026-12-18 (mise à jour DEV-039)
 
 ## GitHub / intégration
@@ -481,3 +491,21 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
 - **Changements :** `docs/00_BASELINE/` (ROADMAP_COVERAGE nouveau, 6 fichiers mis a jour), `docs/DEV/PHASE-DEV-035.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
+
+## DEV-040 — complément API/UI (2026-12-18)
+- API d'écriture FactCheck/RiskReview ajoutée avec RBAC via matrice existante et token de nœud ; validations de liens vers claim/opinion et audit.
+- Formulaires UI ajoutés ; affichage des enregistrements formels séparé des déclarations.
+- Tests d'intégration ajoutés ; exécution CI du HEAD final en attente.
+- Statut reste IN_PROGRESS ; aucune modification de main ni merge.
+
+- Mission DSH locale préparée : `docs/DEV/DSH_HANDOFF_DEV-040.md` ; rapport de validation attendu.
+
+
+## Mise à jour opérationnelle — DEV-040 corrigé (2026-12-18)
+
+- **Branche :** `ai/PHASE-DEV-040-board-review-persistence` ; PR [#16](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/16), ouverte et non fusionnée.
+- **HEAD :** `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` — correctif des deux handlers d'écriture FactCheck/RiskReview (identifiant lu dans `parts[3]`) et import `sqlite3`.
+- **Validation DSH rapportée sur ce HEAD :** 11 tests ciblés passés ; suite complète **447 passed** ; `git diff --check` sans erreur hors warnings CRLF/LF attendus Windows. La revue rapporte append-only, round-trip SQLite, validations de payload/liens, RBAC, token de nœud et audit.
+- **CI :** run `50298160174` associé au commit corrigé, état **in_progress** au dernier contrôle. Aucun succès CI n'est présumé.
+- **Canonique :** `main` reste `f3d4f85` ; aucun merge ni déploiement.
+- **Prochaine action unique :** attendre la fin de la CI sur le HEAD final, traiter tout échec, puis revue humaine de la PR #16.

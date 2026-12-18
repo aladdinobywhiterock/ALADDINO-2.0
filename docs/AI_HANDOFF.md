@@ -556,3 +556,34 @@ Avant de céder la main, l'agent doit :
 - **CI GitHub :** à vérifier spécifiquement sur le HEAD 6e305e5 ; aucun statut vert n'est présumé.
 - **Intégration précédente :** PR #14 / DEV-038 fusionnée dans la branche DEV-037 au commit 96293eb ; PR #13 agrège désormais DEV-037/038 et reste ouverte. CI agrégée #50284637255 SUCCESS sur le HEAD 96293eb (pytest et contrôle des fichiers).
 - **Prochaine action :** transmettre à DSH pour exécution complète, revue du diff et corrections ; attendre CI, puis retargeter DEV-039 sur main après intégration de PR #13.
+
+
+### 2026-12-18 — PHASE-DEV-040 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), implémentation GitHub directe.
+- **Résumé :** première tranche de persistance formelle des revues Board FactCheck et RiskReview.
+- **Fichiers modifiés :** `src/aladdino/storage/board_store.py`, `tests/test_dev040_board_review_persistence.py`, `docs/DEV/PHASE-DEV-040.md`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Validation exécutée :** inspection statique des modèles `FactCheck`/`RiskReview` et du stockage Board existant ; aucun test Python exécuté par MAIN-LEAD.
+- **Résultat / preuves :** tables dédiées avec index, insertions append-only, lecture déterministe, round-trip des RiskFactor/evidence, contrôles d'identifiant unique et confidence [0,1]. Tests ajoutés mais non encore exécutés.
+- **Commit / PR :** branche `ai/PHASE-DEV-040-board-review-persistence`; commits de la tranche : `b798246` (stockage), `e814fb5` (tests), `65b6553` (fiche), `05716a1` (TASKS), `84c146e` (PROJECT_STATE).
+- **Risques ou points d'attention :** les endpoints authentifiés, l'audit et l'intégration UI ne sont pas encore implémentés ; la phase reste IN_PROGRESS.
+- **Prochaine action recommandée :** compléter l'API avec autorisation par rôle et audit, puis tests d'intégration et CI.
+
+
+### DEV-040 — complément API/UI (2026-12-18)
+- POST FactCheck et RiskReview ajoutés avec les actions/ zones RBAC existantes, vérification du token de nœud, liens vers claim/opinion appartenant à la délibération, validation des payloads et événements d'audit.
+- Formulaires UI ajoutés ; affichage formel distinct des données déclarées dans les opinions.
+- Tests d'intégration ajoutés pour rôle autorisé/refusé, absence de token, persistance, validation des références et audit.
+- MAIN-LEAD n'a pas exécuté les tests localement. CI du HEAD final et rapport DSH restent requis.
+
+- Mission DSH-DEV-040-VALIDATION préparée dans `docs/DEV/DSH_HANDOFF_DEV-040.md` : tests ciblés, suite complète, diff-check et revue RBAC/API/SQLite/UI sur la branche dédiée ; aucun merge.
+
+
+### 2026-12-18 — DEV-040 — IN_PROGRESS (validation DSH et correctif)
+- **Agent / modèle :** DeepSeek Harness + utilisateur ; synchronisation par MAIN-LEAD.
+- **Résumé :** validation locale de DEV-040 et correction de deux erreurs bloquantes dans les handlers POST FactCheck/RiskReview.
+- **Fichiers modifiés par le correctif :** `src/aladdino/api/server.py` ; import `sqlite3` ajouté et `deliberation_id` extrait de `parts[3]` dans les deux handlers.
+- **Validation exécutée (rapport DSH) :** tests ciblés `test_dev040_board_review_api.py`, `test_dev040_board_review_persistence.py` et `test_dev038_board_role_views.py` : **11 passed in 2.84s** ; suite `python -m pytest tests` : **447 passed in 79.75s** ; `git diff --check` sans erreur (warnings CRLF/LF attendus Windows).
+- **Résultat / preuves :** les deux POST renvoient désormais le chemin d'identifiant attendu ; revue DSH rapporte append-only, unicité, round-trip SQLite, bornage de confidence, RBAC/token, validation des liens et audit conformes.
+- **Commit / PR :** `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` (`fix(dev-040): read deliberation_id from path segment 3 for review writes`) poussé sur `ai/PHASE-DEV-040-board-review-persistence` ; PR #16 reste ouverte et non fusionnée.
+- **Risques ou points d'attention :** CI GitHub run `50298160174` encore `in_progress` au dernier contrôle ; le comportement de la fixture `tmp_path` / `nodes.db` est signalé comme dépendant du partage de répertoire dans les tests.
+- **Prochaine action recommandée :** attendre la CI sur le HEAD corrigé ; corriger tout échec sur la même branche. Aucun merge.
