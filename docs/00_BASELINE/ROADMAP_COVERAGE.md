@@ -127,3 +127,12 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 - [ ] Exécution locale DSH et non-régression complète.
 - [ ] CI verte sur le HEAD final de DEV-039.
 - [ ] Revue sécurité/architecture avant merge.
+
+
+## §14 Board — persistance formelle DEV-040 (IN_PROGRESS)
+- [x] Tables SQLite dédiées FactCheck et RiskReview dans BoardStore.
+- [x] API de stockage append-only, lecture ordonnée, identifiants uniques et validation de confidence.
+- [x] Tests de round-trip après redémarrage et contraintes ajoutés (exécution CI/DSH en attente).
+- [ ] Endpoints authentifiés par rôle, audit et validation stricte.
+- [ ] API détail + UI enrichies en distinguant déclarations et revues formelles.
+- [ ] Tests d'autorisation, API/UI et CI verte sur HEAD final.
