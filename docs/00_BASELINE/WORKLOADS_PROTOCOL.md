@@ -61,3 +61,11 @@ Les résultats sont écrits dans `docs/00_BASELINE/METRICS_BASELINE.csv` — une
 - Aucune ouverture de port, aucun appel réseau, aucun secret réel.
 - Aucun changement de configuration locale sans décision HUMAIN dédiée.
 - PHASE0-001 reste `IN_PROGRESS` jusqu'à satisfaction de tous les critères de sortie.
+
+## 9. Fixtures (mise a jour 2026-12-18)
+
+- Fichier : 	ests/fixtures_workloads.json (WL-001, WL-002, WL-003).
+- Script : scripts/measure_workloads.py.
+- Documentation : docs/00_BASELINE/WORKLOADS_FIXTURES.md.
+- WL-004, WL-005 : NOT_MEASURABLE sous §2 (necessitent un endpoint modele).
+- Aucune mesure executee ; aucune ligne WL dans METRICS_BASELINE.csv.

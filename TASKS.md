@@ -729,3 +729,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Q-06 FERMEE (DEC-0022) : sources OFFLINE ONLY en Phase 0 ; ToS/licences/quotas reportes a une phase ulterieure.
 - WL-001 a WL-005 : mesures autorisees sur entrees synthetiques figees (docs/00_BASELINE/WORKLOADS_PROTOCOL.md).
 - Audits preliminaires secrets + bind serveur : REPORTED, annexes du DRAFT MAIN-AUDIT.
+
+## Fixtures WL-001..WL-003 - 2026-12-18
+
+- 	ests/fixtures_workloads.json + scripts/measure_workloads.py + 	ests/test_phase0_wl_fixtures.py.
+- Documentation : docs/00_BASELINE/WORKLOADS_FIXTURES.md.
+- WL-001/002 partiels, WL-003 complet. WL-004/005 NOT_MEASURABLE sous §2.
+- Mesures : aucune executee (NOT_MEASURED).

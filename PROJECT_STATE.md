@@ -648,3 +648,9 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - WL-001..005 : protocole de mesure approuve (docs/00_BASELINE/WORKLOADS_PROTOCOL.md).
 - Audits preliminaires (secrets, bind serveur) : REPORTED, annexes du DRAFT MAIN-AUDIT.
 - PHASE0-001 reste IN_PROGRESS ; Phase 1 bloquee ; LINK non active.
+
+## Fixtures WL-001..WL-003 - 2026-12-18
+
+- Fixtures + script + test crees (docs/00_BASELINE/WORKLOADS_FIXTURES.md).
+- WL-004/005 NOT_MEASURABLE sous protocole §2.
+- Mesures non executees.

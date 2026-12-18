@@ -739,3 +739,9 @@ Avant de céder la main, l'agent doit :
 - **Validation :** document uniquement ; aucun test execute.
 - **Commit / PR :** branche $branch ; PR a ouvrir.
 - **Prochaine action :** endossement MAIN-AUDIT du DRAFT (annexes A et B incluses) ; DeepSeekHarness matrice signee.
+
+### 2026-12-18 - PHASE0-001 - fixtures WL-001..WL-003
+- **Resume :** fixtures synthetiques figees creees + script de mesure local + test de validation.
+- **Validation :** 3 nouveaux tests (fixtures parsent) ; suite attendue 478 -> 481 passed.
+- **WL-004/005 :** NOT_MEASURABLE sous protocole §2 (necessitent un endpoint modele). Decision HUMAIN requise pour amendement (DEC-0023).
+- **Prochaine action :** executer python scripts/measure_workloads.py localement ; coller la sortie ; ajouter les lignes a METRICS_BASELINE.csv.
