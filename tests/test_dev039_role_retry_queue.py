@@ -88,7 +88,7 @@ def test_role_retry_uses_bounded_exponential_backoff_and_exhausts(app):
 
     first = app.store.claim_due_role_retries(limit=1)
     assert len(first) == 1
-    pending = app.store.finish_role_retry(task.task_id, error="still unavailable")
+    pending = app.store.finish_role_retry(task.task_id, lease_token=first[0]["lease_token"], error="still unavailable")
     assert pending["status"] == "PENDING"
     assert pending["attempts"] == 1
     assert pending["next_attempt_at"] > "2000-01-01T00:00:00Z"
@@ -96,7 +96,7 @@ def test_role_retry_uses_bounded_exponential_backoff_and_exhausts(app):
     _make_due(app, task.task_id)
     second = app.store.claim_due_role_retries(limit=1)
     assert len(second) == 1
-    exhausted = app.store.finish_role_retry(task.task_id, error="still unavailable")
+    exhausted = app.store.finish_role_retry(task.task_id, lease_token=second[0]["lease_token"], error="still unavailable")
     assert exhausted["status"] == "EXHAUSTED"
     assert exhausted["attempts"] == 2
     assert app.store.claim_due_role_retries(limit=1) == []
@@ -123,6 +123,31 @@ def test_retry_claim_is_atomic_and_idempotent(app):
     assert len(results) == 1
     assert results[0]["task_id"] == task.task_id
     assert results[0]["attempts"] == 1
+
+
+def test_expired_retry_lease_can_be_reclaimed_but_stale_worker_cannot_finish(app):
+    task = _task(app)
+    app.store.enqueue_role_retry(task.task_id, "no role")
+    _make_due(app, task.task_id)
+    first = app.store.claim_due_role_retries(limit=1, lease_seconds=30)
+    assert len(first) == 1
+    old_token = first[0]["lease_token"]
+
+    with app.store._conn:
+        app.store._conn.execute(
+            "UPDATE role_retry_queue SET lease_until='2000-01-01T00:00:00Z' WHERE task_id=?",
+            (task.task_id,),
+        )
+    second = app.store.claim_due_role_retries(limit=1, lease_seconds=30)
+    assert len(second) == 1
+    assert second[0]["lease_token"] != old_token
+    with pytest.raises(ValueError, match="Lease"):
+        app.store.finish_role_retry(task.task_id, lease_token=old_token, error="stale")
+    finished = app.store.finish_role_retry(
+        task.task_id, lease_token=second[0]["lease_token"], error="still unavailable",
+    )
+    assert finished["status"] == "PENDING"
+    assert finished["attempts"] == 2
 
 
 def test_role_retry_queue_survives_store_reopen(tmp_path):
