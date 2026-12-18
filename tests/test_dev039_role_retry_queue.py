@@ -163,9 +163,11 @@ def test_role_retry_api_lists_queue_and_protects_processing(app):
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with pytest.raises(urllib.error.HTTPError) as error:
-            urllib.request.urlopen(request, timeout=5)
-        assert error.value.code == 409 or error.value.code == 403
+        with urllib.request.urlopen(request, timeout=5) as response:
+            processed = json.loads(response.read())
+        assert response.status == 200
+        assert processed["processed"] == 0  # backoff not yet elapsed
+        assert app.store.list_role_retries()[0]["status"] == "PENDING"
     finally:
         server.shutdown()
         server.server_close()
