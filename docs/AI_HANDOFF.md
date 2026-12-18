@@ -567,3 +567,10 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-040-board-review-persistence`; commits de la tranche : `b798246` (stockage), `e814fb5` (tests), `65b6553` (fiche), `05716a1` (TASKS), `84c146e` (PROJECT_STATE).
 - **Risques ou points d'attention :** les endpoints authentifiés, l'audit et l'intégration UI ne sont pas encore implémentés ; la phase reste IN_PROGRESS.
 - **Prochaine action recommandée :** compléter l'API avec autorisation par rôle et audit, puis tests d'intégration et CI.
+
+
+### DEV-040 — complément API/UI (2026-12-18)
+- POST FactCheck et RiskReview ajoutés avec les actions/ zones RBAC existantes, vérification du token de nœud, liens vers claim/opinion appartenant à la délibération, validation des payloads et événements d'audit.
+- Formulaires UI ajoutés ; affichage formel distinct des données déclarées dans les opinions.
+- Tests d'intégration ajoutés pour rôle autorisé/refusé, absence de token, persistance, validation des références et audit.
+- MAIN-LEAD n'a pas exécuté les tests localement. CI du HEAD final et rapport DSH restent requis.
