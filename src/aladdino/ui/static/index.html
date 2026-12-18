@@ -268,7 +268,36 @@
           <button class="btn primary small" id="op-create">Créer</button>
           <button class="btn small" id="board-seed">Charger démo Board</button>
         </div>
-      </div><pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
+      </div>
+      <section class="board-review-workbench">
+        <div class="pagehead">
+          <div><h3>Revues spécialisées — consultation et traçabilité</h3>
+            <p class="notice">Les trois vues ci-dessous sont en lecture seule. Elles affichent les éléments réellement enregistrés, sans créer ni valider de revue.</p>
+          </div>
+        </div>
+        <div class="card board-review-controls">
+          <label for="board-review-deliberation">Délibération</label>
+          <select id="board-review-deliberation"><option value="">Sélectionner une délibération…</option></select>
+          <button class="btn primary small" id="board-review-load" type="button">Charger les revues</button>
+        </div>
+        <div id="board-review-status" class="notice" role="status" aria-live="polite">Sélectionnez une délibération.</div>
+        <div class="board-review-grid">
+          <article class="card">
+            <h3>Red Team</h3><p class="notice">Contre-arguments, challenges et résolutions.</p>
+            <div id="board-review-red-team"></div>
+          </article>
+          <article class="card">
+            <h3>Fact-Checker</h3><p class="notice">Assertions, sources et statut des preuves.</p>
+            <div id="board-review-fact-check"></div>
+          </article>
+          <article class="card">
+            <h3>Risk Officer</h3><p class="notice">Facteurs de risque et mesures d'atténuation.</p>
+            <div id="board-review-risk"></div>
+          </article>
+        </div>
+        <p class="notice board-review-limit">Limite actuelle du modèle : les challenges Red Team sont persistés avec reviewer/résolution. Les assertions sont visibles avec leur statut de preuve. Les objets FactCheck et RiskReview formels ne sont pas encore persistés ; aucune revue formelle n'est donc inférée à partir de ces éléments.</p>
+      </section>
+      <pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
     </section>
     <section id="screen-go" class="screen">
       <div class="pagehead"><h2>GO humain</h2></div>
