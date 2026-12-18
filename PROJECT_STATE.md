@@ -1,6 +1,6 @@
 # ALADDINO 2.0 — État courant du projet
 
-> Synthèse actualisée le 2026-12-18 après DEV-036. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
+> Synthèse actualisée le 2026-12-18 pendant DEV-037. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
 
 ## État Git vérifié
 - Dépôt : `aladdinobywhiterock/ALADDINO-2.0`.
@@ -23,10 +23,10 @@
 
 ## Tâche active
 - DEV-037 — Console Operations & Audit (UI principalement, lecture seule).
-- Statut : IN_PROGRESS — cadrage enregistré, implémentation locale à déléguer.
+- Statut : IN_PROGRESS — implémentation sur GitHub réalisée ; CI GitHub en attente.
 - Branche : `ai/PHASE-DEV-037-operations-audit-ui`.
 - Fiche : `docs/DEV/PHASE-DEV-037.md`.
-- Objectif : exposer les informations opérationnelles et le journal d'audit dans une vue dédiée, avec filtres, pagination, détails expurgés et liens vers les objets métier, sans ajouter de pouvoir d'exécution ou de validation.
+- Réalisation : vues Operations et Audit read-only ajoutées ; API d'audit paginée/filtrée (limite 100, offset borné, tri stable), détails JSON expurgés côté serveur ; tests DEV-037 ajoutés. Aucun test local exécuté par MAIN-LEAD ; CI à obtenir sur PR.
 
 ## Séquencement proposé
 1. DEV-037 : console Operations & Audit (lecture seule).
