@@ -621,3 +621,210 @@
     bind();
   }
 })();
+
+/* --- DEV-037: Operations and audit console --- */
+(function () {
+  "use strict";
+  var auditOffset = 0;
+  var auditLimit = 50;
+  var auditTotal = 0;
+  var auditBusy = false;
+
+  function node(tag, className, value) {
+    var item = document.createElement(tag);
+    if (className) item.className = className;
+    if (value !== undefined && value !== null) item.textContent = String(value);
+    return item;
+  }
+
+  function cell(row, value) {
+    row.appendChild(node("td", "", value === undefined || value === null || value === "" ? "—" : value));
+  }
+
+  async function getJSON(url) {
+    var response = await fetch(url, { headers: { "Accept": "application/json" } });
+    var payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    return payload;
+  }
+
+  function showState(id, message, isError) {
+    var target = document.getElementById(id);
+    target.textContent = message;
+    target.classList.toggle("audit-error", !!isError);
+  }
+
+  function renderMetric(label, value) {
+    var card = node("div", "card");
+    card.appendChild(node("div", "subtitle", label));
+    card.appendChild(node("h3", "", value));
+    return card;
+  }
+
+  function renderSimpleList(id, headings, rows, emptyMessage) {
+    var box = document.getElementById(id);
+    box.replaceChildren();
+    if (!rows.length) {
+      box.appendChild(node("p", "notice", emptyMessage));
+      return;
+    }
+    var table = node("table");
+    var thead = node("thead");
+    var header = node("tr");
+    headings.forEach(function (heading) { header.appendChild(node("th", "", heading)); });
+    thead.appendChild(header);
+    table.appendChild(thead);
+    var tbody = node("tbody");
+    rows.forEach(function (values) {
+      var row = node("tr");
+      values.forEach(function (value) { cell(row, value); });
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
+  async function loadOperations() {
+    showState("operations-state", "Actualisation des données…", false);
+    try {
+      var results = await Promise.all([
+        getJSON("/api/health"), getJSON("/api/dashboard"), getJSON("/api/agents"),
+        getJSON("/api/tasks"), getJSON("/api/executions?limit=100"),
+        getJSON("/api/errors"), getJSON("/api/approvals")
+      ]);
+      var health = results[0], dash = results[1], agents = results[2].agents || [];
+      var tasks = results[3].tasks || [], executions = results[4].executions || [];
+      var errors = results[5].errors || [], approvals = results[6].approvals || [];
+      var metrics = document.getElementById("operations-metrics");
+      metrics.replaceChildren();
+      [
+        ["API", health.status === "ok" ? "Disponible" : "Inconnue"],
+        ["Agents disponibles", dash.agents_available + " / " + dash.agents_total],
+        ["Tâches actives", tasks.filter(function (t) { return ["TODO", "IN_PROGRESS", "BLOCKED"].includes(t.status); }).length],
+        ["Exécutions consultées", executions.length],
+        ["Erreurs", errors.length],
+        ["Validations en attente", dash.approvals_pending]
+      ].forEach(function (metric) { metrics.appendChild(renderMetric(metric[0], metric[1])); });
+
+      renderSimpleList("operations-agents", ["Agent", "Rôle", "État", "Modèle"],
+        agents.map(function (a) { return [a.name + " (" + a.agent_id + ")", a.role, a.status, a.model_id || "—"]; }),
+        "Aucun agent enregistré.");
+      renderSimpleList("operations-tasks", ["Statut", "Nombre"],
+        Object.keys(dash.tasks_by_status || {}).sort().map(function (key) {
+          return [key, dash.tasks_by_status[key]];
+        }), "Aucune tâche.");
+      renderSimpleList("operations-registry", ["Opération"],
+        (dash.registered_operations || []).map(function (op) { return [op]; }),
+        "Aucune opération enregistrée.");
+      renderSimpleList("operations-errors", ["Source", "Identifiant", "Statut", "Horodatage"],
+        errors.slice(0, 8).map(function (e) { return [e.source, e.id, e.status, e.timestamp]; }),
+        "Aucune erreur active.");
+      renderSimpleList("operations-approvals", ["Validation", "Action", "Statut"],
+        approvals.filter(function (a) { return a.status === "PENDING"; }).map(function (a) {
+          return [a.approval_id, a.action_type, a.status];
+        }), "Aucune validation en attente.");
+      showState("operations-state", "Données actualisées. Vue strictement consultative.", false);
+    } catch (error) {
+      showState("operations-state", "Impossible de charger la console : " + error.message, true);
+    }
+  }
+
+  function auditQuery() {
+    var params = new URLSearchParams();
+    params.set("limit", String(auditLimit));
+    params.set("offset", String(auditOffset));
+    [
+      ["operation_id", "audit-operation"],
+      ["outcome", "audit-outcome"],
+      ["role", "audit-role"],
+      ["target", "audit-target"]
+    ].forEach(function (pair) {
+      var value = document.getElementById(pair[1]).value.trim();
+      if (value) params.set(pair[0], value);
+    });
+    [["since", "audit-since"], ["until", "audit-until"]].forEach(function (pair) {
+      var value = document.getElementById(pair[1]).value;
+      if (value) params.set(pair[0], new Date(value).toISOString());
+    });
+    return params.toString();
+  }
+
+  function renderAudit(items) {
+    var box = document.getElementById("audit-results");
+    box.replaceChildren();
+    if (!items.length) {
+      box.appendChild(node("p", "notice", "Aucun événement ne correspond aux filtres."));
+      return;
+    }
+    var table = node("table", "audit-table");
+    var thead = node("thead"), header = node("tr");
+    ["Date UTC", "Opération", "Rôle", "Résultat", "Cible", "Détail"].forEach(function (label) {
+      header.appendChild(node("th", "", label));
+    });
+    thead.appendChild(header); table.appendChild(thead);
+    var tbody = node("tbody");
+    items.forEach(function (event) {
+      var row = node("tr");
+      cell(row, event.ts); cell(row, event.operation_id); cell(row, event.role);
+      cell(row, event.outcome); cell(row, event.target);
+      var detailCell = node("td");
+      var details = node("details");
+      var summary = node("summary", "", "Afficher");
+      var pre = node("pre", "audit-detail", JSON.stringify(event.detail, null, 2));
+      details.appendChild(summary); details.appendChild(pre); detailCell.appendChild(details);
+      row.appendChild(detailCell); tbody.appendChild(row);
+    });
+    table.appendChild(tbody); box.appendChild(table);
+  }
+
+  async function loadAudit() {
+    if (auditBusy) return;
+    auditBusy = true;
+    showState("audit-state", "Chargement du journal…", false);
+    try {
+      var result = await getJSON("/api/audit?" + auditQuery());
+      auditTotal = result.total || 0;
+      renderAudit(result.items || []);
+      var page = Math.floor(auditOffset / auditLimit) + 1;
+      var pages = Math.max(1, Math.ceil(auditTotal / auditLimit));
+      document.getElementById("audit-page").textContent =
+        "Page " + page + " / " + pages + " — " + auditTotal + " événement(s)";
+      document.getElementById("audit-prev").disabled = auditOffset <= 0;
+      document.getElementById("audit-next").disabled = !result.has_more;
+      showState("audit-state", "Journal chargé. Les champs sensibles sont expurgés par le serveur.", false);
+    } catch (error) {
+      showState("audit-state", "Erreur de lecture du journal : " + error.message, true);
+      document.getElementById("audit-results").replaceChildren();
+      document.getElementById("audit-prev").disabled = true;
+      document.getElementById("audit-next").disabled = true;
+    } finally {
+      auditBusy = false;
+    }
+  }
+
+  function bind() {
+    document.getElementById("operations-refresh").addEventListener("click", loadOperations);
+    document.getElementById("audit-refresh").addEventListener("click", loadAudit);
+    document.getElementById("audit-filter-form").addEventListener("submit", function (event) {
+      event.preventDefault(); auditOffset = 0; loadAudit();
+    });
+    document.getElementById("audit-reset").addEventListener("click", function () {
+      document.getElementById("audit-filter-form").reset(); auditOffset = 0; loadAudit();
+    });
+    document.getElementById("audit-prev").addEventListener("click", function () {
+      auditOffset = Math.max(0, auditOffset - auditLimit); loadAudit();
+    });
+    document.getElementById("audit-next").addEventListener("click", function () {
+      if (auditOffset + auditLimit < auditTotal) { auditOffset += auditLimit; loadAudit(); }
+    });
+    document.querySelectorAll('#nav-tabs [data-screen="operations"]').forEach(function (tab) {
+      tab.addEventListener("click", loadOperations);
+    });
+    document.querySelectorAll('#nav-tabs [data-screen="audit"]').forEach(function (tab) {
+      tab.addEventListener("click", function () { auditOffset = 0; loadAudit(); });
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
