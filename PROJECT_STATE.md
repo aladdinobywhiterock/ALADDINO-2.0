@@ -546,3 +546,14 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - **État des preuves :** fichiers et enums existants inspectés via GitHub. Pas d'exécution locale des tests par MAIN-LEAD ; CI non validée sur ce HEAD.
 - **Garde-fous :** aucune migration ni modification runtime ; aucun socket/port, certificat réel, secret réel, fallback HTTP/token ou déploiement. Q-03=A et Q-05=A autorisent le cadrage et les tests locaux simulés seulement.
 - **Prochaine action :** revue MAIN-AUDIT/HUMAIN des choix de sécurité PROPOSED. Aucun contrat TLS, test socket ou transport connecté ne démarre avant validation explicite.
+
+## PHASE0-007 — Contrats purs HELLO/CAPABILITIES (2026-12-18)
+
+- **Statut :** implémentation initiale livrée sur branche dédiée ai/PHASE0-007-link-handshake-contracts, PR en préparation vers PHASE0-006.
+- **Base :** spécification PHASE0-006 amendée, HEAD fecb29ea10e8f0fd59992d90c674066e14fc8fe1.
+- **Code :** src/aladdino/protocol/handshake.py.
+- **Tests :** tests/test_phase0_007_link_handshake.py.
+- **Contrats :** validation stricte de HELLO/CAPABILITIES et bornes documentées ; fonctions pures sans I/O.
+- **Preuve :** fichiers publiés sur la branche GitHub ; aucun résultat de test local revendiqué.
+- **Garde-fous :** pas de TLS/socket, certificat, registre, persistance anti-rejeu, ACL, activation LINK ou changement de main.
+- **Suite :** attendre CI/revue de cette tranche ; tout développement transport nécessite une autorisation distincte.
