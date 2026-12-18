@@ -119,11 +119,11 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 
 ## §13 File de reprise ROLE_UNAVAILABLE — DEV-039 (IN_PROGRESS)
-- [x] Migration SQLite v4 : file persistante, unicité par tâche et états terminaux.
+- [x] Migrations SQLite v4/v5 : file persistante, unicité par tâche, états terminaux et leases de worker.
 - [x] Enqueue idempotent lors de l'absence d'agent disponible pour le rôle demandé.
-- [x] Claim atomique des retries échus, backoff exponentiel borné et budget de tentatives.
+- [x] Claim atomique des retries échus, lease + token de fencing, reprise des leases expirés, backoff exponentiel borné et budget de tentatives.
 - [x] Audit de l'enqueue et du traitement.
-- [x] GET de consultation et POST de traitement protégée par le middleware de nœud/rôle.
+- [x] GET de consultation et POST de traitement protégée par le middleware de nœud/rôle + confirmation explicite.
 - [ ] Exécution locale DSH et non-régression complète.
 - [ ] CI verte sur le HEAD final de DEV-039.
 - [ ] Revue sécurité/architecture avant merge.
