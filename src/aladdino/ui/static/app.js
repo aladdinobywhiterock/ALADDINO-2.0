@@ -921,6 +921,13 @@
     table("board-review-fact-check",
       ["Analyste", "Référence", "Assertion / contre-preuve", "Source déclarée", "Statut preuve"],
       claims, "Aucune assertion ou contre-preuve structurée enregistrée.");
+    (payload.fact_checks || []).forEach(function (item) {
+      claims.push(["FactCheck formel", item.claim_id, item.fact_check_id,
+        item.primary_source + " | " + item.evidence_ref, item.status]);
+    });
+    table("board-review-fact-check",
+      ["Analyste / type", "Référence", "Assertion / ID", "Source / preuve", "Statut"],
+      claims, "Aucune assertion ni revue FactCheck enregistrée.");
 
     var risks = [];
     opinions.forEach(function (opinion) {
@@ -933,9 +940,15 @@
           condition.threshold || "—", condition.description, condition.deadline || "—"]);
       });
     });
+    (payload.risk_reviews || []).forEach(function (review) {
+      (review.factors || []).forEach(function (factor) {
+        risks.push(["RiskReview formel", review.opinion_id, factor.name, factor.severity,
+          factor.description, factor.mitigation || review.risk_review_id]);
+      });
+    });
     table("board-review-risk",
-      ["Analyste", "Opinion", "Facteur", "Niveau / seuil", "Description", "Mitigation / échéance"],
-      risks, "Aucun facteur de risque ni condition d'invalidation structuré.");
+      ["Analyste / type", "Opinion", "Facteur", "Niveau / seuil", "Description", "Mitigation / échéance"],
+      risks, "Aucun facteur de risque ni RiskReview formel enregistré.");
 
     var trace = payload.review_traceability || {};
     status(
@@ -960,6 +973,58 @@
       api("/api/deliberations/" + encodeURIComponent(id))
         .then(render)
         .catch(function (error) { status("Lecture impossible : " + error.message, true); });
+    });
+    function submitReview(kind, payload) {
+      var id = select.value;
+      var token = (document.getElementById("node-token") || {}).value || "";
+      if (!id) { status("Sélectionnez une délibération.", true); return; }
+      if (!token) { status("Token de nœud requis.", true); return; }
+      fetch("/api/deliberations/" + encodeURIComponent(id) + "/" + kind, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-Node-Token": token},
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+          return data;
+        });
+      }).then(function () {
+        status(kind === "fact-checks" ? "FactCheck enregistré." : "RiskReview enregistré.", false);
+        return api("/api/deliberations/" + encodeURIComponent(id));
+      }).then(render).catch(function (error) {
+        status("Écriture refusée : " + error.message, true);
+      });
+    }
+    var fcButton = document.getElementById("fc-submit");
+    if (fcButton) fcButton.addEventListener("click", function () {
+      var confidenceRaw = document.getElementById("fc-confidence").value;
+      var payload = {
+        fact_check_id: document.getElementById("fc-id").value.trim(),
+        claim_id: document.getElementById("fc-claim").value.trim(),
+        status: document.getElementById("fc-status").value,
+        primary_source: document.getElementById("fc-source").value.trim(),
+        accessed_at: document.getElementById("fc-accessed").value.trim(),
+        evidence_ref: document.getElementById("fc-evidence").value.trim()
+      };
+      if (confidenceRaw !== "") payload.confidence = Number(confidenceRaw);
+      submitReview("fact-checks", payload);
+    });
+    var rrButton = document.getElementById("rr-submit");
+    if (rrButton) rrButton.addEventListener("click", function () {
+      var evidence = document.getElementById("rr-evidence").value.trim();
+      submitReview("risk-reviews", {
+        risk_review_id: document.getElementById("rr-id").value.trim(),
+        opinion_id: document.getElementById("rr-opinion").value.trim(),
+        severity: document.getElementById("rr-severity").value,
+        rule: document.getElementById("rr-rule").value.trim(),
+        factors: [{
+          name: document.getElementById("rr-factor").value.trim(),
+          severity: document.getElementById("rr-severity").value,
+          description: document.getElementById("rr-description").value.trim(),
+          mitigation: document.getElementById("rr-mitigation").value.trim()
+        }],
+        evidence: evidence ? [evidence] : []
+      });
     });
     select.addEventListener("change", function () {
       ["board-review-red-team", "board-review-fact-check", "board-review-risk"].forEach(function (id) {
