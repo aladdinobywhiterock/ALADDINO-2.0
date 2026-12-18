@@ -101,8 +101,7 @@ def test_hello_requires_timezone_aware_timestamps():
 
 
 def test_hello_enforces_maximum_size():
-    oversized = _hello(node_id="n" * 64)
-    oversized["padding"] = "x" * HELLO_MAX_BYTES
+    oversized = _hello(issued_at="x" * HELLO_MAX_BYTES)
     with pytest.raises(LinkHandshakeError):
         HelloContract.from_dict(oversized, now=NOW)
 
@@ -154,7 +153,6 @@ def test_capabilities_rejects_unknown_fields():
 
 
 def test_capabilities_enforces_maximum_size():
-    oversized = _capabilities(features=["a" * 64])
-    oversized["padding"] = "x" * CAPABILITIES_MAX_BYTES
+    oversized = _capabilities(issued_at="x" * CAPABILITIES_MAX_BYTES)
     with pytest.raises(LinkHandshakeError):
         CapabilitiesContract.from_dict(oversized, now=NOW)
