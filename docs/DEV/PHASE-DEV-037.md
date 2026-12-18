@@ -1,8 +1,9 @@
 # PHASE-DEV-037 — Console Operations & Audit
 
-**Statut :** IN_PROGRESS — cadrage prêt, implémentation locale à déléguer  
+**Statut :** IN_PROGRESS — implémentation GitHub publiée, validation CI en attente  
 **Branche :** `ai/PHASE-DEV-037-operations-audit-ui`  
-**Base :** merge DEV-036 / PR #12, `f658e160fe91e9c6082929672c1daf07274c6afe`
+**Base :** merge DEV-036 / PR #12, `f658e160fe91e9c6082929672c1daf07274c6afe`  
+**PR :** [#13 — Console Operations & Audit](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13)
 
 ## 1. Constat vérifié
 
@@ -107,3 +108,13 @@ Fournir uniquement :
 - état du working tree ;
 - confirmation aucune fusion, aucun changement main, aucun déploiement.
 
+
+
+## 8. Implémentation publiée — 2026-12-18
+
+- Vue Operations read-only : état API, agents, tâches par statut, exécutions consultées, erreurs, validations en attente et opérations enregistrées.
+- Vue Audit : filtres opération/résultat/rôle/cible/période, pagination de 50 éléments, détails repliables.
+- API : limite stricte 1–100, offset 0–10000, validation ISO avec fuseau, tri stable `ts DESC, event_id DESC`, total et indicateur `has_more`.
+- Sécurité : SQL paramétré, parsing JSON défensif, expurgation serveur des clés sensibles et des valeurs Bearer, rendu DOM par `textContent`, CSP inchangée, aucune action mutative.
+- Tests ajoutés : filtres, cible exacte, pagination/ordre stable, expurgation, JSON malformé, bornes de paramètres et présence des vues UI.
+- **Validation :** aucun test local exécuté par MAIN-LEAD ; tests DEV-037 et suite complète en attente de CI GitHub sur la PR #13.
