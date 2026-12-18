@@ -213,6 +213,10 @@ def _opinion_from_dict(d: dict) -> Opinion:
         Forecast,
         ForecastIssue,
         KeyClaim,
+        CounterEvidence,
+        InvalidationCondition,
+        RiskFactor,
+        ChallengeSeverity,
         Opinion,
         Stance,
     )
@@ -246,6 +250,27 @@ def _opinion_from_dict(d: dict) -> Opinion:
         thesis=d["thesis"],
         forecast=forecast,
         key_claims=claims,
+        counter_evidence=tuple(
+            CounterEvidence(
+                text=item["text"], source=item["source"], impact=item.get("impact", ""),
+                evidence_status=EvidenceStatus(item.get("evidence_status", "UNVERIFIED")),
+            )
+            for item in d.get("counter_evidence", ())
+        ),
+        invalidation_conditions=tuple(
+            InvalidationCondition(
+                description=item["description"], threshold=item.get("threshold"),
+                deadline=item.get("deadline"),
+            )
+            for item in d.get("invalidation_conditions", ())
+        ),
+        risk_factors=tuple(
+            RiskFactor(
+                name=item["name"], severity=ChallengeSeverity(item["severity"]),
+                description=item["description"], mitigation=item.get("mitigation"),
+            )
+            for item in d.get("risk_factors", ())
+        ),
         confidence=d.get("confidence"),
         independence_attestation=d.get("independence_attestation", False),
         created_at=d["created_at"],

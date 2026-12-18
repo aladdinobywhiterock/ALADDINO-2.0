@@ -528,3 +528,23 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Garde-fous :** pas de modification de `main`, pas de merge, pas de déploiement, pas de nouvel endpoint mutatif, pas de secret dans navigateur/URL/log/export. Ne pas changer le modèle d'authentification sans phase dédiée.
 - **Validation MAIN-LEAD :** inspection GitHub de `server.py`, `index.html`, `app.js`, `audit_journal.py`, `ROADMAP_COVERAGE.md` à partir de `f658e16`. Aucun test local exécuté par MAIN-LEAD.
 - **Dépendances :** pas de décision Q-03/Q-05 pour une console locale read-only ; les données réelles disponibles restent limitées au backend actuel.
+
+
+## Développement contrôlé — PHASE-DEV-038
+
+### [ ] PHASE-DEV-038 — Board Red Team / Fact-Checker / Risk Officer
+- **Statut :** IN_PROGRESS — implémentation sur branche GitHub dédiée, CI en attente.
+- **Branche :** `ai/PHASE-DEV-038-board-role-views`.
+- **Base :** branche DEV-037 / [PR #13](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13) (empilement explicite ; PR #13 non fusionnée).\n- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037.
+- **Objectif :** vues read-only spécialisées pour challenges Red Team, assertions/preuves Fact-Checker et facteurs de risque Risk Officer.
+- **Livré sur branche :**
+  - [x] Sérialiser et restaurer contre-preuves, conditions d'invalidation et facteurs de risque dans les opinions.
+  - [x] Exposer opinions/challenges structurés dans `GET /api/deliberations/<id>`.
+  - [x] Exposer la couverture réelle et signaler explicitement l'absence de persistance formelle FactCheck/RiskReview.
+  - [x] Ajouter les trois panneaux de revue spécialisés, en lecture seule.
+  - [x] Rendu DOM sûr via `textContent`, sans injection HTML.
+  - [x] Ajouter tests API, round-trip SQLite et présence UI.
+  - [ ] Exécuter les tests DEV-038 et la suite complète ; vérifier CI GitHub.
+- **Limite explicite :** les objets FactCheck/RiskReview formels ne sont pas encore persistés. Ne pas présenter les claims/risk factors déclarés comme des validations indépendantes.
+- **Dépendance de merge :** DEV-037 / PR #13 doit être intégrée avant cette branche empilée. Aucun merge ou changement de `main` sans GO humain.
+- **Fiche :** `docs/DEV/PHASE-DEV-038.md`.

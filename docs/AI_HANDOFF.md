@@ -531,3 +531,14 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-037-operations-audit-ui` ; PR #13 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13 ; HEAD initial PR `cddfdde7b19bd7223ce87d22fb053bed02f6ffb1`.
 - **Risques ou points d'attention :** la suite complète et les tests DEV-037 doivent être exécutés par la CI GitHub ; l'environnement local n'a pas été utilisé. L'expurgation par nom de champ ne peut pas détecter une valeur secrète arbitrairement incorporée dans un champ métier non sensible.
 - **Prochaine action recommandée :** vérifier les jobs CI de la PR #13, corriger toute régression et ne clôturer DEV-037 qu'après validation.
+
+
+### 2026-12-18 — PHASE-DEV-038 — IN_PROGRESS (implémentation GitHub)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Base / branche :** branche `ai/PHASE-DEV-038-board-role-views`, empilée sur `ai/PHASE-DEV-037-operations-audit-ui` (PR #13 ouverte, validée CI, non fusionnée).
+- **Résumé :** panneaux read-only Red Team, Fact-Checker et Risk Officer ; enrichissement du détail de délibération ; sérialisation/restauration SQLite des contre-preuves, conditions d'invalidation et facteurs de risque.
+- **Fichiers modifiés :** `src/aladdino/domain/board.py`, `src/aladdino/storage/board_store.py`, `src/aladdino/api/server.py`, `src/aladdino/ui/static/index.html`, `src/aladdino/ui/static/app.js`, `src/aladdino/ui/static/styles.css`, `tests/test_dev038_board_role_views.py`, `docs/DEV/PHASE-DEV-038.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation :** aucun test local exécuté par MAIN-LEAD ; tests DEV-038 ajoutés, CI en attente.
+- **Limites / risques :** les challenges Red Team sont persistés ; les claims/preuves et facteurs de risque sont portés par les opinions. Les objets FactCheck/RiskReview formels ne sont pas encore persistés ; la UI le signale explicitement et ne les invente pas.
+- **Garde-fous :** aucun endpoint mutatif ajouté, aucun changement main, aucun merge, aucun déploiement.
+- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037. Run CI #51 en cours à l'ouverture.\n- **Prochaine action :** vérifier la CI, corriger les régressions et attendre l'intégration humaine de DEV-037 avant tout merge de DEV-038.

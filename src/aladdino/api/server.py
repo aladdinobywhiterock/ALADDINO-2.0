@@ -425,6 +425,34 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                 "deliberation_id": delib_id,
                 "opinion_count": len(opinions),
                 "challenge_count": len(challenges),
+                "opinions": [o.to_dict() for o in opinions],
+                "challenges": [
+                    {
+                        "challenge_id": c.challenge_id,
+                        "opinion_id": c.opinion_id,
+                        "attack_family": c.attack_family,
+                        "severity": c.severity.value,
+                        "justification": c.justification,
+                        "evidence": list(c.evidence),
+                        "status": c.status,
+                        "reviewer": c.reviewer,
+                        "resolution": c.resolution,
+                    }
+                    for c in challenges
+                ],
+                "review_traceability": {
+                    "red_team": {"records": len(challenges), "source": "challenges"},
+                    "fact_checker": {
+                        "claims": sum(len(o.key_claims) for o in opinions),
+                        "source": "opinion.key_claims",
+                        "fact_check_records_persisted": False,
+                    },
+                    "risk_officer": {
+                        "factors": sum(len(o.risk_factors) for o in opinions),
+                        "source": "opinion.risk_factors",
+                        "risk_review_records_persisted": False,
+                    },
+                },
                 "synthesis": {
                     "synthesis_id": synthesis.synthesis_id,
                     "status": synthesis.status.value,
@@ -459,7 +487,10 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             ok, _role, _mode = self._require_node_auth(Action.WRITE_OPINION, Zone.STAGING_BOARD)
             if not ok:
                 return
-            from aladdino.domain.board import Conviction, Forecast, ForecastIssue, Opinion, Stance
+            from aladdino.domain.board import (
+                Conviction, Forecast, ForecastIssue, Opinion, Stance, EvidenceStatus,
+                KeyClaim, CounterEvidence, InvalidationCondition, RiskFactor, ChallengeSeverity,
+            )
             fc_raw = body.get("forecast")
             forecast = None
             if fc_raw:
@@ -479,6 +510,34 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                 conviction=Conviction(body.get("conviction", "MEDIUM")),
                 thesis=body.get("thesis", ""),
                 forecast=forecast,
+                key_claims=tuple(
+                    KeyClaim(
+                        claim_id=item["claim_id"], text=item["text"], source=item["source"],
+                        evidence_status=EvidenceStatus(item.get("evidence_status", "UNVERIFIED")),
+                    )
+                    for item in body.get("key_claims", ())
+                ),
+                counter_evidence=tuple(
+                    CounterEvidence(
+                        text=item["text"], source=item["source"], impact=item.get("impact", ""),
+                        evidence_status=EvidenceStatus(item.get("evidence_status", "UNVERIFIED")),
+                    )
+                    for item in body.get("counter_evidence", ())
+                ),
+                invalidation_conditions=tuple(
+                    InvalidationCondition(
+                        description=item["description"], threshold=item.get("threshold"),
+                        deadline=item.get("deadline"),
+                    )
+                    for item in body.get("invalidation_conditions", ())
+                ),
+                risk_factors=tuple(
+                    RiskFactor(
+                        name=item["name"], severity=ChallengeSeverity(item["severity"]),
+                        description=item["description"], mitigation=item.get("mitigation"),
+                    )
+                    for item in body.get("risk_factors", ())
+                ),
                 confidence=body.get("confidence"),
             )
         except Exception as exc:

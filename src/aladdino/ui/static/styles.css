@@ -132,3 +132,16 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 #screen-audit input[type=datetime-local]{width:100%;height:36px;padding:0 10px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;font:inherit;color-scheme:dark}
 @media(max-width:900px){.operations-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.operations-grid{grid-template-columns:1fr}.audit-table{min-width:760px}}
+
+
+/* DEV-038 — specialised Board review views (read-only) */
+.board-review-workbench{margin-top:24px}
+.board-review-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.board-review-controls select{min-width:260px;max-width:100%;height:36px;padding:0 10px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px}
+.board-review-grid{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:14px;margin-top:12px}
+.board-review-grid .card{min-width:0;overflow-x:auto}
+.board-review-grid h3{margin-top:0}
+.board-review-table{min-width:620px;width:100%;border-collapse:collapse;font-size:12px}
+.board-review-table th,.board-review-table td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.board-review-limit{margin-top:12px;line-height:1.55}
+@media(min-width:1200px){.board-review-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

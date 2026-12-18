@@ -828,3 +828,147 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
   else bind();
 })();
+
+
+/* --- DEV-038: specialized Board review views --- */
+(function () {
+  "use strict";
+
+  function el(tag, className, value) {
+    var item = document.createElement(tag);
+    if (className) item.className = className;
+    if (value !== undefined && value !== null) item.textContent = String(value);
+    return item;
+  }
+
+  function cell(row, value) {
+    row.appendChild(el("td", "", value === undefined || value === null || value === "" ? "—" : value));
+  }
+
+  function table(containerId, headers, rows, emptyText) {
+    var root = document.getElementById(containerId);
+    root.replaceChildren();
+    if (!rows.length) {
+      root.appendChild(el("p", "notice", emptyText));
+      return;
+    }
+    var tableNode = el("table", "board-review-table");
+    var thead = el("thead"), head = el("tr");
+    headers.forEach(function (name) { head.appendChild(el("th", "", name)); });
+    thead.appendChild(head); tableNode.appendChild(thead);
+    var tbody = el("tbody");
+    rows.forEach(function (values) {
+      var row = el("tr");
+      values.forEach(function (value) { cell(row, value); });
+      tbody.appendChild(row);
+    });
+    tableNode.appendChild(tbody); root.appendChild(tableNode);
+  }
+
+  function api(url) {
+    return fetch(url, { headers: { "Accept": "application/json" } }).then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+        return data;
+      });
+    });
+  }
+
+  function status(message, error) {
+    var target = document.getElementById("board-review-status");
+    target.textContent = message;
+    target.classList.toggle("audit-error", !!error);
+  }
+
+  function loadDeliberations() {
+    api("/api/deliberations").then(function (result) {
+      var select = document.getElementById("board-review-deliberation");
+      var previous = select.value;
+      select.replaceChildren(el("option", "", "Sélectionner une délibération…"));
+      select.options[0].value = "";
+      (result.items || []).forEach(function (item) {
+        var option = el("option", "", item.subject + " — " + item.deliberation_id);
+        option.value = item.deliberation_id;
+        select.appendChild(option);
+      });
+      if (previous) select.value = previous;
+      status((result.items || []).length + " délibération(s) disponibles.", false);
+    }).catch(function (error) {
+      status("Impossible de charger les délibérations : " + error.message, true);
+    });
+  }
+
+  function render(payload) {
+    var opinions = payload.opinions || [];
+    var challenges = payload.challenges || [];
+    var redRows = challenges.map(function (item) {
+      return [item.challenge_id, item.opinion_id, item.attack_family, item.severity,
+        item.status, item.reviewer, item.justification, item.resolution];
+    });
+    table("board-review-red-team",
+      ["Challenge", "Opinion", "Famille", "Sévérité", "Statut", "Reviewer", "Justification", "Résolution"],
+      redRows, "Aucun challenge Red Team enregistré.");
+
+    var claims = [];
+    opinions.forEach(function (opinion) {
+      (opinion.key_claims || []).forEach(function (claim) {
+        claims.push([opinion.analyst_id, claim.claim_id, claim.text, claim.source, claim.evidence_status]);
+      });
+      (opinion.counter_evidence || []).forEach(function (item) {
+        claims.push([opinion.analyst_id, "Contre-preuve", item.text, item.source, item.evidence_status]);
+      });
+    });
+    table("board-review-fact-check",
+      ["Analyste", "Référence", "Assertion / contre-preuve", "Source déclarée", "Statut preuve"],
+      claims, "Aucune assertion ou contre-preuve structurée enregistrée.");
+
+    var risks = [];
+    opinions.forEach(function (opinion) {
+      (opinion.risk_factors || []).forEach(function (factor) {
+        risks.push([opinion.analyst_id, opinion.opinion_id, factor.name, factor.severity,
+          factor.description, factor.mitigation]);
+      });
+      (opinion.invalidation_conditions || []).forEach(function (condition) {
+        risks.push([opinion.analyst_id, opinion.opinion_id, "Invalidation",
+          condition.threshold || "—", condition.description, condition.deadline || "—"]);
+      });
+    });
+    table("board-review-risk",
+      ["Analyste", "Opinion", "Facteur", "Niveau / seuil", "Description", "Mitigation / échéance"],
+      risks, "Aucun facteur de risque ni condition d'invalidation structuré.");
+
+    var trace = payload.review_traceability || {};
+    status(
+      "Délibération " + payload.deliberation_id + " — " + opinions.length +
+      " opinion(s), " + challenges.length + " challenge(s). FactCheck formels persistés : " +
+      (trace.fact_checker && trace.fact_checker.fact_check_records_persisted ? "oui" : "non") +
+      " ; RiskReview formels persistés : " +
+      (trace.risk_officer && trace.risk_officer.risk_review_records_persisted ? "oui" : "non") + ".",
+      false
+    );
+  }
+
+  function bind() {
+    var select = document.getElementById("board-review-deliberation");
+    var button = document.getElementById("board-review-load");
+    if (!select || !button) return;
+    loadDeliberations();
+    button.addEventListener("click", function () {
+      var id = select.value;
+      if (!id) { status("Sélectionnez une délibération.", true); return; }
+      status("Chargement des éléments de revue…", false);
+      api("/api/deliberations/" + encodeURIComponent(id))
+        .then(render)
+        .catch(function (error) { status("Lecture impossible : " + error.message, true); });
+    });
+    select.addEventListener("change", function () {
+      ["board-review-red-team", "board-review-fact-check", "board-review-risk"].forEach(function (id) {
+        document.getElementById(id).replaceChildren();
+      });
+      status("Délibération sélectionnée. Chargez ses revues.", false);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
