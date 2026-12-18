@@ -574,3 +574,14 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - CI PR #22 : run `50312085848`, conclusion SUCCESS.
 - PHASE0-001 demeure la tâche active IN_PROGRESS. La collecte locale indépendante, la cartographie permissions/zones/réseau, la validation des sources/contraintes, les mesures ou limites documentées et la revue MAIN-AUDIT ne sont pas établies par les changements LINK récents.
 - PHASE0-006 reste une spécification PROPOSED ; aucun TLS, socket, registre LINK, ACL LINK, transport connecté ou déploiement n'est autorisé.
+
+
+## PHASE0-001 — réconciliation documentaire des preuves (2026-12-18)
+
+- Base examinée : `main` à `6193c4158c3ce692ed0d9e75f4410820e50dea9c`.
+- Note ajoutée : `docs/00_BASELINE/PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md` ; lien ajouté dans `TASKS.md`.
+- Travail effectué : comparaison des rapports Antigravity PHASE0-001/002 avec l'inventaire d'environnement, la carte réseau, l'inventaire des données, le modèle de menace et les critères de sortie.
+- Conclusion : deux collectes Antigravity ne constituent pas une reproduction indépendante MAIN-AUDIT. PC-A/autres hôtes, permissions effectives, frontières staging/canonique, contrats des sources, mesures workloads et revue/approbation du modèle de menace restent non établis.
+- Réconciliation : Q-03=A et Q-05=A sont approuvées ; certains documents de baseline conservent des formulations historiques désormais obsolètes. La note les signale sans réécrire les décisions ni déclarer Phase 0 terminée.
+- Périmètre : documentation seulement ; aucun accès local, benchmark, scan, secret, port, transport connecté ou déploiement.
+- PHASE0-001 reste IN_PROGRESS ; PHASE0-006 reste PROPOSED ; LINK non activé.

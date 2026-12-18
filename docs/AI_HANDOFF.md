@@ -660,3 +660,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** [PR #22](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/22).
 - **Risques ou points d'attention :** les producteurs doivent émettre UTC avec suffixe Z et secondes entières. Pas de TLS/socket/registre/ACL/transport connecté.
 - **Prochaine action :** reprendre PHASE0-001 ; obtenir les preuves locales indépendantes et la revue MAIN-AUDIT requises. PHASE0-006 demeure PROPOSED et bloquée pour tout développement connecté.
+
+
+## Transmission active — PHASE0-001 (2026-12-18)
+
+- La note `docs/00_BASELINE/PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md` réconcilie les deux rapports Antigravity et les documents de baseline.
+- Qualification : les deux rapports sont des collectes Antigravity ; aucune reproduction indépendante MAIN-AUDIT n'est démontrée.
+- Restent requis : périmètre des hôtes confirmé par HUMAIN, reproduction indépendante, permissions/zones/réseau, statut des dépôts, sources et contraintes contractuelles, mesures autorisées ou limites documentées, revue MAIN-AUDIT et approbation HUMAIN du modèle de menace.
+- Q-03=A / Q-05=A restent les décisions approuvées ; elles n'activent pas le réseau et ne prouvent pas la topologie physique.
+- Garde-fous : aucune installation, lecture de secret, élévation, scan, port, transport connecté, migration ou déploiement. PHASE0-006 reste PROPOSED et LINK non activé.
+- PHASE0-001 reste IN_PROGRESS. Ne pas cocher les critères sur la base de cette note documentaire.
