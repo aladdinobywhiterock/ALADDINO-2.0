@@ -1,3 +1,17 @@
+# État courant — 2026-12-18 — après fusion PR #26
+
+- `main` : merge commit `41a234774f1b38cf4237cc95f2fb1d084900a69e` (PR #26 fusionnée).
+- PR #26 : décisions humaines DEC-0014 à DEC-0021 consignées ; CI « AI handoff checklist » PASS sur le HEAD `ec6abba3c55dc781a3ef097ab8c9ad78ab5482d8`.
+- Q-03/Q-05 : approuvées par HUMAIN (DEC-0012/0013), précisées par DEC-0014 ; elles ne constituent pas une vérification indépendante de l'inventaire.
+- PHASE0-001 : IN_PROGRESS. Collectes locales disponibles = FACT_REPORTED ; reproduction indépendante et revue MAIN-AUDIT encore requises.
+- Q-06 reste ouverte ; sources Polymarket/RPC/Bubblemaps OFFLINE ONLY, aucun appel réseau réel autorisé en Phase 0.
+- Workloads WL-001 à WL-005 : mesures autorisées uniquement sur entrées synthétiques figées.
+- Threat model : validation différée après revue MAIN-AUDIT (DEC-0019).
+- Phase 1 bloquée jusqu'à clôture et approbation formelles de Phase 0. Aucun GO LINK, socket, certificat réel ou déploiement (DEC-0020/0021).
+- MAIN-LEAD ne peut pas exécuter les agents installés sur le poste local ; les missions doivent être lancées localement par HUMAIN et leurs rapports transmis pour qualification. Aucun constat local n'est requalifié ici.
+
+---
+
 # État courant — 2026-12-18 — décisions humaines / PHASE0-001
 
 - `main` vérifiée : `bdc5d6a46fd59105b7f463a9db9130e71ee7e748` (fusion PR #25).
