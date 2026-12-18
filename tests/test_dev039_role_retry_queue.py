@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from aladdino.api.server import AladdinoControlApp, create_http_server
-from aladdino.domain.models import AgentRole, TaskStatus
+from aladdino.domain.models import AgentRole, AgentStatus, TaskStatus
 from aladdino.orchestration.coordinator import NoEligibleAgentError
 
 
@@ -92,7 +92,7 @@ def test_assigned_but_busy_agent_enters_role_retry_queue(app):
     )
     app.coordinator.assign_task(task.task_id, agent_id="assigned-2m")
     app.coordinator.set_agent_status(
-        "assigned-2m", __import__("aladdino.domain.models", fromlist=["AgentStatus"]).AgentStatus.BUSY,
+        "assigned-2m", AgentStatus.BUSY,
         "already processing another task",
     )
 
@@ -101,7 +101,7 @@ def test_assigned_but_busy_agent_enters_role_retry_queue(app):
     assert app.store.list_role_retries()[0]["status"] == "PENDING"
 
     app.coordinator.set_agent_status(
-        "assigned-2m", __import__("aladdino.domain.models", fromlist=["AgentStatus"]).AgentStatus.AVAILABLE,
+        "assigned-2m", AgentStatus.AVAILABLE,
     )
     _make_due(app, task.task_id)
     result = app.engine.process_role_retries(limit=1)
