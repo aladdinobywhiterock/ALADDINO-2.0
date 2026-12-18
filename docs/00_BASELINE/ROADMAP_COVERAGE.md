@@ -136,3 +136,7 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 - [ ] Endpoints authentifiés par rôle, audit et validation stricte.
 - [ ] API détail + UI enrichies en distinguant déclarations et revues formelles.
 - [ ] Tests d'autorisation, API/UI et CI verte sur HEAD final.
+
+- [x] DEV-040 : API d'écriture FactCheck/RiskReview protégée par les rôles FACT-CHECKER / RISK OFFICER et token de nœud, validation des liens et audit.
+- [x] DEV-040 : formulaires UI dédiés et affichage séparé des revues formelles.
+- [ ] DEV-040 : CI verte sur HEAD final, exécution locale DSH et revue sécurité.
