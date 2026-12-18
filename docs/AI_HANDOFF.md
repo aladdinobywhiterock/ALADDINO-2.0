@@ -615,3 +615,15 @@ Avant de céder la main, l'agent doit :
 - Q-05 approuvée : option A, variables d'environnement, mécanisme existant conservé. Réévaluation en cas de multi-hôtes ou de secrets persistés.
 - Référence canonique : `docs/00_BASELINE/DECISIONS.md` (DEC-0012 et DEC-0013) ; Q-03/Q-05 sont closes dans `docs/00_BASELINE/OPEN_QUESTIONS.md`.
 - Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.
+
+
+## Transmission active — PHASE0-006 / PR #20 (mise à jour 2026-12-18)
+
+- **État GitHub vérifié avant correction :** PR #20 ouverte, draft, non fusionnée ; base `main` à `347e95ebab83851cfb3a48e40a614bea8cf21124`, branche `ai/PHASE0-006-link-secure-transport-spec`, HEAD `a706a6cf2b2cc43519b4a3d15341a33d88bed64b`.
+- **Revue reçue :** spécification documentaire jugée cohérente avec Q-03=A / Q-05=A, mais incomplète pour les contrats/tests ; le diff initial ne contenait que la spec et ne satisfaisait pas le contrôle des trois fichiers de handoff.
+- **Correction documentaire :** ajout des détails PROPOSED dans `docs/DEV/PHASE0-006-LINK-SECURE-TRANSPORT-SPEC.md) et mise à jour de `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Éléments techniques inspectés :** `governance/node_registry.py` expose déjà `NodeRegistryStore` avec `certificate_fingerprint`, `revoked_at`, `revoked_reason`; `access_matrix.py` expose `Action`, `Zone`, `check_access`; `protocol/message_types.py` expose `MessageType`. Les champs LINK complémentaires et les actions LINK dédiées proposés ne sont pas encore implémentés.
+- **Validation :** lecture des sources et comparaison GitHub uniquement. Aucun test local exécuté par MAIN-LEAD, aucun résultat CI affirmé.
+- **Limites impératives :** doc-only ; pas de code runtime, migration, socket, port, certificat réel, secret réel, déploiement ou activation. Aucun GO pour transport connecté.
+- **Prochaine action :** MAIN-AUDIT/HUMAIN relisent les propositions de sécurité et le mapping ACL. Étape 1 éventuelle limitée aux contrats purs HELLO/CAPABILITIES, après validation explicite. Ne pas passer à TLS, registre migré ou sockets sur la seule base de cette PR.
+- **Historique :** les notes antérieures de ce handoff décrivant Q-03/Q-05 comme ouvertes sont historiques ; les décisions humaines sont désormais approuvées et consignées via PR #19 / DEC-0012 et DEC-0013.
