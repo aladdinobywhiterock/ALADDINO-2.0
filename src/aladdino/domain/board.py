@@ -260,6 +260,24 @@ class Opinion:
                 }
                 for c in self.key_claims
             ],
+            "counter_evidence": [
+                {
+                    "text": item.text, "source": item.source,
+                    "impact": item.impact, "evidence_status": item.evidence_status.value,
+                }
+                for item in self.counter_evidence
+            ],
+            "invalidation_conditions": [
+                {"description": item.description, "threshold": item.threshold, "deadline": item.deadline}
+                for item in self.invalidation_conditions
+            ],
+            "risk_factors": [
+                {
+                    "name": item.name, "severity": item.severity.value,
+                    "description": item.description, "mitigation": item.mitigation,
+                }
+                for item in self.risk_factors
+            ],
             "independence_attestation": self.independence_attestation,
             "created_at": self.created_at,
             "expires_at": self.expires_at,
