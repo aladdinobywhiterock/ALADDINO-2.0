@@ -96,11 +96,11 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 
 ## §11 Console Operations & Audit — DEV-037 (IN_PROGRESS)
-- [ ] Vue Operations dédiée, read-only, synthèse état système.
-- [ ] Vue Audit dédiée via `GET /api/audit`.
-- [ ] Filtres bornés, pagination stable et détails expurgés.
-- [ ] Protection XSS, CSP, auth existante et absence de secrets côté navigateur.
-- [ ] Tests API/UI, non-régression et CI verte sur le HEAD PR.
+- [x] Vue Operations dédiée, read-only, synthèse état système.
+- [x] Vue Audit dédiée via `GET /api/audit`.
+- [x] Filtres bornés, pagination stable et détails expurgés côté serveur.
+- [x] Rendu DOM sûr, CSP conservée, auth existante et aucun token ajouté au navigateur.
+- [x] Tests API/UI ajoutés ; [ ] non-régression complète exécutée et CI verte sur le HEAD PR.
 
 ## Prochain séquencement proposé
 - DEV-037 : console Operations/Audit.
