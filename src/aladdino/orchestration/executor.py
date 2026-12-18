@@ -279,17 +279,19 @@ class OrchestratorEngine:
             try:
                 result = self.execute_task(task_id)
             except NoEligibleAgentError as exc:
-                updated = self.store.finish_role_retry(task_id, error=str(exc))
+                updated = self.store.finish_role_retry(task_id, lease_token=queued["lease_token"], error=str(exc))
                 outcome = "RESCHEDULED" if updated["status"] == "PENDING" else updated["status"]
             except Exception as exc:
                 updated = self.store.finish_role_retry(
-                    task_id, error=f"{type(exc).__name__}: {exc}", terminal=True,
+                    task_id, lease_token=queued["lease_token"],
+                    error=f"{type(exc).__name__}: {exc}", terminal=True,
                 )
                 outcome = updated["status"]
             else:
                 succeeded = result.status == TaskStatus.DONE
                 updated = self.store.finish_role_retry(
                     task_id,
+                    lease_token=queued["lease_token"],
                     succeeded=succeeded,
                     terminal=not succeeded,
                     error=None if succeeded else (result.last_error or "Tâche non terminée"),
