@@ -233,10 +233,17 @@ class BoardStore:
         """Append a formal fact-check record; duplicate IDs are rejected."""
         from aladdino.domain.board import EvidenceStatus
 
-        if not deliberation_id.strip() or not record.claim_id.strip():
-            raise ValueError("deliberation_id and claim_id are required")
-        if record.confidence is not None and not 0.0 <= record.confidence <= 1.0:
-            raise ValueError("FactCheck.confidence must be in [0,1]")
+        if not all(isinstance(value, str) and value.strip() for value in (
+            deliberation_id, record.fact_check_id, record.claim_id,
+            record.primary_source, record.accessed_at, record.evidence_ref,
+        )):
+            raise ValueError("FactCheck identifiers, source and timestamps are required")
+        if record.confidence is not None and (
+            isinstance(record.confidence, bool)
+            or not isinstance(record.confidence, (int, float))
+            or not 0.0 <= record.confidence <= 1.0
+        ):
+            raise ValueError("FactCheck.confidence must be numeric and in [0,1]")
         with self._conn:
             self._conn.execute(
                 """INSERT INTO fact_checks
@@ -267,8 +274,10 @@ class BoardStore:
     def add_risk_review(self, deliberation_id: str, record: RiskReview, created_at: str) -> None:
         """Append a formal risk review; records are immutable and IDs unique."""
         from aladdino.domain.board import ChallengeSeverity
-        if not deliberation_id.strip() or not record.opinion_id.strip():
-            raise ValueError("deliberation_id and opinion_id are required")
+        if not all(isinstance(value, str) and value.strip() for value in (
+            deliberation_id, record.risk_review_id, record.opinion_id, record.rule, created_at,
+        )):
+            raise ValueError("RiskReview identifiers, rule and timestamp are required")
         payload = {
             "factors": [{
                 "name": f.name, "severity": f.severity.value,
