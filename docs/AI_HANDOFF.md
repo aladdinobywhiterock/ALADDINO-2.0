@@ -681,3 +681,17 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-collection-2026-12-18`, PR #25.
 - **Risques ou points d'attention :** ne pas modifier TEMP/TMP, permissions, réseau ou dossiers frères ; ne pas requalifier les constats sans MAIN-AUDIT. Aucun test applicatif exécuté.
 - **Prochaine action :** obtenir la revue indépendante MAIN-AUDIT et les décisions HUMAIN sur le périmètre hôtes, chronologie .git, TEMP/TMP, topologie, rôles des dossiers et isolation des agents.
+
+
+## 2026-12-18 — PHASE0-001 / décisions humaines complémentaires et OPS-001
+
+- **Agent :** MAIN-LEAD.
+- **Base vérifiée :** `main` à `bdc5d6a46fd59105b7f463a9db9130e71ee7e748`, après fusion de PR #25.
+- **Branche :** `ai/PHASE0-001-record-human-decisions-2026-12-18`.
+- **Décisions consignées :** DEC-0014 à DEC-0021 dans `docs/00_BASELINE/DECISIONS.md` : poste principal mono-hôte ; attribution déclarative des zones de dossiers ; séparation TEMP/TMP à terme ; sources externes OFFLINE ONLY ; mesures WL synthétiques seulement ; threat model différé à MAIN-AUDIT ; Phase 1 bloquée ; aucun GO LINK/transport connecté.
+- **Questions :** Q-03/Q-05 sont déjà closes par DEC-0012/0013. Q-06 reste ouverte pour ToS/licences/quotas et toute ingestion réelle. Les autres questions non tranchées restent ouvertes.
+- **OPS-001 :** correction de ponctuation dans `AGENTS.md` §3.7 ; tâche marquée DONE/CLOSED (obsolète) dans `TASKS.md`. PR #2 demeure ouverte et non mergeable ; sa fermeture GitHub n'a pas été effectuée.
+- **Fichiers modifiés :** `AGENTS.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/DECISIONS.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`.
+- **Validation :** inspection documentaire GitHub uniquement ; aucun test applicatif exécuté. CI à contrôler sur la PR.
+- **Limites :** aucune action sur `main`, aucun merge, aucune activation réseau, aucun changement local TEMP/TMP, aucune clôture de Phase 0.
+- **Suite :** rapports Antigravity, DeepSeekHarness et MAIN-AUDIT ; revue indépendante des divergences et du threat model.
