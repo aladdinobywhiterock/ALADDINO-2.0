@@ -626,7 +626,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [x] HUMAIN tranche Q-05 : variables d'environnement, mécanisme existant (DEC-0013).
   - [ ] MAIN-AUDIT vérifie indépendamment l'inventaire, les frontières de confiance et le modèle de menace dans PHASE0-001.
 - **Interdictions :** aucun scan, ouverture de port, installation, création de secret, configuration locale, accès réseau réel, merge ou déploiement.
-- **Dépendance :** ALADDINO LINK transport/mTLS/HELLO-CAPABILITIES/retry-DLQ reste BLOCKED jusqu'aux décisions Q-03/Q-05 approuvées.
+- **Dépendance :** les décisions Q-03/Q-05 sont désormais approuvées ; ALADDINO LINK transport/mTLS/HELLO-CAPABILITIES/retry-DLQ reste néanmoins BLOCKED jusqu'à revue MAIN-AUDIT, validation des contrats de sécurité et GO HUMAIN distinct pour toute étape connectée.
 
 ## Réconciliation d'état — 2026-12-18 (après merges DEV-037 à DEV-040 et PHASE0-003)
 
