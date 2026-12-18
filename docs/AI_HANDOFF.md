@@ -574,3 +574,5 @@ Avant de céder la main, l'agent doit :
 - Formulaires UI ajoutés ; affichage formel distinct des données déclarées dans les opinions.
 - Tests d'intégration ajoutés pour rôle autorisé/refusé, absence de token, persistance, validation des références et audit.
 - MAIN-LEAD n'a pas exécuté les tests localement. CI du HEAD final et rapport DSH restent requis.
+
+- Mission DSH-DEV-040-VALIDATION préparée dans `docs/DEV/DSH_HANDOFF_DEV-040.md` : tests ciblés, suite complète, diff-check et revue RBAC/API/SQLite/UI sur la branche dédiée ; aucun merge.
