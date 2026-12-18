@@ -574,3 +574,13 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Correction DSH :** `process_role_retries` isole les pertes de lease (`ValueError`) par item, journalise `ROLE_RETRY_LEASE_LOST` et continue le lot ; test `test_lease_lost_during_batch_does_not_abort_other_retries` ajouté.
 - **CI GitHub :** résultat sur le HEAD 6e305e5 à vérifier ; ne pas assimiler les résultats CI de commits antérieurs à cette validation.
 - **Prochaine étape :** attendre la CI sur 6e305e5, puis revue finale ; PR #15 à retargeter vers main après intégration de PR #13. Aucun merge sans GO humain.
+
+
+## PHASE-DEV-040 — Persistance formelle FactCheck / RiskReview (IN_PROGRESS)
+
+- **Branche :** `ai/PHASE-DEV-040-board-review-persistence`, issue de `main` après merge DEV-039 (`f3d4f85`).
+- **Livré :** tables SQLite Board dédiées, méthodes append-only de création/lecture, sérialisation des RiskFactor/evidence, validation de confidence FactCheck et unicité des IDs.
+- **Tests ajoutés :** `tests/test_dev040_board_review_persistence.py` — round-trip après réouverture, champs imbriqués, append-only/duplicate ID, borne confidence.
+- **Reste :** endpoints API authentifiés et auditables par rôle, enrichissement API détail, UI séparant données déclarées et revues formelles, tests API/UI et validation CI/DSH.
+- **Fiche :** `docs/DEV/PHASE-DEV-040.md`.
+- **Limite :** aucune revue formelle n'est déclarée validée par la seule présence de données ; aucun GO, merge ou déploiement.
