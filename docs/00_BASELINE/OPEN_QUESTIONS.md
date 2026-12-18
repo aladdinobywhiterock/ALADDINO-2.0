@@ -9,7 +9,7 @@
 | Q-03 | Topologie et nombre de nœuds (1 / 2 / 3 / autre) ? | DÉCIDÉE — option A | Un hôte avec séparation logique. B/C réévaluées uniquement si une infrastructure multi-hôtes existe et est inventoriée. Voir DEC-0012. |
 | Q-04 | Ou vit le Board ? | ouverte | isolation aveugle runtime OK (DEV-020) |
 | Q-05 | Fournisseur de secrets et cycle de vie | DÉCIDÉE — option A | Variables d'environnement, mécanisme actuel. Réévaluation en cas de multi-hôtes ou de secrets persistés. Aucun secret réel demandé. Voir DEC-0013. |
-| Q-06 | Fournisseurs RPC / API / Bubblemaps | ouverte | Sources envisagées uniquement en OFFLINE ONLY pendant Phase 0 ; ToS, licences, quotas et toute ingestion réelle restent à documenter avant autorisation. Voir DEC-0017. |
+| Q-06 | Fournisseurs RPC / API / Bubblemaps | DÉCIDÉE — voir DEC-0022 | Sources OFFLINE ONLY en Phase 0 (DEC-0017). ToS/licences/quotas reportés avant toute ingestion réseau réelle ; décision HUMAIN distincte requise à ce moment. Aucun appel réseau réel autorisé. |
 | Q-07 | Calibration : methode + issues | partiellement adressee | `calibration.py` Brier/log loss (DEV-018) ; choix methodologique a trancher |
 | Q-08 | Qui peut emettre un GO, par quel canal | ouverte | implementation GO OK (DEV-024/025) ; gouvernance humaine a trancher |
 | Q-09 | RPO / RTO / disponibilite | ouverte | pas de backup/restore teste |
@@ -32,3 +32,7 @@ Les options, critères de choix, contrats de sécurité et informations attendue
 - Les workloads synthétiques figés seulement sont autorisés (DEC-0018).
 - La validation du threat model est différée à la revue MAIN-AUDIT (DEC-0019).
 - Phase 1 reste bloquée jusqu'à clôture formelle de Phase 0 (DEC-0020). LINK/transport connecté reste sans GO (DEC-0021).
+
+## Fermeture Q-06 — 2026-12-18
+
+- Q-06 est fermée par DEC-0022 : sources Polymarket, RPC/on-chain Polygon et Bubblemaps restent OFFLINE ONLY en Phase 0. La vérification ToS/licences/quotas et toute ingestion réseau réelle sont reportées à une phase ultérieure, avec décision HUMAIN distincte. Aucun appel réseau réel autorisé.

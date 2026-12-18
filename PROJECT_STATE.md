@@ -640,3 +640,11 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Divergence .git/hashes : resolue documentairement.
 - Divergence py launcher : INSUFFICIENT_DATA.
 - PHASE0-001 reste IN_PROGRESS ; DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT.
+
+## Decisions humaines du 2026-12-18
+
+- DEC-0019 APPROVED : threat model approuve (revu PR #29).
+- Q-06 FERMEE (DEC-0022) : sources OFFLINE ONLY en Phase 0.
+- WL-001..005 : protocole de mesure approuve (docs/00_BASELINE/WORKLOADS_PROTOCOL.md).
+- Audits preliminaires (secrets, bind serveur) : REPORTED, annexes du DRAFT MAIN-AUDIT.
+- PHASE0-001 reste IN_PROGRESS ; Phase 1 bloquee ; LINK non active.

@@ -722,3 +722,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Divergence .git/hashes : resolue documentairement (.git CreationTime 16/12 16:55:02).
 - Divergence py launcher : INSUFFICIENT_DATA.
 - Aucun VERIFIED, aucun GO. Endossement MAIN-AUDIT a completer.
+
+## Decisions humaines du 2026-12-18 (post-PR #30)
+
+- DEC-0019 APPROVED : threat model (revu PR #29) approuve ; 8 menaces non couvertes acceptees comme risques residuels ; reevaluation obligatoire avant reseau/multi-hotes/LINK.
+- Q-06 FERMEE (DEC-0022) : sources OFFLINE ONLY en Phase 0 ; ToS/licences/quotas reportes a une phase ulterieure.
+- WL-001 a WL-005 : mesures autorisees sur entrees synthetiques figees (docs/00_BASELINE/WORKLOADS_PROTOCOL.md).
+- Audits preliminaires secrets + bind serveur : REPORTED, annexes du DRAFT MAIN-AUDIT.

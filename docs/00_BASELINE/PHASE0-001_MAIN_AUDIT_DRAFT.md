@@ -203,3 +203,33 @@ DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT.
 Corrections / commentaires :
 
 Signature (rôle MAIN-AUDIT) : ___________  Date (UTC) : ___________
+
+---
+
+## Annexe A — Audit préliminaire « aucun secret réel dans le dépôt » (2026-12-18)
+
+**Statut :** PRÉLIMINAIRE — REPORTED (à valider par MAIN-AUDIT)
+**Méthode :** recherche en lecture seule sur `git ls-files` de motifs de secrets (`api[_-]?key`, `secret[_-]?key`, `password=`, `BEGIN PRIVATE KEY`, `Bearer` token, `ghp_`, `sk-`).
+
+**Résultat :** 10 hits, tous légitimes :
+- 4× noms de champs (`secret_env_var`, `api_key`, `token`, `secret`, `password`) dans config exemple, docs, code de redaction ;
+- 2× documentation interdisant les secrets en dur ;
+- 1× code de redaction (`security_guard.py`) ;
+- 3× fixtures de test avec valeurs factices (`sk-1234567890`, `sk-hardcoded123456`, `sk-secretvalue123456`, `Bearer abc123`).
+
+**Fichiers sensibles traqués :** 0 (aucun `.env`, `.pem`, `.key`, `.p12`, `.pfx`, `id_rsa`, `id_ed25519`).
+
+**Verdict préliminaire :** aucun secret réel détectable dans le dépôt. Reste REPORTED jusqu'à signature MAIN-AUDIT.
+
+## Annexe B — Preuve préliminaire absence d'écoute non-loopback (2026-12-18)
+
+**Statut :** PRÉLIMINAIRE — REPORTED (à valider par MAIN-AUDIT)
+**Méthode :** lecture de `src/aladdino/api/server.py`.
+
+**Résultats :**
+- `create_http_server` (lignes 1640-1646) refuse tout host hors `("127.0.0.1", "localhost", "::1")` avec `ValueError`.
+- `_check_host` (lignes 313-316) refuse tout `Host` header non loopback (défense en profondeur).
+- `_check_origin` (lignes 336-339) refuse tout `Origin` non loopback.
+- Point d'entrée `main()` (ligne 1657) : `create_http_server(app, host="127.0.0.1", port=args.port)`.
+
+**Verdict préliminaire :** le serveur UI ne peut écouter que sur loopback. Preuve structurelle disponible ; reste REPORTED jusqu'à validation par exécution d'un test (à faire sous MAIN-AUDIT).
