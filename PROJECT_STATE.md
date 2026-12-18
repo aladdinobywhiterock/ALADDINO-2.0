@@ -1,3 +1,13 @@
+# Mise à jour opérationnelle — 2026-12-18 — DEV-040
+
+- `main` observée à `f3d4f85ce358f39f0363bbb27ea524b7ba9d83d9` après intégration de DEV-037/038/039.
+- DEV-040 est ouverte sur `ai/PHASE-DEV-040-board-review-persistence`, issue de main.
+- Première tranche implémentée : persistance SQLite append-only de FactCheck/RiskReview dans BoardStore et tests de round-trip/contraintes.
+- API authentifiée, audit, enrichissement des vues et validation restent à faire.
+- Aucun test local exécuté par MAIN-LEAD ; aucun merge, changement de main ou déploiement.
+
+---
+
 # État opérationnel — 2026-12-18 (mise à jour DEV-039)
 
 ## GitHub / intégration
