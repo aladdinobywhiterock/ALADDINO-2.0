@@ -211,7 +211,7 @@ def test_role_retry_api_lists_queue_and_requires_orchestrator_token(app):
 
         request = urllib.request.Request(
             f"{base}/api/role-retries/process",
-            data=b'{"limit":1}',
+            data=b'{"limit":1,"confirm":true}',
             headers={"Content-Type": "application/json"},
             method="POST",
         )
