@@ -319,7 +319,12 @@ class SqliteStore:
             "SELECT * FROM role_retry_queue ORDER BY created_at DESC, task_id ASC LIMIT ?",
             (limit,),
         ).fetchall()
-        return [dict(row) for row in rows]
+        items = []
+        for row in rows:
+            item = dict(row)
+            item.pop("lease_token", None)
+            items.append(item)
+        return items
 
     @_synchronized
     def claim_due_role_retries(self, limit: int = 10, *, lease_seconds: int = 300) -> list[dict[str, Any]]:
