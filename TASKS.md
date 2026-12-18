@@ -29,7 +29,7 @@
   - [ ] Confirmer les sources de données et contraintes contractuelles (Polymarket, RPC/on-chain, Bubblemaps non vérifiés).
   - [ ] Mesurer les workloads ou documenter précisément les limites de mesure.
   - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT.
-  - [ ] Obtenir les décisions humaines nécessaires et consigner les preuves.
+  - [x] Obtenir et consigner les décisions humaines Q-03 et Q-05 (DEC-0012/0013).
 - **Critères de sortie :** voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
 - **Limites d'autorisation :** cette tâche autorise l'audit et la documentation en staging/branche PR. Elle n'autorise aucune installation, ouverture de port, création de secret, migration, transaction, écriture sur les PC ou zone canonique, merge, déploiement ou diffusion externe.
 - **Preuves :** rapport Antigravity daté 2026-12-16T16:18:21Z dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md` ; validation indépendante et sorties brutes encore attendues.
@@ -640,3 +640,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **PHASE0-001** : reste `IN_PROGRESS`. Les travaux DEV et PHASE0-003 ne valent pas clôture de la baseline.
 - **Séquence** : pas de transport inter-nœuds, mTLS ou configuration réseau réelle avant arbitrages humains et revue de sécurité.
 - **État canonique observé** : `main` à `492cb9c8fa92a29e0af931c95240ebbd1d341317` au 2026-12-18T13:11:11Z.
+
+
+## Décisions humaines Q-03 / Q-05 — 2026-12-18
+
+- Q-03 approuvée : option A, un hôte avec séparation logique. B/C seront réévaluées uniquement si une infrastructure multi-hôtes existe et est inventoriée.
+- Q-05 approuvée : option A, variables d'environnement, mécanisme existant conservé. Réévaluation en cas de multi-hôtes ou de secrets persistés.
+- Référence canonique : `docs/00_BASELINE/DECISIONS.md` (DEC-0012 et DEC-0013) ; Q-03/Q-05 sont closes dans `docs/00_BASELINE/OPEN_QUESTIONS.md`.
+- Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.

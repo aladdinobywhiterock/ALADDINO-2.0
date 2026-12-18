@@ -607,3 +607,11 @@ Avant de céder la main, l'agent doit :
 - PHASE0-001 reste IN_PROGRESS. Ne pas déclarer Phase 0 terminée.
 - Aucun transport réseau inter-nœuds, mTLS, ouverture de port, installation, création de secret, configuration d'hôte, merge additionnel ou déploiement n'est autorisé par cette transmission.
 - Avant toute implémentation connectée : arbitrage HUMAIN Q-03/Q-05, compléments PHASE0-001, puis revue de sécurité indépendante.
+
+
+## Décisions humaines Q-03 / Q-05 — 2026-12-18
+
+- Q-03 approuvée : option A, un hôte avec séparation logique. B/C seront réévaluées uniquement si une infrastructure multi-hôtes existe et est inventoriée.
+- Q-05 approuvée : option A, variables d'environnement, mécanisme existant conservé. Réévaluation en cas de multi-hôtes ou de secrets persistés.
+- Référence canonique : `docs/00_BASELINE/DECISIONS.md` (DEC-0012 et DEC-0013) ; Q-03/Q-05 sont closes dans `docs/00_BASELINE/OPEN_QUESTIONS.md`.
+- Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.
