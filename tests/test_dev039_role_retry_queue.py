@@ -84,6 +84,31 @@ def test_role_retry_processes_after_matching_agent_becomes_available(app):
     assert any(e["event_type"] == "ROLE_RETRY_PROCESSED" for e in events)
 
 
+def test_assigned_but_busy_agent_enters_role_retry_queue(app):
+    task = _task(app)
+    app.coordinator.register_agent(
+        agent_id="assigned-2m", name="2M", role=AgentRole.HAND_2M,
+        responsibilities="2M execution", capabilities=("analysis",),
+    )
+    app.coordinator.assign_task(task.task_id, agent_id="assigned-2m")
+    app.coordinator.set_agent_status(
+        "assigned-2m", __import__("aladdino.domain.models", fromlist=["AgentStatus"]).AgentStatus.BUSY,
+        "already processing another task",
+    )
+
+    with pytest.raises(NoEligibleAgentError):
+        app.engine.execute_task(task.task_id)
+    assert app.store.list_role_retries()[0]["status"] == "PENDING"
+
+    app.coordinator.set_agent_status(
+        "assigned-2m", __import__("aladdino.domain.models", fromlist=["AgentStatus"]).AgentStatus.AVAILABLE,
+    )
+    _make_due(app, task.task_id)
+    result = app.engine.process_role_retries(limit=1)
+    assert result["items"][0]["status"] == "COMPLETED"
+    assert app.store.get_task(task.task_id).status == TaskStatus.DONE
+
+
 def test_role_retry_uses_bounded_exponential_backoff_and_exhausts(app):
     task = _task(app)
     app.store.enqueue_role_retry(task.task_id, "no role", max_attempts=2)
