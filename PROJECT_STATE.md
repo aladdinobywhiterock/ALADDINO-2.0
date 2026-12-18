@@ -519,3 +519,11 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Recommandation :** architecture logique indépendante du nombre d'hôtes ; abstraction SecretProvider ; pas de fournisseur ni topologie physique choisis sans inventaire et arbitrage HUMAIN.
 - **Garde-fous :** aucun réseau, port, secret, installation ou hôte configuré ; aucun merge/déploiement.
 - **Prochaine action unique :** arbitrage HUMAIN de Q-03/Q-05 après examen du dossier, puis revue MAIN-AUDIT.
+
+## Réconciliation de l'état canonique — 2026-12-18T13:11Z
+
+`main` est à `492cb9c8fa92a29e0af931c95240ebbd1d341317` après fusion de PHASE0-003 (PR #17). Les merges DEV-037/038/039/040 sont également intégrés : `18dc7fa`, `f3d4f85`, `0060710` respectivement. DEV-040 a rapporté 447 tests passés.
+
+PHASE0-003 est livrée sur `main` : comparatif Q-03/Q-05 et propositions DEC-0012/DEC-0013. Les deux questions restent ouvertes et requièrent un arbitrage HUMAIN explicite. Les propositions ne sont pas des décisions approuvées.
+
+PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones, contraintes contractuelles, mesures et revue indépendante du modèle de menace demeurent à établir. Aucune clôture de Phase 0 ni autorisation de transport inter-nœuds n'est déduite des merges DEV ou PHASE0-003.
