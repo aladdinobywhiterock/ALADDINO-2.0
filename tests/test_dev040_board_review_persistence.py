@@ -88,3 +88,29 @@ def test_fact_check_confidence_is_bounded(tmp_path):
     with pytest.raises(ValueError, match="confidence"):
         store.add_fact_check("del-4", record)
     store.close()
+
+
+def test_fact_check_rejects_boolean_confidence(tmp_path):
+    store = BoardStore(tmp_path / "board.db")
+    store.ensure_deliberation("del-bool", "subject", "2026-12-18T00:00:00Z")
+    record = FactCheck(
+        fact_check_id="fc-bool", claim_id="claim-1",
+        status=EvidenceStatus.VERIFIED, primary_source="source",
+        accessed_at="2026-12-18T10:00:00Z", evidence_ref="ref",
+        confidence=True,
+    )
+    with pytest.raises(ValueError, match="confidence"):
+        store.add_fact_check("del-bool", record)
+    store.close()
+
+
+def test_risk_review_requires_stable_identity_and_rule(tmp_path):
+    store = BoardStore(tmp_path / "board.db")
+    store.ensure_deliberation("del-risk-invalid", "subject", "2026-12-18T00:00:00Z")
+    record = RiskReview(
+        risk_review_id="", opinion_id="op-1", factors=(),
+        severity=ChallengeSeverity.HIGH, rule="RISK-1",
+    )
+    with pytest.raises(ValueError, match="identifiers"):
+        store.add_risk_review("del-risk-invalid", record, "2026-12-18T10:00:00Z")
+    store.close()
