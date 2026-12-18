@@ -33,4 +33,4 @@ Persister les objets métier `FactCheck` et `RiskReview` comme enregistrements f
 - MAIN-LEAD ne prétend pas avoir exécuté les tests localement.
 
 ## Validation
-Non exécutée par MAIN-LEAD. Les tests ajoutés doivent être exécutés par CI GitHub et DSH local avant de considérer la phase comme terminée.
+Mission DSH : `docs/DEV/DSH_HANDOFF_DEV-040.md`. Validation locale non exécutée par MAIN-LEAD. Les tests ajoutés doivent être exécutés par CI GitHub et DSH local avant de considérer la phase comme terminée.
