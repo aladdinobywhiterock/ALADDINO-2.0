@@ -633,3 +633,10 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - THREAT_MODEL.md revu documentairement (PHASE0-001 Mission C partielle).
 - Entree routage 1M/2M obsolete retiree ; surfaces DEV-036 -> DEV-040 ajoutees.
 - DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT ; aucun GO.
+
+## Brouillon MAIN-AUDIT PHASE0-001 - 2026-12-18
+
+- DRAFT / NOT_SIGNED (docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_DRAFT.md).
+- Divergence .git/hashes : resolue documentairement.
+- Divergence py launcher : INSUFFICIENT_DATA.
+- PHASE0-001 reste IN_PROGRESS ; DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT.

@@ -725,3 +725,10 @@ Avant de céder la main, l'agent doit :
 - **Resultat :** document de reference ; DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT.
 - **Commit / PR :** branche $branch ; PR a ouvrir.
 - **Prochaine action :** revue MAIN-AUDIT signee + decision HUMAIN sur DEC-0019.
+
+### 2026-12-18 - PHASE0-001 - brouillon MAIN-AUDIT
+- **Statut :** DRAFT / NOT_SIGNED. Document produit par l'assistant a partir des collectes et rapports disponibles ; endossement MAIN-AUDIT a completer.
+- **Resultat :** divergence .git/hashes resolue documentairement (.git CreationTime 16/12 16:55:02) ; divergence py launcher INSUFFICIENT_DATA ; aucun VERIFIED ; aucun GO.
+- **Validation :** aucun test execute ; document uniquement.
+- **Commit / PR :** branche $branch ; PR a ouvrir.
+- **Prochaine action :** endossement MAIN-AUDIT ; puis DEC-0019 et Q-06 par HUMAIN.
