@@ -692,3 +692,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Résultat :** les contrats HELLO/CAPABILITIES acceptent exclusivement les timestamps UTC canoniques `YYYY-MM-DDTHH:MM:SSZ`; tests négatifs ajoutés.
 - **Limites :** aucun TLS, socket, registre, ACL ou transport connecté livré.
 - **Suite canonique :** PHASE0-001 reste IN_PROGRESS ; les preuves d'inventaire local indépendant et la revue MAIN-AUDIT restent nécessaires. Aucun transport LINK connecté n'est autorisé par cette clôture.
+
+
+## Mise à jour PHASE0-001 — collecte rapportée du 2026-12-18
+
+- Nouvelle synthèse : `docs/00_BASELINE/PHASE0-001_COLLECTION_2026-12-18.md`.
+- Collecte unique annoncée à 2026-12-18T14:41:51Z ; tous les éléments restent FACT_REPORTED, non reproduits et non vérifiés indépendamment.
+- Divergences à instruire : présence de `.git` contrairement aux rapports antérieurs ; variables TEMP/TMP pointant vers un dossier temporaire de CAROL ; inventaire de onze dossiers frères ; état GitHub historique obsolète dans les rapports précédents.
+- Non re-mesuré : privilèges, outils Node/npm/pnpm/Docker/PowerShell, processus/modèles IA, hashes, routes détaillées et VRAM nvidia-smi.
+- PHASE0-001 reste IN_PROGRESS ; aucune preuve n'est requalifiée FACT_VERIFIED.
+- PR documentaire de consignation : #25 (ouverte, CI en cours).
