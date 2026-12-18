@@ -90,6 +90,22 @@ class OrchestratorEngine:
     def registered_operations(self) -> tuple[str, ...]:
         return tuple(sorted(self._handlers))
 
+    def _enqueue_role_retry(self, task: TaskRecord, error: NoEligibleAgentError) -> dict[str, Any]:
+        queued = self.store.enqueue_role_retry(task.task_id, str(error))
+        self.store.update_task(task.task_id, last_error=str(error))
+        self.store.record_audit(
+            "ROLE_RETRY_ENQUEUED",
+            "ORCHESTRATOR",
+            {
+                "retry_key": queued["retry_key"],
+                "preferred_role": task.preferred_role.value if task.preferred_role else None,
+                "status": queued["status"],
+                "attempts": queued["attempts"],
+            },
+            target_id=task.task_id,
+        )
+        return queued
+
     def execute_task(self, task_id: str) -> TaskRecord:
         """Execute a single eligible task through its assigned or routed agent."""
         task = self.store.get_task(task_id)
@@ -115,19 +131,7 @@ class OrchestratorEngine:
             try:
                 self.coordinator.select_and_reserve_task(task_id)
             except NoEligibleAgentError as exc:
-                queued = self.store.enqueue_role_retry(task_id, str(exc))
-                self.store.update_task(task_id, last_error=str(exc))
-                self.store.record_audit(
-                    "ROLE_RETRY_ENQUEUED",
-                    "ORCHESTRATOR",
-                    {
-                        "retry_key": queued["retry_key"],
-                        "preferred_role": task.preferred_role.value if task.preferred_role else None,
-                        "status": queued["status"],
-                        "attempts": queued["attempts"],
-                    },
-                    target_id=task_id,
-                )
+                self._enqueue_role_retry(task, exc)
                 raise
             task = self.store.get_task(task_id)
             agent = self.store.get_agent(task.assigned_agent_id)  # type: ignore[arg-type]
@@ -138,7 +142,11 @@ class OrchestratorEngine:
             if agent is None:
                 raise KeyError(f"Agent assigné introuvable: {task.assigned_agent_id}")
             if agent.status != AgentStatus.AVAILABLE:
-                raise RuntimeError(f"Agent {agent.agent_id} indisponible ({agent.status.value})")
+                error = NoEligibleAgentError(
+                    f"Agent assigné {agent.agent_id} indisponible ({agent.status.value})"
+                )
+                self._enqueue_role_retry(task, error)
+                raise error
             if not self.store.try_reserve_task(task_id, agent.agent_id):
                 raise RuntimeError(
                     f"Réservation concurrente échouée pour task={task_id} / agent={agent.agent_id} "
