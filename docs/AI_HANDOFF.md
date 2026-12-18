@@ -706,3 +706,14 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-reconcile-current-state-2026-12-18`, PR #27.
 - **Risques ou points d'attention :** inventaire local, divergences .git/TEMP/TMP, permissions, réseau et threat model restent à vérifier par MAIN-AUDIT. MAIN-LEAD n'a pas accès à l'environnement local pour exécuter Antigravity ou DeepSeekHarness.
 - **Prochaine action recommandée :** HUMAIN transmet la mission locale aux agents Antigravity et DeepSeekHarness, puis fait réaliser la revue indépendante MAIN-AUDIT ; transmettre les trois rapports pour réconciliation. Aucun accès réseau réel, transport LINK ou déploiement.
+
+
+### 2026-12-18 — PHASE0-001 — réconciliation après fusion PR #27
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), inspection GitHub et compte rendu HUMAIN.
+- **Résumé :** PR #27 fusionnée dans `main` au commit `aaa90033deb79361c675874cb9ab7d6282528f47`. Le compte rendu HUMAIN indique que le dépôt local est synchronisé et propre et rapporte 478 tests réussis ; ces observations locales restent FACT_REPORTED, faute de reproduction indépendante par MAIN-LEAD.
+- **Fichiers mis à jour :** `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** inspection GitHub : PR #27 merged ; CI « AI handoff checklist » SUCCESS sur le HEAD de PR `76eb4301e6a6516247b812400a5c4c0f2f52f0ac` ; `main` identique au merge commit. Aucun test local exécuté par MAIN-LEAD.
+- **Résultat / preuves :** état courant réconcilié avec PR #27 et rapport local HUMAIN explicitement qualifié FACT_REPORTED.
+- **Commit / PR :** branche documentaire dédiée issue de `aaa90033deb79361c675874cb9ab7d6282528f47` ; PR de réconciliation à relire avant merge.
+- **Risques ou points d'attention :** les 478 tests et le status Git local n'ont pas été reproduits par MAIN-LEAD. PHASE0-001 reste IN_PROGRESS ; aucune preuve locale n'est requalifiée FACT_VERIFIED.
+- **Prochaine action :** HUMAIN transmet les rapports Antigravity et DeepSeekHarness, puis fait réaliser la revue indépendante MAIN-AUDIT. Aucun transport connecté, réseau réel ou déploiement.
