@@ -676,7 +676,7 @@ Avant de céder la main, l'agent doit :
 - **Agent / modèle :** synthèse transmise par l'opérateur ; consolidation MAIN-LEAD.
 - **Résumé :** consignation d'une collecte annoncée à 2026-12-18T14:41:51Z et comparaison avec les rapports Antigravity du 16/12.
 - **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_COLLECTION_2026-12-18.md`, `TASKS.md`, `PROJECT_STATE.md`, présent journal.
-- **Validation exécutée :** consultation GitHub en lecture seule ; contrôle du diff documentaire. CI PR #25 observée en file d'attente au moment de la mise à jour.
+- **Validation exécutée :** consultation GitHub en lecture seule ; contrôle du diff documentaire. CI PR #25 `AI handoff checklist` terminée avec succès sur HEAD `cd4c510360abc9115ed42300d249a6a313b53238` (vérifiée le 2026-12-18).
 - **Résultat / preuves :** tous les constats de la collecte restent FACT_REPORTED. Divergences majeures .git et TEMP/TMP consignées ; identifiants nominaux de compte/profil omis du document public.
 - **Commit / PR :** branche `ai/PHASE0-001-collection-2026-12-18`, PR #25.
 - **Risques ou points d'attention :** ne pas modifier TEMP/TMP, permissions, réseau ou dossiers frères ; ne pas requalifier les constats sans MAIN-AUDIT. Aucun test applicatif exécuté.
