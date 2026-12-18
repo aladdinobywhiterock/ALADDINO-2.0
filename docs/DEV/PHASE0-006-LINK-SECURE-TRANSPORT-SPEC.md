@@ -154,9 +154,9 @@ L'autorisation est évaluée pour **chaque message**, après authentification, s
 | `ACK`, `STATUS`, `ERROR`, `HEARTBEAT`, `GOODBYE` | `LINK_CONTROL` | `AUDIT_LOG` |
 | `CAPABILITIES` | `LINK_CONTROL` | `AUDIT_LOG` |
 | `CANCEL` | `LINK_CANCEL` | `STAGING_BOARD` |
-| `ARTIFACT_OFFER`, `ARTIFACT_GET`, `ARTIFACT_ACK` | `LINK_ARTIFACT_READ/WRITE` | `ARTIFACT_STORE` |
+| `ARTIFACT_OFFER` | `LINK_ARTIFACT_WRITE` | `ARTIFACT_STORE` |\n| `ARTIFACT_GET` | `LINK_ARTIFACT_READ` | `ARTIFACT_STORE` |\n| `ARTIFACT_ACK` | `LINK_CONTROL` | `AUDIT_LOG` |
 
-Les lignes utilisant `LINK_CONTROL`, `LINK_CANCEL` et `LINK_ARTIFACT_READ/WRITE` sont des actions dédiées **à créer** ; aucun droit n'est accordé implicitement par leur définition. Le mapping TASK et HUMAN_APPROVAL_REF reste soumis à validation MAIN-AUDIT/HUMAIN : un message ne peut jamais provoquer un GO, une écriture canonique ou une opération non allowlistée. `HELLO` est exclusivement un message de handshake, hors enveloppe métier et hors ACL métier. Les types non listés, dont `POLICY_VIOLATION` et `CALIBRATION`, sont refusés jusqu'à mapping explicite. Pour les types à action dépendant du sens (lecture/écriture), le mapping est déterminé par le type et le sens directionnel validé ; jamais par une valeur libre du payload.
+Les lignes utilisant `LINK_CONTROL`, `LINK_CANCEL`, `LINK_ARTIFACT_READ` et `LINK_ARTIFACT_WRITE` sont des actions dédiées **à créer** ; aucun droit n'est accordé implicitement par leur définition. Le mapping TASK et HUMAN_APPROVAL_REF reste soumis à validation MAIN-AUDIT/HUMAIN : un message ne peut jamais provoquer un GO, une écriture canonique ou une opération non allowlistée. `HELLO` est exclusivement un message de handshake, hors enveloppe métier et hors ACL métier. Les types non listés, dont `POLICY_VIOLATION` et `CALIBRATION`, sont refusés jusqu'à mapping explicite. Pour les types à action dépendant du sens (lecture/écriture), le mapping est déterminé par le type et le sens directionnel validé ; jamais par une valeur libre du payload.
 
 ### 12.7 Paramètres de référence testables
 
