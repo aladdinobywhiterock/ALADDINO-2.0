@@ -48,7 +48,7 @@
 - **Statut :** DONE / CLOSED (obsolète)
 - **Pull request historique :** [#2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2) — fermée comme obsolète le 2026-12-18, sans merge ; son apport utile est repris ici.
 - **Résultat :** seul apport utile identifié : correction de ponctuation dans `AGENTS.md` §3.7, intégrée par la présente branche. La branche historique est obsolète et son diff contient des suppressions artificielles dues à sa base ancienne.
-- **Preuve :** correction ciblée dans `AGENTS.md` sur `ai/PHASE0-001-record-human-decisions-2026-12-18`. La fermeture GitHub de la PR #2 n'est pas effectuée par cette mise à jour documentaire.
+- **Preuve :** correction ciblée dans `AGENTS.md` sur `ai/PHASE0-001-record-human-decisions-2026-12-18`. La PR #2 a été fermée sur GitHub le 2026-12-18, sans merge ; cette mise à jour consigne cet état et reprend la correction utile.
 
 ## Règle de séquencement
 
@@ -59,7 +59,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Pilote :** MAIN-LEAD.
 - **Agents sollicités :** Antigravity pour l'inventaire local et la collecte de preuves ; DeepSeekHarness pour une contre-vérification indépendante des constats accessibles ; MAIN-AUDIT pour la revue critique.
 - **Mission :** exécuter les instructions de `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md` en lecture seule.
-- **Point bloquant :** le rôle PC-A du poste Windows n'est PAS confirmé. Ne pas le traiter comme décision acquise. Les PC-B/PC-C et leur existence restent inconnus.
+- **Point bloquant :** le poste Windows principal est désigné par HUMAIN en DEC-0014. Q-03 retient un seul hôte avec séparation logique : PC-A/B/C ne doivent pas être interprétés comme des nœuds physiques distincts. Les interfaces VirtualBox Host-Only et WSL/Hyper-V sont déclarées locales au même hôte. Cette décision de périmètre ne vérifie pas l'inventaire technique ; présence de machines supplémentaires, interfaces et configuration restent à confirmer par collecte indépendante MAIN-AUDIT.
 - **Sortie attendue :** rapport de vérification séparant FACT_VERIFIED, FACT_REPORTED, INFERENCE et UNKNOWN ; liste des divergences ; preuves non sensibles ; mise à jour proposée des artefacts Phase 0.
 - **Interdictions :** aucun benchmark, installation, modification de configuration, scan de ports, ouverture réseau, lecture de secrets, changement local, push sur main, merge ou déploiement.
 - **Critère de clôture :** revue MAIN-AUDIT et décisions humaines consignées ; aucune case cochée sur simple déclaration d'un agent.
@@ -610,23 +610,21 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 
 ## PHASE0-003 — Décisions d'architecture Q-03 / Q-05
 
-### [ ] PHASE0-003 — Cadrage topologie et fournisseur de secrets
-- **Statut :** IN_PROGRESS — dossier préparé ; arbitrages HUMAIN attendus.
+### [x] PHASE0-003 — Cadrage topologie et fournisseur de secrets
+- **Statut :** DONE pour le cadrage décisionnel — Q-03 et Q-05 approuvées par HUMAIN le 2026-12-18 (DEC-0012/0013), avec précisions de périmètre en DEC-0014. Les vérifications techniques indépendantes restent dans PHASE0-001.
 - **Pilote :** MAIN-LEAD.
 - **Branche :** ai/PHASE0-003-q03-q05-architecture-decisions.
-- **Objectif :** lever les blocages Q-03 (topologie/nombre de nœuds) et Q-05 (fournisseur de secrets) avant toute spécification de transport inter-nœuds.
+- **Objectif :** consigner les décisions Q-03/Q-05 et leurs limites ; aucune autorisation de transport inter-nœuds, de création de secret réel ou de déploiement.
 - **Livrable :** docs/DEV/PHASE0-003-Q03-Q05.md.
 - **Déjà réalisé :**
   - [x] Options 1/2/3 hôtes comparées sans présumer l'existence ou le rôle de PC-A/B/C.
   - [x] Options env vars / coffre OS / gestionnaire centralisé comparées.
   - [x] Contrats de sécurité indépendants des choix de fournisseur documentés.
-  - [x] Propositions DEC-0012/DEC-0013 consignées comme PROPOSED, non approuvées.
+  - [x] Décisions DEC-0012/DEC-0013 approuvées par HUMAIN et consignées comme APPROVED_BY_HUMAN.
 - **Reste à faire :**
-  - [ ] HUMAIN confirme l'inventaire des hôtes, leurs propriétaires, rôles et frontières de confiance.
-  - [ ] HUMAIN tranche Q-03 avec autorité/date/portée.
-  - [ ] HUMAIN choisit le fournisseur de secrets et son administrateur (Q-05).
-  - [ ] MAIN-AUDIT relit le modèle de menace et les flux.
-  - [ ] Mettre à jour les décisions et critères Phase 0 après arbitrage.
+  - [x] HUMAIN tranche Q-03 : un hôte avec séparation logique (DEC-0012/0014).
+  - [x] HUMAIN tranche Q-05 : variables d'environnement, mécanisme existant (DEC-0013).
+  - [ ] MAIN-AUDIT vérifie indépendamment l'inventaire, les frontières de confiance et le modèle de menace dans PHASE0-001.
 - **Interdictions :** aucun scan, ouverture de port, installation, création de secret, configuration locale, accès réseau réel, merge ou déploiement.
 - **Dépendance :** ALADDINO LINK transport/mTLS/HELLO-CAPABILITIES/retry-DLQ reste BLOCKED jusqu'aux décisions Q-03/Q-05 approuvées.
 
