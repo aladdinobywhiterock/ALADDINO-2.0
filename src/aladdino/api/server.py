@@ -420,6 +420,8 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                 self._send_json(404, {"error": "deliberation inconnue"})
                 return
             challenges = store.list_challenges(delib_id)
+            fact_checks = store.list_fact_checks(delib_id)
+            risk_reviews = store.list_risk_reviews(delib_id)
             synthesis = aggregate_deliberation(delib_id, opinions, challenges)
             self._send_json(200, {
                 "deliberation_id": delib_id,
@@ -440,17 +442,43 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                     }
                     for c in challenges
                 ],
+                "fact_checks": [{
+                    "fact_check_id": item.fact_check_id,
+                    "claim_id": item.claim_id,
+                    "status": item.status.value,
+                    "primary_source": item.primary_source,
+                    "accessed_at": item.accessed_at,
+                    "evidence_ref": item.evidence_ref,
+                    "limits": item.limits,
+                    "reviewer": item.reviewer,
+                    "confidence": item.confidence,
+                } for item in fact_checks],
+                "risk_reviews": [{
+                    "risk_review_id": item.risk_review_id,
+                    "opinion_id": item.opinion_id,
+                    "factors": [{
+                        "name": factor.name, "severity": factor.severity.value,
+                        "description": factor.description, "mitigation": factor.mitigation,
+                    } for factor in item.factors],
+                    "severity": item.severity.value,
+                    "rule": item.rule,
+                    "evidence": list(item.evidence),
+                    "proposed_action": item.proposed_action,
+                    "resolution": item.resolution,
+                } for item in risk_reviews],
                 "review_traceability": {
                     "red_team": {"records": len(challenges), "source": "challenges"},
                     "fact_checker": {
                         "claims": sum(len(o.key_claims) for o in opinions),
                         "source": "opinion.key_claims",
-                        "fact_check_records_persisted": False,
+                        "fact_check_records_persisted": True,
+                        "fact_check_records": len(fact_checks),
                     },
                     "risk_officer": {
                         "factors": sum(len(o.risk_factors) for o in opinions),
                         "source": "opinion.risk_factors",
-                        "risk_review_records_persisted": False,
+                        "risk_review_records_persisted": True,
+                        "risk_review_records": len(risk_reviews),
                     },
                 },
                 "synthesis": {
