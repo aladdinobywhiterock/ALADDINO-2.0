@@ -509,3 +509,13 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **CI :** run `50298160174` associé au commit corrigé, état **in_progress** au dernier contrôle. Aucun succès CI n'est présumé.
 - **Canonique :** `main` reste `f3d4f85` ; aucun merge ni déploiement.
 - **Prochaine action unique :** attendre la fin de la CI sur le HEAD final, traiter tout échec, puis revue humaine de la PR #16.
+
+
+## État opérationnel — PHASE0-003 (2026-12-18)
+
+- **Tâche active :** PHASE0-003 — cadrage Q-03/Q-05, branche ai/PHASE0-003-q03-q05-architecture-decisions.
+- **Livrable :** docs/DEV/PHASE0-003-Q03-Q05.md ; options de topologie 1/2/3 hôtes et de gestion des secrets documentées.
+- **Décisions :** DEC-0012 et DEC-0013 enregistrées comme propositions non approuvées. Q-03 et Q-05 restent ouvertes.
+- **Recommandation :** architecture logique indépendante du nombre d'hôtes ; abstraction SecretProvider ; pas de fournisseur ni topologie physique choisis sans inventaire et arbitrage HUMAIN.
+- **Garde-fous :** aucun réseau, port, secret, installation ou hôte configuré ; aucun merge/déploiement.
+- **Prochaine action unique :** arbitrage HUMAIN de Q-03/Q-05 après examen du dossier, puis revue MAIN-AUDIT.

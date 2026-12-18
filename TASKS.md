@@ -603,3 +603,26 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Revue rapportée :** persistance append-only et round-trip SQLite, contraintes confidence, RBAC `WRITE_FACT_CHECK` / `WRITE_RISK_REVIEW`, authentification `X-Node-Token`, validation des liens et audit vérifiés.
 - **CI GitHub :** run `50298160174` sur le commit `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` encore IN_PROGRESS au dernier contrôle ; aucun PASS CI déclaré.
 - **Statut :** DEV-040 reste IN_PROGRESS jusqu'à vérification CI et revue/GO humain. PR #16 ouverte, non fusionnée ; `main` inchangée à `f3d4f85`.
+
+
+## PHASE0-003 — Décisions d'architecture Q-03 / Q-05
+
+### [ ] PHASE0-003 — Cadrage topologie et fournisseur de secrets
+- **Statut :** IN_PROGRESS — dossier préparé ; arbitrages HUMAIN attendus.
+- **Pilote :** MAIN-LEAD.
+- **Branche :** ai/PHASE0-003-q03-q05-architecture-decisions.
+- **Objectif :** lever les blocages Q-03 (topologie/nombre de nœuds) et Q-05 (fournisseur de secrets) avant toute spécification de transport inter-nœuds.
+- **Livrable :** docs/DEV/PHASE0-003-Q03-Q05.md.
+- **Déjà réalisé :**
+  - [x] Options 1/2/3 hôtes comparées sans présumer l'existence ou le rôle de PC-A/B/C.
+  - [x] Options env vars / coffre OS / gestionnaire centralisé comparées.
+  - [x] Contrats de sécurité indépendants des choix de fournisseur documentés.
+  - [x] Propositions DEC-0012/DEC-0013 consignées comme PROPOSED, non approuvées.
+- **Reste à faire :**
+  - [ ] HUMAIN confirme l'inventaire des hôtes, leurs propriétaires, rôles et frontières de confiance.
+  - [ ] HUMAIN tranche Q-03 avec autorité/date/portée.
+  - [ ] HUMAIN choisit le fournisseur de secrets et son administrateur (Q-05).
+  - [ ] MAIN-AUDIT relit le modèle de menace et les flux.
+  - [ ] Mettre à jour les décisions et critères Phase 0 après arbitrage.
+- **Interdictions :** aucun scan, ouverture de port, installation, création de secret, configuration locale, accès réseau réel, merge ou déploiement.
+- **Dépendance :** ALADDINO LINK transport/mTLS/HELLO-CAPABILITIES/retry-DLQ reste BLOCKED jusqu'aux décisions Q-03/Q-05 approuvées.
