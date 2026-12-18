@@ -497,3 +497,5 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - Formulaires UI ajoutés ; affichage des enregistrements formels séparé des déclarations.
 - Tests d'intégration ajoutés ; exécution CI du HEAD final en attente.
 - Statut reste IN_PROGRESS ; aucune modification de main ni merge.
+
+- Mission DSH locale préparée : `docs/DEV/DSH_HANDOFF_DEV-040.md` ; rapport de validation attendu.
