@@ -491,3 +491,9 @@ Le travail actuellement engagé porte sur audit, documentation et préparation d
 - **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
 - **Changements :** `docs/00_BASELINE/` (ROADMAP_COVERAGE nouveau, 6 fichiers mis a jour), `docs/DEV/PHASE-DEV-035.md`.
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
+
+## DEV-040 — complément API/UI (2026-12-18)
+- API d'écriture FactCheck/RiskReview ajoutée avec RBAC via matrice existante et token de nœud ; validations de liens vers claim/opinion et audit.
+- Formulaires UI ajoutés ; affichage des enregistrements formels séparé des déclarations.
+- Tests d'intégration ajoutés ; exécution CI du HEAD final en attente.
+- Statut reste IN_PROGRESS ; aucune modification de main ni merge.
