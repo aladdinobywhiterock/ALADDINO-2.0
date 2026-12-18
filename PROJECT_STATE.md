@@ -1,3 +1,25 @@
+# État opérationnel — 2026-12-18 (mise à jour DEV-039)
+
+## GitHub / intégration
+- main reste à f658e160fe91e9c6082929672c1daf07274c6afe (DEV-036). Aucun changement canonique effectué par MAIN-LEAD.
+- PR #14 / DEV-038 est fusionnée dans la branche DEV-037, commit 96293ebdbb4069b5ee717173ecf9d68ae0c71e60 ; branche DEV-038 supprimée selon le retour utilisateur.
+- PR #13 reste ouverte vers main, tête 96293eb... ; elle agrège DEV-037 + DEV-038.
+- CI PR #13 sur cette tête : run 50284637255 SUCCESS ; contrôle des fichiers et pytest SUCCESS.
+- Les validations locales 425 (DEV-037) et 428 (DEV-038) sont rapportées par l'utilisateur/DSH et ne sont pas des exécutions MAIN-LEAD.
+
+## Tâche active — DEV-039
+- Branche ai/PHASE-DEV-039-role-unavailable-retry, base 96293eb...
+- File SQLite durable et idempotente pour ROLE_UNAVAILABLE, claim atomique avec lease/token de fencing, récupération des leases expirés, backoff exponentiel borné, budget de tentatives, audit et endpoints de consultation/traitement.
+- Le traitement est explicite via endpoint protégé ; aucun worker de fond, aucune exécution implicite et aucun fallback de rôle.
+- PR #15 ouverte sur la branche DEV-037/038. Validation DSH sur HEAD 6e305e5 : 13 tests ciblés et 439 tests complets réussis ; diff-check propre, working tree propre. Correctif de fencing : une perte de lease est auditée (`ROLE_RETRY_LEASE_LOST`) sans interrompre les autres retries du lot. CI GitHub sur 6e305e5 encore à confirmer.
+
+## Garde-fous inchangés
+- main et déploiement ne sont pas modifiés sans GO humain spécifique.
+- MAIN-LEAD n'affirme pas avoir exécuté les tests locaux ; séparer les rapports DSH et les résultats CI indépendants.
+- HUMAIN gouverne ; ORCHESTRATOR reste limité aux opérations typées autorisées.
+
+---
+
 # ALADDINO 2.0 — État courant du projet
 
 > Synthèse actualisée le 2026-12-18 pendant DEV-038. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.

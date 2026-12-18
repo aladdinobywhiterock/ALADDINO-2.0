@@ -21,7 +21,7 @@ from aladdino.domain.models import (
     utc_now_iso,
 )
 from aladdino.storage.sqlite_store import SqliteStore
-from .coordinator import MainLeadCoordinator
+from .coordinator import MainLeadCoordinator, NoEligibleAgentError
 from .message_bus import MessageBus
 
 OperationHandler = Callable[[TaskRecord, AgentRecord], dict[str, Any]]
@@ -90,6 +90,22 @@ class OrchestratorEngine:
     def registered_operations(self) -> tuple[str, ...]:
         return tuple(sorted(self._handlers))
 
+    def _enqueue_role_retry(self, task: TaskRecord, error: NoEligibleAgentError) -> dict[str, Any]:
+        queued = self.store.enqueue_role_retry(task.task_id, str(error))
+        self.store.update_task(task.task_id, last_error=str(error))
+        self.store.record_audit(
+            "ROLE_RETRY_ENQUEUED",
+            "ORCHESTRATOR",
+            {
+                "retry_key": queued["retry_key"],
+                "preferred_role": task.preferred_role.value if task.preferred_role else None,
+                "status": queued["status"],
+                "attempts": queued["attempts"],
+            },
+            target_id=task.task_id,
+        )
+        return queued
+
     def execute_task(self, task_id: str) -> TaskRecord:
         """Execute a single eligible task through its assigned or routed agent."""
         task = self.store.get_task(task_id)
@@ -112,7 +128,11 @@ class OrchestratorEngine:
 
         if task.assigned_agent_id is None:
             # Atomic select + reserve (task TODO->IN_PROGRESS, agent AVAILABLE->BUSY).
-            self.coordinator.select_and_reserve_task(task_id)
+            try:
+                self.coordinator.select_and_reserve_task(task_id)
+            except NoEligibleAgentError as exc:
+                self._enqueue_role_retry(task, exc)
+                raise
             task = self.store.get_task(task_id)
             agent = self.store.get_agent(task.assigned_agent_id)  # type: ignore[arg-type]
             if agent is None:
@@ -122,7 +142,11 @@ class OrchestratorEngine:
             if agent is None:
                 raise KeyError(f"Agent assigné introuvable: {task.assigned_agent_id}")
             if agent.status != AgentStatus.AVAILABLE:
-                raise RuntimeError(f"Agent {agent.agent_id} indisponible ({agent.status.value})")
+                error = NoEligibleAgentError(
+                    f"Agent assigné {agent.agent_id} indisponible ({agent.status.value})"
+                )
+                self._enqueue_role_retry(task, error)
+                raise error
             if not self.store.try_reserve_task(task_id, agent.agent_id):
                 raise RuntimeError(
                     f"Réservation concurrente échouée pour task={task_id} / agent={agent.agent_id} "
@@ -254,6 +278,77 @@ class OrchestratorEngine:
             target_id=task_id,
         )
         return failed_task
+
+    def _run_and_finish_role_retry(self, task_id: str, lease_token: str) -> dict[str, Any]:
+        """Run one claimed retry and persist its outcome under the fencing lease."""
+        try:
+            result = self.execute_task(task_id)
+        except NoEligibleAgentError as exc:
+            return self.store.finish_role_retry(task_id, lease_token=lease_token, error=str(exc))
+        except Exception as exc:
+            return self.store.finish_role_retry(
+                task_id, lease_token=lease_token,
+                error=f"{type(exc).__name__}: {exc}", terminal=True,
+            )
+        succeeded = result.status == TaskStatus.DONE
+        return self.store.finish_role_retry(
+            task_id,
+            lease_token=lease_token,
+            succeeded=succeeded,
+            terminal=not succeeded,
+            error=None if succeeded else (result.last_error or "T\u00e2che non termin\u00e9e"),
+        )
+
+    def process_role_retries(self, limit: int = 10) -> dict[str, Any]:
+        """Process due ROLE_UNAVAILABLE retries once; retries remain bounded and auditable.
+
+        A lease lost to a newer worker (fencing) is recorded as ROLE_RETRY_LEASE_LOST
+        and skipped: it never aborts the rest of the batch.
+        """
+        claimed = self.store.claim_due_role_retries(limit=limit)
+        items: list[dict[str, Any]] = []
+        for queued in claimed:
+            task_id = str(queued["task_id"])
+            lease_token = queued["lease_token"]
+            try:
+                updated = self._run_and_finish_role_retry(task_id, lease_token)
+            except ValueError as exc:
+                self.store.record_audit(
+                    "ROLE_RETRY_LEASE_LOST",
+                    "ORCHESTRATOR",
+                    {"retry_key": queued["retry_key"], "error": str(exc)},
+                    target_id=task_id,
+                )
+                items.append({
+                    "task_id": task_id,
+                    "retry_key": queued["retry_key"],
+                    "status": "LEASE_LOST",
+                    "attempts": queued["attempts"],
+                    "next_attempt_at": queued["next_attempt_at"],
+                    "outcome": "LEASE_LOST",
+                })
+                continue
+            outcome = "RESCHEDULED" if updated["status"] == "PENDING" else updated["status"]
+            self.store.record_audit(
+                "ROLE_RETRY_PROCESSED",
+                "ORCHESTRATOR",
+                {
+                    "retry_key": queued["retry_key"],
+                    "attempt": updated["attempts"],
+                    "status": updated["status"],
+                    "outcome": outcome,
+                },
+                target_id=task_id,
+            )
+            items.append({
+                "task_id": task_id,
+                "retry_key": updated["retry_key"],
+                "status": updated["status"],
+                "attempts": updated["attempts"],
+                "next_attempt_at": updated["next_attempt_at"],
+                "outcome": outcome,
+            })
+        return {"processed": len(items), "items": items}
 
     def _run_in_process(
         self, handler: OperationHandler, task: TaskRecord, agent: AgentRecord

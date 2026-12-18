@@ -542,3 +542,17 @@ Avant de céder la main, l'agent doit :
 - **Limites / risques :** les challenges Red Team sont persistés ; les claims/preuves et facteurs de risque sont portés par les opinions. Les objets FactCheck/RiskReview formels ne sont pas encore persistés ; la UI le signale explicitement et ne les invente pas.
 - **Garde-fous :** aucun endpoint mutatif ajouté, aucun changement main, aucun merge, aucun déploiement.
 - **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037. Run CI #51 en cours à l'ouverture.\n- **Prochaine action :** vérifier la CI, corriger les régressions et attendre l'intégration humaine de DEV-037 avant tout merge de DEV-038.
+
+
+### 2026-12-18 — DEV-039 — file ROLE_UNAVAILABLE et retry idempotent (implémentation GitHub)
+- **Base :** branche agrégée DEV-037/038, commit 96293ebdbb4069b5ee717173ecf9d68ae0c71e60 ; PR #13 toujours ouverte, main inchangée à f658e16.
+- **Branche :** ai/PHASE-DEV-039-role-unavailable-retry.
+- **Changements :** migrations SQLite v4/v5 et table role_retry_queue ; enqueue idempotent par task_id ; claim atomique avec lease_until + lease_token ; récupération des leases expirés ; fencing empêchant un worker périmé de finaliser ; index d'expiration ; backoff exponentiel borné 1–60 s ; budget par défaut de 5 tentatives ; statuts PENDING/PROCESSING/COMPLETED/EXHAUSTED/FAILED ; événements d'audit ; endpoints GET /api/role-retries et POST /api/role-retries/process avec middleware existant.
+- **Tests ajoutés :** tests/test_dev039_role_retry_queue.py : absence de rôle, idempotence, disponibilité ultérieure, backoff/épuisement, claim concurrent, récupération de lease, fencing, persistance après redémarrage et API ; test_persistence_migrations.py vérifie l'upgrade v4→v5.
+- **Garde-fous :** pas de fallback vers l'autre rôle ; pas de worker de fond ni retry automatique non supervisé ; traitement explicite d'une file bornée ; aucune opération shell/code arbitraire ; aucun merge main.
+- **Validation initiale :** MAIN-LEAD a inspecté les sources GitHub mais n'a pas exécuté les tests Python localement.
+- **Rapport DSH sur HEAD 6e305e5 :** tests ciblés 13 passed (2.09 s), suite complète 439 passed (79.17 s), `git diff --check` sans erreur hors warnings CRLF/LF attendus Windows ; working tree propre et branche alignée.
+- **Correction DSH :** extraction de `_run_and_finish_role_retry`; `ValueError` de fencing isolée par retry, audit `ROLE_RETRY_LEASE_LOST`, résultat `LEASE_LOST`, poursuite du lot. Test `test_lease_lost_during_batch_does_not_abort_other_retries` ajouté.
+- **CI GitHub :** à vérifier spécifiquement sur le HEAD 6e305e5 ; aucun statut vert n'est présumé.
+- **Intégration précédente :** PR #14 / DEV-038 fusionnée dans la branche DEV-037 au commit 96293eb ; PR #13 agrège désormais DEV-037/038 et reste ouverte. CI agrégée #50284637255 SUCCESS sur le HEAD 96293eb (pytest et contrôle des fichiers).
+- **Prochaine action :** transmettre à DSH pour exécution complète, revue du diff et corrections ; attendre CI, puis retargeter DEV-039 sur main après intégration de PR #13.

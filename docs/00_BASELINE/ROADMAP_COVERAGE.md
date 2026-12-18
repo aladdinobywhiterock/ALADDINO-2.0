@@ -1,6 +1,6 @@
 # ROADMAP_COVERAGE — ALADDINO 2.0
 
- > Etat de référence : merge DEV-036 `f658e16` ; 421 tests rapportés localement. DEV-037 en cadrage.
+ > Etat de référence : main à f658e16 (DEV-036). DEV-037/038 sont intégrées sur la branche PR #13 ; DEV-039 en implémentation.
 
 ## §1 Principes non negociables
 
@@ -90,17 +90,17 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 ## Synthese
 
-- 36 phases DEV, 421 tests, 0 regression.
+- Base main vérifiée à DEV-036 ; DEV-037/038/039 sont suivies sur branches/PR et ne sont pas déclarées intégrées à main.
 - Couvert : Board (sans UI Red/Fact/Risk), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M.
-- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, stress tests parametres, persistance formelle FactCheck/RiskReview, tests/CI DEV-038.
+- Manquant : connecteurs réseau réels, mTLS, HELLO/CAPABILITIES, retry/DLQ inter-nœuds, stress tests paramètres, persistance formelle FactCheck/RiskReview.
 
 
-## §11 Console Operations & Audit — DEV-037 (IN_PROGRESS)
+## §11 Console Operations & Audit — DEV-037 (implémentée, PR #13 ouverte)
 - [x] Vue Operations dédiée, read-only, synthèse état système.
 - [x] Vue Audit dédiée via `GET /api/audit`.
 - [x] Filtres bornés, pagination stable et détails expurgés côté serveur.
 - [x] Rendu DOM sûr, CSP conservée, auth existante et aucun token ajouté au navigateur.
-- [x] Tests API/UI ajoutés ; [ ] non-régression complète exécutée et CI verte sur le HEAD PR.
+- [x] Tests API/UI ajoutés. Tests locaux rapportés : 425 passed ; CI run #50 SUCCESS sur le HEAD DEV-037 antérieur. CI sur le HEAD agrégé DEV-037/038 : run #50284637255 SUCCESS (pytest et contrôle des fichiers).
 
 ## Prochain séquencement proposé
 - DEV-037 : console Operations/Audit.
@@ -109,10 +109,21 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 - DEV-040 : ALADDINO LINK, HELLO/CAPABILITIES, retry/backoff/DLQ et mTLS après décisions Q-03/Q-05.
 
 
-## §12 Board — vues spécialisées DEV-038 (IN_PROGRESS)
+## §12 Board — vues spécialisées DEV-038 (fusionnée dans la branche PR #13)
 - [x] Vue Red Team : challenges, reviewer, statut, justification et résolution.
 - [x] Vue Fact-Checker : claims/contre-preuves, source déclarée et statut de preuve.
 - [x] Vue Risk Officer : facteurs de risque, sévérité, mitigation et conditions d'invalidation.
 - [x] API détail enrichie et sérialisation SQLite des éléments structurés.
 - [x] Indicateurs explicites lorsque FactCheck/RiskReview formels ne sont pas persistés.
-- [ ] Suite complète et CI verte sur le HEAD DEV-038.
+- [x] Tests locaux rapportés : 428 passed. CI de la tête agrégée DEV-037/038 en cours au dernier contrôle.
+
+
+## §13 File de reprise ROLE_UNAVAILABLE — DEV-039 (IN_PROGRESS)
+- [x] Migrations SQLite v4/v5 : file persistante, unicité par tâche, états terminaux et leases de worker.
+- [x] Enqueue idempotent lors de l'absence d'agent disponible pour le rôle demandé.
+- [x] Claim atomique des retries échus, lease + token de fencing, reprise des leases expirés, backoff exponentiel borné et budget de tentatives.
+- [x] Audit de l'enqueue et du traitement.
+- [x] GET de consultation et POST de traitement protégée par le middleware de nœud/rôle + confirmation explicite.
+- [ ] Exécution locale DSH et non-régression complète.
+- [ ] CI verte sur le HEAD final de DEV-039.
+- [ ] Revue sécurité/architecture avant merge.

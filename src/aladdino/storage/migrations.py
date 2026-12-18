@@ -148,10 +148,47 @@ def _migrate_v3(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE tasks ADD COLUMN assigned_role TEXT")
 
 
+def _migrate_v4_role_retry_queue(conn: sqlite3.Connection) -> None:
+    """Add durable, bounded retry queue for ROLE_UNAVAILABLE (DEV-039)."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS role_retry_queue (
+            retry_key TEXT PRIMARY KEY,
+            task_id TEXT NOT NULL UNIQUE,
+            status TEXT NOT NULL CHECK(status IN ('PENDING','PROCESSING','COMPLETED','EXHAUSTED','FAILED')),
+            attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts >= 0),
+            max_attempts INTEGER NOT NULL DEFAULT 5 CHECK(max_attempts BETWEEN 1 AND 10),
+            next_attempt_at TEXT NOT NULL,
+            last_error TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_role_retry_due
+            ON role_retry_queue(status, next_attempt_at, created_at);
+        """
+    )
+
+
+def _migrate_v5_role_retry_leases(conn: sqlite3.Connection) -> None:
+    """Add recoverable lease metadata to retry queue workers."""
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(role_retry_queue)").fetchall()}
+    if "lease_until" not in columns:
+        conn.execute("ALTER TABLE role_retry_queue ADD COLUMN lease_until TEXT")
+    if "lease_token" not in columns:
+        conn.execute("ALTER TABLE role_retry_queue ADD COLUMN lease_token TEXT")
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_role_retry_lease "
+        "ON role_retry_queue(status, lease_until, attempts)"
+    )
+
+
 MIGRATIONS: tuple[tuple[int, str, MigrationFn], ...] = (
     (1, "initial_orchestration_schema", _migrate_v1),
     (2, "model_configs_table", _migrate_v2),
     (3, "task_assigned_role", _migrate_v3),
+    (4, "role_retry_queue", _migrate_v4_role_retry_queue),
+    (5, "role_retry_leases", _migrate_v5_role_retry_leases),
 )
 
 
