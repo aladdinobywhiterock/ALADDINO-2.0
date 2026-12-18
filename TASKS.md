@@ -594,3 +594,12 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - [ ] CI verte sur le HEAD final et validation locale DSH.
 
 - Mission DSH de validation locale/revue technique : `docs/DEV/DSH_HANDOFF_DEV-040.md`.
+
+
+### DEV-040 — validation DSH et correctif API (2026-12-18)
+- **HEAD validé localement :** `5a0fa3e` (branche `ai/PHASE-DEV-040-board-review-persistence`).
+- **Correctif bloquant :** les handlers FactCheck/RiskReview lisent désormais l'identifiant de délibération dans `parts[3]` ; ajout de l'import `sqlite3` pour traiter les conflits d'identifiant.
+- **Validation DSH rapportée sur le HEAD corrigé :** tests ciblés **11 passed** ; suite complète **447 passed** ; `git diff --check` sans erreur (warnings CRLF/LF attendus sous Windows).
+- **Revue rapportée :** persistance append-only et round-trip SQLite, contraintes confidence, RBAC `WRITE_FACT_CHECK` / `WRITE_RISK_REVIEW`, authentification `X-Node-Token`, validation des liens et audit vérifiés.
+- **CI GitHub :** run `50298160174` sur le commit `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` encore IN_PROGRESS au dernier contrôle ; aucun PASS CI déclaré.
+- **Statut :** DEV-040 reste IN_PROGRESS jusqu'à vérification CI et revue/GO humain. PR #16 ouverte, non fusionnée ; `main` inchangée à `f3d4f85`.
