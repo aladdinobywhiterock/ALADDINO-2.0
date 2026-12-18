@@ -6,6 +6,7 @@ import functools
 import json
 import sqlite3
 import threading
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -271,6 +272,131 @@ class SqliteStore:
             if cur.rowcount == 0:
                 raise KeyError(f"Agent inconnu: {agent_id}")
         return self.get_agent(agent_id)  # type: ignore[return-value]
+
+    # --- DEV-039 durable ROLE_UNAVAILABLE retry queue ---
+
+    @_synchronized
+    def enqueue_role_retry(
+        self, task_id: str, error: str, *, max_attempts: int = 5,
+        initial_delay_seconds: int = 1,
+    ) -> dict[str, Any]:
+        """Idempotently enqueue one task for bounded role-availability retry."""
+        if not 1 <= max_attempts <= 10:
+            raise ValueError("max_attempts doit être compris entre 1 et 10")
+        if not 1 <= initial_delay_seconds <= 60:
+            raise ValueError("initial_delay_seconds doit être compris entre 1 et 60")
+        if self.get_task(task_id) is None:
+            raise KeyError(f"Tâche inconnue: {task_id}")
+        now = datetime.now(timezone.utc)
+        now_text = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        due_text = (now + timedelta(seconds=initial_delay_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        retry_key = f"role-unavailable:{task_id}"
+        with self._conn:
+            self._conn.execute(
+                """
+                INSERT INTO role_retry_queue(
+                    retry_key, task_id, status, attempts, max_attempts,
+                    next_attempt_at, last_error, created_at, updated_at
+                ) VALUES (?, ?, 'PENDING', 0, ?, ?, ?, ?, ?)
+                ON CONFLICT(task_id) DO UPDATE SET
+                    last_error=excluded.last_error,
+                    updated_at=excluded.updated_at
+                WHERE role_retry_queue.status IN ('PENDING','PROCESSING')
+                """,
+                (retry_key, task_id, max_attempts, due_text, str(error)[:1000], now_text, now_text),
+            )
+        row = self._conn.execute(
+            "SELECT * FROM role_retry_queue WHERE task_id = ?", (task_id,)
+        ).fetchone()
+        return dict(row)
+
+    @_synchronized
+    def list_role_retries(self, limit: int = 100) -> list[dict[str, Any]]:
+        if not 1 <= limit <= 500:
+            raise ValueError("limit doit être compris entre 1 et 500")
+        rows = self._conn.execute(
+            "SELECT * FROM role_retry_queue ORDER BY created_at DESC, task_id ASC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    @_synchronized
+    def claim_due_role_retries(self, limit: int = 10) -> list[dict[str, Any]]:
+        """Atomically claim due rows; concurrent workers cannot claim the same retry."""
+        if not 1 <= limit <= 25:
+            raise ValueError("limit doit être compris entre 1 et 25")
+        now_text = utc_now_iso()
+        claimed: list[dict[str, Any]] = []
+        with self._conn:
+            rows = self._conn.execute(
+                """
+                SELECT task_id FROM role_retry_queue
+                WHERE status='PENDING' AND next_attempt_at <= ?
+                ORDER BY next_attempt_at ASC, created_at ASC, task_id ASC
+                LIMIT ?
+                """,
+                (now_text, limit),
+            ).fetchall()
+            for row in rows:
+                task_id = str(row["task_id"])
+                cur = self._conn.execute(
+                    """
+                    UPDATE role_retry_queue
+                    SET status='PROCESSING', attempts=attempts+1, updated_at=?
+                    WHERE task_id=? AND status='PENDING' AND next_attempt_at <= ?
+                    """,
+                    (now_text, task_id, now_text),
+                )
+                if cur.rowcount == 1:
+                    claimed_row = self._conn.execute(
+                        "SELECT * FROM role_retry_queue WHERE task_id=?", (task_id,)
+                    ).fetchone()
+                    claimed.append(dict(claimed_row))
+        return claimed
+
+    @_synchronized
+    def finish_role_retry(
+        self, task_id: str, *, succeeded: bool = False,
+        error: str | None = None, terminal: bool = False,
+        base_delay_seconds: int = 1, max_delay_seconds: int = 60,
+    ) -> dict[str, Any]:
+        """Complete, fail, exhaust, or exponentially reschedule a claimed retry."""
+        if not 1 <= base_delay_seconds <= 60 or not 1 <= max_delay_seconds <= 300:
+            raise ValueError("bornes de backoff invalides")
+        row = self._conn.execute(
+            "SELECT * FROM role_retry_queue WHERE task_id=?", (task_id,)
+        ).fetchone()
+        if row is None:
+            raise KeyError(f"Retry ROLE_UNAVAILABLE introuvable: {task_id}")
+        if row["status"] != "PROCESSING":
+            raise ValueError(f"Retry non réservé: {task_id}")
+        now = datetime.now(timezone.utc)
+        now_text = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        attempts = int(row["attempts"])
+        exhausted = attempts >= int(row["max_attempts"])
+        if succeeded:
+            status, due = "COMPLETED", now_text
+        elif terminal:
+            status, due = "FAILED", now_text
+        elif exhausted:
+            status, due = "EXHAUSTED", now_text
+        else:
+            delay = min(base_delay_seconds * (2 ** max(0, attempts - 1)), max_delay_seconds)
+            status = "PENDING"
+            due = (now + timedelta(seconds=delay)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with self._conn:
+            self._conn.execute(
+                """
+                UPDATE role_retry_queue
+                SET status=?, next_attempt_at=?, last_error=?, updated_at=?
+                WHERE task_id=? AND status='PROCESSING'
+                """,
+                (status, due, str(error)[:1000] if error else None, now_text, task_id),
+            )
+        updated = self._conn.execute(
+            "SELECT * FROM role_retry_queue WHERE task_id=?", (task_id,)
+        ).fetchone()
+        return dict(updated)
 
     # --- Tasks ---
 
