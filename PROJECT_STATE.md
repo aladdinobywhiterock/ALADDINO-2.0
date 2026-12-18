@@ -11,7 +11,7 @@
 - Branche ai/PHASE-DEV-039-role-unavailable-retry, base 96293eb...
 - File SQLite durable et idempotente pour ROLE_UNAVAILABLE, claim atomique avec lease/token de fencing, récupération des leases expirés, backoff exponentiel borné, budget de tentatives, audit et endpoints de consultation/traitement.
 - Le traitement est explicite via endpoint protégé ; aucun worker de fond, aucune exécution implicite et aucun fallback de rôle.
-- PR #15 ouverte sur la branche DEV-037/038. Tests DEV-039 écrits ; exécution locale DSH et CI finale sur le HEAD le plus récent non encore obtenues.
+- PR #15 ouverte sur la branche DEV-037/038. Validation DSH sur HEAD 6e305e5 : 13 tests ciblés et 439 tests complets réussis ; diff-check propre, working tree propre. Correctif de fencing : une perte de lease est auditée (`ROLE_RETRY_LEASE_LOST`) sans interrompre les autres retries du lot. CI GitHub sur 6e305e5 encore à confirmer.
 
 ## Garde-fous inchangés
 - main et déploiement ne sont pas modifiés sans GO humain spécifique.
