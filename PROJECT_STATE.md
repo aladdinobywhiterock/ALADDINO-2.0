@@ -4,7 +4,7 @@
 - main reste à f658e160fe91e9c6082929672c1daf07274c6afe (DEV-036). Aucun changement canonique effectué par MAIN-LEAD.
 - PR #14 / DEV-038 est fusionnée dans la branche DEV-037, commit 96293ebdbb4069b5ee717173ecf9d68ae0c71e60 ; branche DEV-038 supprimée selon le retour utilisateur.
 - PR #13 reste ouverte vers main, tête 96293eb... ; elle agrège DEV-037 + DEV-038.
-- CI PR #13 sur cette tête : run 50284637255 en cours au dernier contrôle ; contrôle des fichiers SUCCESS, pytest IN_PROGRESS.
+- CI PR #13 sur cette tête : run 50284637255 SUCCESS ; contrôle des fichiers et pytest SUCCESS.
 - Les validations locales 425 (DEV-037) et 428 (DEV-038) sont rapportées par l'utilisateur/DSH et ne sont pas des exécutions MAIN-LEAD.
 
 ## Tâche active — DEV-039
