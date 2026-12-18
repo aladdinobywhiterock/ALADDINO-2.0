@@ -715,3 +715,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Entree << Routage 1M/2M >> obsolete retiree ; surfaces DEV-036 -> DEV-040 ajoutees.
 - 8 menaces non couvertes confirmees inchangees.
 - DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT ; aucun GO.
+
+## Brouillon MAIN-AUDIT PHASE0-001 - 2026-12-18
+
+- DRAFT / NOT_SIGNED. Voir docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_DRAFT.md.
+- Divergence .git/hashes : resolue documentairement (.git CreationTime 16/12 16:55:02).
+- Divergence py launcher : INSUFFICIENT_DATA.
+- Aucun VERIFIED, aucun GO. Endossement MAIN-AUDIT a completer.
