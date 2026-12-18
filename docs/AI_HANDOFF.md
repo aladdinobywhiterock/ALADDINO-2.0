@@ -520,3 +520,14 @@ Avant de céder la main, l'agent doit :
 - **Validation :** inspection de fichiers sur GitHub au commit merge DEV-036 `f658e160fe91e9c6082929672c1daf07274c6afe`. 421 tests est un résultat local rapporté dans le handoff utilisateur ; MAIN-LEAD n'a pas exécuté les tests.
 - **Branche :** `ai/PHASE-DEV-037-operations-audit-ui`, créée depuis `f658e16`. Aucun changement sur main.
 - **Prochaine action :** transmettre la fiche à DSH/Antigravity pour implémentation locale, tests, revue du diff et push sur cette branche.
+
+
+### 2026-12-18 — PHASE-DEV-037 — IN_PROGRESS (implémentation GitHub)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** implémentation directe sur la branche dédiée : console Operations read-only, console Audit avec filtres et pagination, validation stricte des paramètres et expurgation serveur des détails sensibles.
+- **Fichiers modifiés :** `src/aladdino/orchestration/audit_journal.py`, `src/aladdino/api/server.py`, `src/aladdino/ui/static/index.html`, `src/aladdino/ui/static/app.js`, `src/aladdino/ui/static/styles.css`, `tests/test_dev037_operations_audit.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** inspection des fichiers et vérification des commits via GitHub ; aucun test Python local exécuté par MAIN-LEAD. Tests DEV-037 ajoutés mais pas encore exécutés.
+- **Résultat / preuves :** API `GET /api/audit` avec filtres exacts, dates ISO timezone-aware, limite 1–100, offset 0–10000, total/has_more et ordre stable `ts DESC, event_id DESC`. Les détails JSON malformés sont neutralisés et les champs secrets/token/password/credential/authorization/API key sont expurgés. UI read-only, rendu de nouvelles données via `textContent` et DOM.
+- **Commit / PR :** branche `ai/PHASE-DEV-037-operations-audit-ui` ; commits de code/tests déjà poussés ; PR à ouvrir après contrôle final.
+- **Risques ou points d'attention :** la suite complète et les tests DEV-037 doivent être exécutés par la CI GitHub ; l'environnement local n'a pas été utilisé. L'expurgation par nom de champ ne peut pas détecter une valeur secrète arbitrairement incorporée dans un champ métier non sensible.
+- **Prochaine action recommandée :** revue finale du diff, ouverture PR, puis contrôle des jobs CI et correction de toute régression.
