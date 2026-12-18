@@ -10,7 +10,7 @@ from aladdino.storage.sqlite_store import SqliteStore
 def test_migrations_and_wal_mode(tmp_path):
     db_path = tmp_path / "aladdino.db"
     store = SqliteStore(db_path)
-    assert store.schema_versions() == [1, 2, 3, 4]
+    assert store.schema_versions() == [1, 2, 3, 4, 5]
     mode = store._conn.execute("PRAGMA journal_mode;").fetchone()[0]
     assert mode.lower() == "wal"
     store.close()
