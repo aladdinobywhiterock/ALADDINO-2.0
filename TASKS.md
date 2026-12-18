@@ -562,13 +562,13 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** ai/PHASE-DEV-039-role-unavailable-retry, créée depuis le commit agrégé DEV-037/038 96293eb...
 - **Objectif :** transformer le 409 ROLE_UNAVAILABLE immédiat en mise en attente durable et en reprise explicite, bornée et idempotente, sans fallback vers un autre rôle.
 - **Implémentation GitHub :**
-  - migration SQLite v4 role_retry_queue, clé stable role-unavailable:<task_id>, unicité par tâche et états PENDING/PROCESSING/COMPLETED/EXHAUSTED/FAILED ;
+  - migrations SQLite v4 (file) + v5 (leases), clé stable role-unavailable:<task_id>, unicité par tâche et états PENDING/PROCESSING/COMPLETED/EXHAUSTED/FAILED ;
   - enqueue idempotent lors d'un échec de réservation pour rôle indisponible ;
-  - claim atomique des éléments arrivés à échéance ;
+  - claim atomique des éléments arrivés à échéance, avec lease temporaire et token de fencing pour refuser les workers périmés ;
   - backoff exponentiel borné (1–60 s), budget de 5 tentatives par défaut et épuisement terminal ;
   - audit ROLE_RETRY_ENQUEUED / ROLE_RETRY_PROCESSED ;
   - GET /api/role-retries en lecture seule et POST /api/role-retries/process protégé par le middleware de rôle/nœud existant ;
   - aucun fallback 1M/2M, aucun shell/code libre, aucun retry automatique en tâche de fond.
-- **Tests ajoutés :** persistance, idempotence, réservation concurrente de retry, backoff/épuisement, reprise après disponibilité et API.
+- **Tests ajoutés :** persistance, idempotence, réservation concurrente de retry, backoff/épuisement, reprise après disponibilité, récupération de lease expiré, migration v4→v5 et API.
 - **Validation :** MAIN-LEAD n'a pas exécuté Python localement. Tests DSH et CI sur le HEAD final restent à obtenir.
 - **Prochaine étape :** revue DSH, exécution complète des tests et corrections éventuelles ; PR dédiée à retargeter après intégration de PR #13.
