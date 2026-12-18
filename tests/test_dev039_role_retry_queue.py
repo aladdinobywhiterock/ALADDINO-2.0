@@ -211,7 +211,7 @@ def test_role_retry_api_lists_queue_and_requires_orchestrator_token(app):
 
         request = urllib.request.Request(
             f"{base}/api/role-retries/process",
-            data=b'{"limit":1,"confirm":true}',
+            data=b'{"limit":1}',
             headers={"Content-Type": "application/json"},
             method="POST",
         )
@@ -219,9 +219,19 @@ def test_role_retry_api_lists_queue_and_requires_orchestrator_token(app):
             urllib.request.urlopen(request, timeout=5)
         assert getattr(unauthorized.value, "code", None) == 401
 
-        authorized = urllib.request.Request(
+        missing_confirm = urllib.request.Request(
             f"{base}/api/role-retries/process",
             data=b'{"limit":1}',
+            headers={"Content-Type": "application/json", "X-Node-Token": token},
+            method="POST",
+        )
+        with pytest.raises(Exception) as unconfirmed:
+            urllib.request.urlopen(missing_confirm, timeout=5)
+        assert getattr(unconfirmed.value, "code", None) == 400
+
+        authorized = urllib.request.Request(
+            f"{base}/api/role-retries/process",
+            data=b'{"limit":1,"confirm":true}',
             headers={"Content-Type": "application/json", "X-Node-Token": token},
             method="POST",
         )
