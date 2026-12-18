@@ -103,11 +103,11 @@ def test_hello_rejects_missing_fields():
 def test_hello_rejects_expired_or_excessive_lifetime():
     with pytest.raises(LinkHandshakeError):
         HelloContract.from_dict(
-            _hello(expires_at=(NOW - timedelta(minutes=2)).isoformat()), now=NOW
+            _hello(expires_at=(NOW - timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%SZ")), now=NOW
         )
     with pytest.raises(LinkHandshakeError):
         HelloContract.from_dict(
-            _hello(expires_at=(NOW + timedelta(seconds=121)).isoformat()), now=NOW
+            _hello(expires_at=(NOW + timedelta(seconds=121)).strftime("%Y-%m-%dT%H:%M:%SZ")), now=NOW
         )
 
 
