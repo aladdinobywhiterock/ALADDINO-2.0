@@ -9,9 +9,9 @@
 
 ## Tâche active — DEV-039
 - Branche ai/PHASE-DEV-039-role-unavailable-retry, base 96293eb...
-- File SQLite durable et idempotente pour ROLE_UNAVAILABLE, claim atomique, backoff exponentiel borné, budget de tentatives, audit et endpoints de consultation/traitement.
+- File SQLite durable et idempotente pour ROLE_UNAVAILABLE, claim atomique avec lease/token de fencing, récupération des leases expirés, backoff exponentiel borné, budget de tentatives, audit et endpoints de consultation/traitement.
 - Le traitement est explicite via endpoint protégé ; aucun worker de fond, aucune exécution implicite et aucun fallback de rôle.
-- Tests DEV-039 écrits ; exécution locale DSH et CI finale non encore obtenues.
+- PR #15 ouverte sur la branche DEV-037/038. Tests DEV-039 écrits ; exécution locale DSH et CI finale sur le HEAD le plus récent non encore obtenues.
 
 ## Garde-fous inchangés
 - main et déploiement ne sont pas modifiés sans GO humain spécifique.
