@@ -2,7 +2,8 @@
 
 **Statut :** IN_PROGRESS — implémentation GitHub publiée, validation CI en attente  
 **Branche :** `ai/PHASE-DEV-038-board-role-views`  
-**Base empilée :** `ai/PHASE-DEV-037-operations-audit-ui` (PR #13, non fusionnée)  
+**Base empilée :** `ai/PHASE-DEV-037-operations-audit-ui` ([PR #13](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13), non fusionnée)  
+**PR DEV-038 :** [#14](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037  
 **Dépendance :** DEV-037 ; ne pas fusionner cette phase avant intégration de sa base.
 
 ## 1. Objectif
