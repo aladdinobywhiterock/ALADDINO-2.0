@@ -14,14 +14,14 @@ from typing import Any, Mapping
 
 from aladdino.protocol.canonical import canonical_json
 from aladdino.protocol.envelope import PROTOCOL, PROTOCOL_VERSION
-from aladdino.protocol.message_types import MessageType
+from aladdino.protocol.message_types import KNOWN_ROLES, MessageType
 
 HELLO_MAX_BYTES = 8 * 1024
 CAPABILITIES_MAX_BYTES = 16 * 1024
 MAX_CONTRACT_TTL = timedelta(seconds=120)
 CLOCK_SKEW = timedelta(seconds=30)
 MAX_MESSAGE_TYPES = 64
-MAX_FEATURES = 32
+MAX_CAPABILITIES = 32
 
 _NODE_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z", re.ASCII)
 _FEATURE_RE = re.compile(r"[a-z][a-z0-9._-]{0,63}\Z", re.ASCII)
@@ -86,6 +86,29 @@ def _validate_nonce(value: Any) -> str:
     return value
 
 
+def _validate_capability_ids(values: tuple[str, ...]) -> None:
+    if not isinstance(values, tuple) or len(values) > MAX_CAPABILITIES:
+        raise LinkHandshakeError("capabilities invalide")
+    if any(not isinstance(item, str) for item in values):
+        raise LinkHandshakeError("capability invalide")
+    if len(set(values)) != len(values):
+        raise LinkHandshakeError("capabilities contient des doublons")
+    if any(not _FEATURE_RE.fullmatch(item) for item in values):
+        raise LinkHandshakeError("capability invalide")
+
+
+def _validate_message_types(values: tuple[str, ...]) -> None:
+    if not isinstance(values, tuple) or len(values) > MAX_MESSAGE_TYPES:
+        raise LinkHandshakeError("supported_message_types invalide")
+    if any(not isinstance(item, str) for item in values):
+        raise LinkHandshakeError("message_type invalide")
+    if len(set(values)) != len(values):
+        raise LinkHandshakeError("supported_message_types contient des doublons")
+    known = {item.value for item in MessageType}
+    if any(item not in known for item in values):
+        raise LinkHandshakeError("message_type inconnu")
+
+
 def _validate_mapping(
     data: Any,
     *,
@@ -119,6 +142,9 @@ class HelloContract:
     node_id: str
     instance_id: str
     nonce: str
+    role: str
+    capabilities: tuple[str, ...]
+    supported_message_types: tuple[str, ...]
     issued_at: str
     expires_at: str
     protocol: str = PROTOCOL
@@ -128,6 +154,10 @@ class HelloContract:
         _validate_identifier(self.node_id, "node_id")
         _validate_identifier(self.instance_id, "instance_id")
         _validate_nonce(self.nonce)
+        if self.role not in KNOWN_ROLES:
+            raise LinkHandshakeError("role inconnu")
+        _validate_capability_ids(self.capabilities)
+        _validate_message_types(self.supported_message_types)
         _validate_lifetime(
             self.issued_at, self.expires_at, now=_parse_timestamp(self.issued_at, "issued_at")
         )
@@ -141,6 +171,9 @@ class HelloContract:
             "node_id": self.node_id,
             "instance_id": self.instance_id,
             "nonce": self.nonce,
+            "role": self.role,
+            "capabilities": list(self.capabilities),
+            "supported_message_types": list(self.supported_message_types),
             "issued_at": self.issued_at,
             "expires_at": self.expires_at,
         }
@@ -151,15 +184,23 @@ class HelloContract:
     ) -> "HelloContract":
         fields = frozenset({
             "protocol", "protocol_version", "node_id", "instance_id",
-            "nonce", "issued_at", "expires_at",
+            "nonce", "role", "capabilities", "supported_message_types",
+            "issued_at", "expires_at",
         })
         value = _validate_mapping(data, required=fields, max_bytes=HELLO_MAX_BYTES)
         _validate_protocol(value)
         _validate_lifetime(value["issued_at"], value["expires_at"], now=now)
+        if not isinstance(value["capabilities"], list):
+            raise LinkHandshakeError("capabilities doit être une liste")
+        if not isinstance(value["supported_message_types"], list):
+            raise LinkHandshakeError("supported_message_types doit être une liste")
         return cls(
             node_id=value["node_id"],
             instance_id=value["instance_id"],
             nonce=value["nonce"],
+            role=value["role"],
+            capabilities=tuple(value["capabilities"]),
+            supported_message_types=tuple(value["supported_message_types"]),
             issued_at=value["issued_at"],
             expires_at=value["expires_at"],
             protocol=value["protocol"],
@@ -171,8 +212,8 @@ class HelloContract:
 class CapabilitiesContract:
     node_id: str
     instance_id: str
-    message_types: tuple[str, ...]
-    features: tuple[str, ...]
+    capabilities: tuple[str, ...]
+    supported_message_types: tuple[str, ...]
     issued_at: str
     expires_at: str
     protocol: str = PROTOCOL
@@ -186,23 +227,8 @@ class CapabilitiesContract:
         )
         if self.protocol != PROTOCOL or self.protocol_version != PROTOCOL_VERSION:
             raise LinkHandshakeError("version de protocole incompatible")
-        if not isinstance(self.message_types, tuple) or len(self.message_types) > MAX_MESSAGE_TYPES:
-            raise LinkHandshakeError("message_types invalide")
-        if any(not isinstance(item, str) for item in self.message_types):
-            raise LinkHandshakeError("message_type invalide")
-        if len(set(self.message_types)) != len(self.message_types):
-            raise LinkHandshakeError("message_types contient des doublons")
-        known = {item.value for item in MessageType}
-        if any(item not in known for item in self.message_types):
-            raise LinkHandshakeError("message_type inconnu")
-        if not isinstance(self.features, tuple) or len(self.features) > MAX_FEATURES:
-            raise LinkHandshakeError("features invalide")
-        if any(not isinstance(item, str) for item in self.features):
-            raise LinkHandshakeError("feature invalide")
-        if len(set(self.features)) != len(self.features):
-            raise LinkHandshakeError("features contient des doublons")
-        if any(not _FEATURE_RE.fullmatch(item) for item in self.features):
-            raise LinkHandshakeError("feature invalide")
+        _validate_capability_ids(self.capabilities)
+        _validate_message_types(self.supported_message_types)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -210,8 +236,8 @@ class CapabilitiesContract:
             "protocol_version": self.protocol_version,
             "node_id": self.node_id,
             "instance_id": self.instance_id,
-            "message_types": list(self.message_types),
-            "features": list(self.features),
+            "capabilities": list(self.capabilities),
+            "supported_message_types": list(self.supported_message_types),
             "issued_at": self.issued_at,
             "expires_at": self.expires_at,
         }
@@ -229,15 +255,15 @@ class CapabilitiesContract:
         )
         _validate_protocol(value)
         _validate_lifetime(value["issued_at"], value["expires_at"], now=now)
-        if not isinstance(value["message_types"], list):
-            raise LinkHandshakeError("message_types doit être une liste")
-        if not isinstance(value["features"], list):
-            raise LinkHandshakeError("features doit être une liste")
+        if not isinstance(value["capabilities"], list):
+            raise LinkHandshakeError("capabilities doit être une liste")
+        if not isinstance(value["supported_message_types"], list):
+            raise LinkHandshakeError("supported_message_types doit être une liste")
         return cls(
             node_id=value["node_id"],
             instance_id=value["instance_id"],
-            message_types=tuple(value["message_types"]),
-            features=tuple(value["features"]),
+            capabilities=tuple(value["capabilities"]),
+            supported_message_types=tuple(value["supported_message_types"]),
             issued_at=value["issued_at"],
             expires_at=value["expires_at"],
             protocol=value["protocol"],
