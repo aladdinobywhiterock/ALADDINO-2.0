@@ -16,8 +16,8 @@ from aladdino.protocol.handshake import (
 
 
 NOW = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
-ISSUED = NOW.isoformat()
-EXPIRES = (NOW + timedelta(seconds=90)).isoformat()
+ISSUED = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+EXPIRES = (NOW + timedelta(seconds=90)).strftime("%Y-%m-%dT%H:%M:%SZ")
 NONCE = base64.urlsafe_b64encode(bytes(range(32))).decode("ascii").rstrip("=")
 
 
@@ -115,6 +115,26 @@ def test_hello_requires_timezone_aware_timestamps():
     with pytest.raises(LinkHandshakeError):
         HelloContract.from_dict(
             _hello(issued_at="2026-12-18T12:00:00"), now=NOW
+        )
+
+
+@pytest.mark.parametrize("timestamp", [
+    "2026-12-18T12:00:00+00:00",
+    "2026-12-18T13:00:00+01:00",
+    "2026-12-18 12:00:00Z",
+    "2026-12-18T12:00:00.000Z",
+    "2026-12-18T12:00:00",
+    "2026-12-18T12:00:00z",
+])
+def test_hello_rejects_noncanonical_timestamp_formats(timestamp):
+    with pytest.raises(LinkHandshakeError):
+        HelloContract.from_dict(_hello(issued_at=timestamp), now=NOW)
+
+
+def test_capabilities_rejects_noncanonical_timestamp_format():
+    with pytest.raises(LinkHandshakeError):
+        CapabilitiesContract.from_dict(
+            _capabilities(expires_at="2026-12-18T13:30:00+01:00"), now=NOW
         )
 
 
