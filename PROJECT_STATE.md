@@ -16,9 +16,9 @@
 - Dernière phase terminée : DEV-036 — routage effectif des tickets 1M/2M.
 - Preuve locale rapportée par DSH : `421 passed` ; MAIN-LEAD n'a pas réexécuté la suite.
 - DEV-036 : `Ticket.owner` transmis en `preferred_role`, validation serveur, refus des IDs agent fournis par le client, réservation atomique, persistance de `assigned_role`.
-- UI actuelle : tableau de bord, agents, tâches, exécutions, messages/décisions, modèles, erreurs, validations humaines, Board, GO et nœuds.
-- Audit : endpoint `GET /api/audit` et journal SQLite existent (DEV-033). L'interface affiche actuellement des événements d'audit via la vue Messages, mais ne propose pas encore de console dédiée avec filtres, pagination et détails.
-- Auth UI : le client injecte `X-Node-Token` via `fetch`; stockage actuel côté navigateur à auditer avant d'ajouter des vues/actions. Ne pas recopier le token dans le DOM, URL, logs ou export.
+- UI actuelle : tableau de bord, Operations, Audit, agents, tâches, exécutions, messages/décisions, modèles, erreurs, validations humaines, Board, GO et nœuds.
+- Audit : `GET /api/audit` et `AuditJournal` SQLite sont exposés dans une console dédiée avec filtres, pagination stable et détails expurgés côté serveur (DEV-037, validation CI en attente).
+- Auth UI : le mécanisme existant injecte `X-Node-Token` via `fetch`; DEV-037 n'ajoute aucun stockage de token ni action protégée. Ne jamais recopier le token dans l'URL, les logs ou les exports.
 - Board : modèles de délibération/opinions/challenges/synthèses existent ; les vues UI dédiées Red Team / Fact-Checker / Risk Officer et leur suivi restent à construire.
 
 ## Tâche active
