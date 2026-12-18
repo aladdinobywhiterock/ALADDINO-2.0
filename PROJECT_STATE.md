@@ -1,15 +1,15 @@
 # ALADDINO 2.0 — État courant du projet
 
-> Synthèse actualisée le 2026-12-18 pendant DEV-037. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
+> Synthèse actualisée le 2026-12-18 pendant DEV-038. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
 
 ## État Git vérifié
 - Dépôt : `aladdinobywhiterock/ALADDINO-2.0`.
 - Branche canonique : `main`.
-- HEAD vérifié : `f658e160fe91e9c6082929672c1daf07274c6afe` — merge commit PR #12 (DEV-036).
+- HEAD main vérifié : `f658e160fe91e9c6082929672c1daf07274c6afe` — merge commit PR #12 (DEV-036). PR #13/DEV-037 est validée mais non fusionnée.
 - Comparaison GitHub : `main` est le HEAD fourni et vérifié par recherche de commits ; DEV-037 est préparée sur une branche dédiée issue de ce SHA.
 - PR #12 : fusionnée selon le compte rendu de session ; le merge commit a été retrouvé dans l'historique GitHub.
 - PR ouverte observée : #2 OPS-001 ; à recontrôler avant toute action.
-- Branche de travail : `ai/PHASE-DEV-037-operations-audit-ui`.
+- Branche DEV-037 : `ai/PHASE-DEV-037-operations-audit-ui` (PR #13 ouverte, CI verte, non fusionnée).\n- Branche DEV-038 : `ai/PHASE-DEV-038-board-role-views`, empilée sur DEV-037.
 - Aucun merge, déploiement ou changement de `main` effectué par la présente préparation.
 
 ## État produit / technique
@@ -17,16 +17,17 @@
 - Preuve locale rapportée par DSH : `421 passed` ; MAIN-LEAD n'a pas réexécuté la suite.
 - DEV-036 : `Ticket.owner` transmis en `preferred_role`, validation serveur, refus des IDs agent fournis par le client, réservation atomique, persistance de `assigned_role`.
 - UI actuelle : tableau de bord, Operations, Audit, agents, tâches, exécutions, messages/décisions, modèles, erreurs, validations humaines, Board, GO et nœuds.
-- Audit : `GET /api/audit` et `AuditJournal` SQLite sont exposés dans une console dédiée avec filtres, pagination stable et détails expurgés côté serveur (DEV-037, validation CI en attente).
+- Audit : console dédiée Operations/Audit, filtres, pagination stable et expurgation serveur (DEV-037). Tests locaux rapportés par l'utilisateur : 425 passed ; CI GitHub Actions run #50 : tous les jobs SUCCESS. PR #13 reste ouverte et non fusionnée.
 - Auth UI : le mécanisme existant injecte `X-Node-Token` via `fetch`; DEV-037 n'ajoute aucun stockage de token ni action protégée. Ne jamais recopier le token dans l'URL, les logs ou les exports.
-- Board : modèles de délibération/opinions/challenges/synthèses existent ; les vues UI dédiées Red Team / Fact-Checker / Risk Officer et leur suivi restent à construire.
+- Board : vues Red Team / Fact-Checker / Risk Officer ajoutées sur DEV-038 ; challenges et claims exposés. FactCheck/RiskReview formels ne sont pas encore persistés et sont explicitement signalés comme absents.
 
 ## Tâche active
-- DEV-037 — Console Operations & Audit (UI principalement, lecture seule).
-- Statut : IN_PROGRESS — implémentation sur GitHub réalisée ; CI GitHub en attente.
-- Branche : `ai/PHASE-DEV-037-operations-audit-ui`.
-- Fiche : `docs/DEV/PHASE-DEV-037.md`.
-- Réalisation : vues Operations et Audit read-only ajoutées ; API d'audit paginée/filtrée (limite 100, offset borné, tri stable), détails JSON expurgés côté serveur ; tests DEV-037 ajoutés. Aucun test local exécuté par MAIN-LEAD ; CI à obtenir sur PR.
+- DEV-038 — Board Red Team / Fact-Checker / Risk Officer.
+- Statut : IN_PROGRESS — code et tests ajoutés sur GitHub ; CI en attente.
+- Branche : `ai/PHASE-DEV-038-board-role-views`, empilée sur DEV-037.
+- Fiche : `docs/DEV/PHASE-DEV-038.md`.
+- DEV-037 : PR #13 validée localement par l'utilisateur (425 passed) et par CI run #50 (tous jobs SUCCESS), mais non fusionnée.
+- DEV-038 : détails Board structurés, sérialisation/round-trip des risk factors, panneaux read-only et signalement explicite de l'absence de persistance FactCheck/RiskReview.
 
 ## Séquencement proposé
 1. DEV-037 : console Operations & Audit (lecture seule).
@@ -37,7 +38,7 @@
 ## Lacunes / décisions encore ouvertes
 - Q-03 : topologie et nombre de nœuds ; bloque l'architecture mTLS/transport.
 - Q-05 : fournisseur de secrets ; bloque l'industrialisation des secrets inter-nœuds.
-- Board : UI Red Team / Fact-Checker / Risk Officer, reproduction de délibération passée.
+- Board : persistance formelle des objets FactCheck/RiskReview et reproduction de délibération passée.
 - Ingestion : connecteurs réseau réels et Bubblemaps.
 - Quant : stress tests paramétriques et VaR paramétrique/Monte Carlo.
 - Résilience : sauvegarde/restauration RPO/RTO et rétention.
