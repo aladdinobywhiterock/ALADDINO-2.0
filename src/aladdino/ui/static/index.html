@@ -59,7 +59,16 @@
       </button>      <button class="tab nav-item" data-screen="nodes">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M12 12l-6 6M12 12l6 6"/></svg>
         Noeuds
-      </button>    </nav>
+      </button>
+      <button class="tab nav-item" data-screen="operations">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 6-7"/></svg>
+        Operations
+      </button>
+      <button class="tab nav-item" data-screen="audit">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        Audit
+      </button>
+    </nav>
     <div class="side-foot">
       <div class="mode-badge"><span class="dot"></span><span>Mode : console locale</span></div>
       <div class="side-note">127.0.0.1 uniquement — aucune exposition réseau. Les actions sensibles exigent une validation humaine explicite.</div>
@@ -82,6 +91,49 @@
     <section id="screen-dashboard" class="screen active">
       <div class="pagehead"><h2>Tableau de bord général</h2></div>
       <div id="dashboard-cards" class="cards"></div>
+    </section>
+
+    <section id="screen-operations" class="screen">
+      <div class="pagehead">
+        <div><h2>Console Operations</h2><p class="notice">Vue de supervision en lecture seule — aucune action d'exécution ou de validation.</p></div>
+        <button id="operations-refresh" class="btn ghost small" type="button">Actualiser</button>
+      </div>
+      <div id="operations-state" class="notice" role="status" aria-live="polite">Chargement…</div>
+      <div id="operations-metrics" class="cards"></div>
+      <div class="operations-grid">
+        <section class="card"><h3>Agents</h3><div id="operations-agents"></div></section>
+        <section class="card"><h3>File des tâches</h3><div id="operations-tasks"></div></section>
+        <section class="card"><h3>Opérations enregistrées</h3><div id="operations-registry"></div></section>
+        <section class="card"><h3>Erreurs récentes</h3><div id="operations-errors"></div></section>
+        <section class="card"><h3>Validations en attente</h3><div id="operations-approvals"></div></section>
+      </div>
+    </section>
+
+    <section id="screen-audit" class="screen">
+      <div class="pagehead">
+        <div><h2>Journal d’audit</h2><p class="notice">Événements consultables, filtres côté serveur et détails expurgés.</p></div>
+        <button id="audit-refresh" class="btn ghost small" type="button">Actualiser</button>
+      </div>
+      <form id="audit-filter-form" class="card form-grid">
+        <div><label for="audit-operation">Opération</label><input id="audit-operation" type="text" maxlength="128" placeholder="operation_id"/></div>
+        <div><label for="audit-outcome">Résultat</label><select id="audit-outcome"><option value="">Tous</option><option>EXECUTED</option><option>REJECTED</option><option>FAILED</option><option>ROLLED_BACK</option></select></div>
+        <div><label for="audit-role">Rôle</label><input id="audit-role" type="text" maxlength="128" placeholder="ORCHESTRATOR"/></div>
+        <div><label for="audit-target">Cible exacte</label><input id="audit-target" type="text" maxlength="128" placeholder="target"/></div>
+        <div><label for="audit-since">Depuis</label><input id="audit-since" type="datetime-local"/></div>
+        <div><label for="audit-until">Jusqu’à</label><input id="audit-until" type="datetime-local"/></div>
+        <div class="full audit-actions">
+          <button class="btn primary small" type="submit">Appliquer les filtres</button>
+          <button class="btn secondary small" id="audit-reset" type="button">Réinitialiser</button>
+        </div>
+      </form>
+      <div id="audit-state" class="notice" role="status" aria-live="polite">Chargement…</div>
+      <div class="card audit-table-wrap"><div id="audit-results"></div>
+        <div class="audit-pagination">
+          <button id="audit-prev" class="btn secondary small" type="button" disabled>Précédent</button>
+          <span id="audit-page" class="notice" aria-live="polite">Page 1</span>
+          <button id="audit-next" class="btn secondary small" type="button" disabled>Suivant</button>
+        </div>
+      </div>
     </section>
 
     <section id="screen-agents" class="screen">
@@ -216,7 +268,36 @@
           <button class="btn primary small" id="op-create">Créer</button>
           <button class="btn small" id="board-seed">Charger démo Board</button>
         </div>
-      </div><pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
+      </div>
+      <section class="board-review-workbench">
+        <div class="pagehead">
+          <div><h3>Revues spécialisées — consultation et traçabilité</h3>
+            <p class="notice">Les trois vues ci-dessous sont en lecture seule. Elles affichent les éléments réellement enregistrés, sans créer ni valider de revue.</p>
+          </div>
+        </div>
+        <div class="card board-review-controls">
+          <label for="board-review-deliberation">Délibération</label>
+          <select id="board-review-deliberation"><option value="">Sélectionner une délibération…</option></select>
+          <button class="btn primary small" id="board-review-load" type="button">Charger les revues</button>
+        </div>
+        <div id="board-review-status" class="notice" role="status" aria-live="polite">Sélectionnez une délibération.</div>
+        <div class="board-review-grid">
+          <article class="card">
+            <h3>Red Team</h3><p class="notice">Contre-arguments, challenges et résolutions.</p>
+            <div id="board-review-red-team"></div>
+          </article>
+          <article class="card">
+            <h3>Fact-Checker</h3><p class="notice">Assertions, sources et statut des preuves.</p>
+            <div id="board-review-fact-check"></div>
+          </article>
+          <article class="card">
+            <h3>Risk Officer</h3><p class="notice">Facteurs de risque et mesures d'atténuation.</p>
+            <div id="board-review-risk"></div>
+          </article>
+        </div>
+        <p class="notice board-review-limit">Limite actuelle du modèle : les challenges Red Team sont persistés avec reviewer/résolution. Les assertions sont visibles avec leur statut de preuve. Les objets FactCheck et RiskReview formels ne sont pas encore persistés ; aucune revue formelle n'est donc inférée à partir de ces éléments.</p>
+      </section>
+      <pre id="board-output" class="output" style="background:#0a111b;border:1px solid #132030;border-radius:12px;padding:12px;overflow:auto;max-height:70vh;color:#c9d6e3;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></pre>
     </section>
     <section id="screen-go" class="screen">
       <div class="pagehead"><h2>GO humain</h2></div>

@@ -6,15 +6,17 @@ import argparse
 import json
 import logging
 import os
+import re
 import threading
 from dataclasses import asdict, is_dataclass
+from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from aladdino.adapters.endpoint_validator import validate_endpoint
 from aladdino.adapters.registry import ModelRegistry, create_model_operation_handler
@@ -52,6 +54,38 @@ from aladdino.protocol.canonical import canonical_json, sha256_hex
 from aladdino.storage.sqlite_store import SqliteStore
 
 log = logging.getLogger("aladdino.api")
+
+
+_AUDIT_SENSITIVE_KEY = re.compile(
+    r"(?:secret|token|password|credential|authorization|api[_-]?key|private[_-]?key)",
+    re.IGNORECASE,
+)
+
+
+def _redact_audit_detail(raw: Any) -> Any:
+    """Parse untrusted audit JSON and redact sensitive fields before serialization."""
+    try:
+        value = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return {"_detail": "Détail indisponible (JSON invalide)"}
+
+    def clean(item: Any) -> Any:
+        if isinstance(item, dict):
+            return {
+                str(key): "[REDACTED]" if _AUDIT_SENSITIVE_KEY.search(str(key)) else clean(val)
+                for key, val in item.items()
+            }
+        if isinstance(item, (list, tuple)):
+            return [clean(val) for val in item]
+        if isinstance(item, str):
+            return re.sub(r"(?i)\bBearer\s+[^\s,;]+", "Bearer [REDACTED]", item)
+        if item is None or isinstance(item, (bool, int, float)):
+            return item
+        return str(item)
+
+    return clean(value)
+
+
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "ui" / "static"
 ALLOWED_STATIC_EXT = {".html", ".css", ".js", ".png", ".ico", ".svg", ".woff2", ".txt"}
@@ -391,6 +425,34 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                 "deliberation_id": delib_id,
                 "opinion_count": len(opinions),
                 "challenge_count": len(challenges),
+                "opinions": [o.to_dict() for o in opinions],
+                "challenges": [
+                    {
+                        "challenge_id": c.challenge_id,
+                        "opinion_id": c.opinion_id,
+                        "attack_family": c.attack_family,
+                        "severity": c.severity.value,
+                        "justification": c.justification,
+                        "evidence": list(c.evidence),
+                        "status": c.status,
+                        "reviewer": c.reviewer,
+                        "resolution": c.resolution,
+                    }
+                    for c in challenges
+                ],
+                "review_traceability": {
+                    "red_team": {"records": len(challenges), "source": "challenges"},
+                    "fact_checker": {
+                        "claims": sum(len(o.key_claims) for o in opinions),
+                        "source": "opinion.key_claims",
+                        "fact_check_records_persisted": False,
+                    },
+                    "risk_officer": {
+                        "factors": sum(len(o.risk_factors) for o in opinions),
+                        "source": "opinion.risk_factors",
+                        "risk_review_records_persisted": False,
+                    },
+                },
                 "synthesis": {
                     "synthesis_id": synthesis.synthesis_id,
                     "status": synthesis.status.value,
@@ -425,7 +487,10 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             ok, _role, _mode = self._require_node_auth(Action.WRITE_OPINION, Zone.STAGING_BOARD)
             if not ok:
                 return
-            from aladdino.domain.board import Conviction, Forecast, ForecastIssue, Opinion, Stance
+            from aladdino.domain.board import (
+                Conviction, Forecast, ForecastIssue, Opinion, Stance, EvidenceStatus,
+                KeyClaim, CounterEvidence, InvalidationCondition, RiskFactor, ChallengeSeverity,
+            )
             fc_raw = body.get("forecast")
             forecast = None
             if fc_raw:
@@ -445,6 +510,34 @@ class ControlApiHandler(BaseHTTPRequestHandler):
                 conviction=Conviction(body.get("conviction", "MEDIUM")),
                 thesis=body.get("thesis", ""),
                 forecast=forecast,
+                key_claims=tuple(
+                    KeyClaim(
+                        claim_id=item["claim_id"], text=item["text"], source=item["source"],
+                        evidence_status=EvidenceStatus(item.get("evidence_status", "UNVERIFIED")),
+                    )
+                    for item in body.get("key_claims", ())
+                ),
+                counter_evidence=tuple(
+                    CounterEvidence(
+                        text=item["text"], source=item["source"], impact=item.get("impact", ""),
+                        evidence_status=EvidenceStatus(item.get("evidence_status", "UNVERIFIED")),
+                    )
+                    for item in body.get("counter_evidence", ())
+                ),
+                invalidation_conditions=tuple(
+                    InvalidationCondition(
+                        description=item["description"], threshold=item.get("threshold"),
+                        deadline=item.get("deadline"),
+                    )
+                    for item in body.get("invalidation_conditions", ())
+                ),
+                risk_factors=tuple(
+                    RiskFactor(
+                        name=item["name"], severity=ChallengeSeverity(item["severity"]),
+                        description=item["description"], mitigation=item.get("mitigation"),
+                    )
+                    for item in body.get("risk_factors", ())
+                ),
                 confidence=body.get("confidence"),
             )
         except Exception as exc:
@@ -1014,10 +1107,69 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return False, None, decision.reason
         return True, decision.role, "OK"
     def _handle_list_audit(self) -> None:
+        try:
+            query = parse_qs(
+                urlsplit(self.path).query, keep_blank_values=False, max_num_fields=8
+            )
+        except ValueError:
+            self._send_json(400, {"error": "Paramètres de recherche invalides"})
+            return
+        if len(query) > 8 or any(len(values) != 1 for values in query.values()):
+            self._send_json(400, {"error": "Paramètres de recherche invalides"})
+            return
+
+        def bounded_text(name: str) -> str | None:
+            value = (query.get(name) or [None])[0]
+            if value is None:
+                return None
+            value = value.strip()
+            if not value or len(value) > 128:
+                raise ValueError(f"{name} invalide")
+            return value
+
+        try:
+            limit_raw = (query.get("limit") or ["50"])[0]
+            offset_raw = (query.get("offset") or ["0"])[0]
+            limit = int(limit_raw)
+            offset = int(offset_raw)
+            if not 1 <= limit <= 100:
+                raise ValueError("limit doit être compris entre 1 et 100")
+            if not 0 <= offset <= 10000:
+                raise ValueError("offset doit être compris entre 0 et 10000")
+            filters = {
+                "operation_id": bounded_text("operation_id"),
+                "outcome": bounded_text("outcome"),
+                "role": bounded_text("role"),
+                "target": bounded_text("target"),
+                "since": bounded_text("since"),
+                "until": bounded_text("until"),
+            }
+            for name in ("since", "until"):
+                value = filters[name]
+                if value:
+                    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                    if parsed.tzinfo is None:
+                        raise ValueError(f"{name} doit inclure un fuseau horaire")
+                    filters[name] = parsed.astimezone(timezone.utc).isoformat()
+            if filters["since"] and filters["until"] and filters["since"] > filters["until"]:
+                raise ValueError("since doit précéder until")
+        except (ValueError, TypeError):
+            self._send_json(400, {"error": "Paramètres d'audit invalides"})
+            return
+
         audit = AuditJournal(self.app.db_path.parent / "audit.db")
         try:
-            events = audit.list(limit=200)
-            self._send_json(200, {"items": events})
+            total = audit.count(**filters)
+            events = audit.list(limit=limit, offset=offset, **filters)
+            for event in events:
+                event["detail"] = _redact_audit_detail(event.get("detail"))
+            self._send_json(200, {
+                "items": events,
+                "total": total,
+                "limit": limit,
+                "offset": offset,
+                "has_more": offset + len(events) < total,
+            })
         finally:
             audit.close()
     def do_GET(self) -> None:

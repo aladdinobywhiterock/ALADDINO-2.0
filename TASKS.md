@@ -503,3 +503,48 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Garde-fous respectés :** pas de merge main, pas de déploiement, pas de port réseau, pas de secret.
 - **Limites :** `assigned_role` colonne NULL pour tâches historiques ; pas de file d'attente si rôle indisponible (échec 409 immédiat) ; mTLS/HELLO/CAPABILITIES/transport inter-nœuds restent hors périmètre (Q-03/Q-05).
 - **Suite séparée proposée :** DEV-037 UI Operations/Audit et rôles Board Red Team / Fact-Checker / Risk Officer ; DEV-038 ALADDINO LINK transport/mTLS/HELLO/retry-DLQ après décisions Q-03/Q-05.
+
+## PHASE-DEV-037 — Console Operations & Audit (TODO / cadrage prêt)
+
+- **Statut :** IN_PROGRESS — implémentation réalisée directement sur GitHub ; CI et revue finale en attente.
+- **Branche :** `ai/PHASE-DEV-037-operations-audit-ui`, créée depuis le merge commit DEV-036 `f658e160fe91e9c6082929672c1daf07274c6afe`.
+- **Constat vérifié :** UI existante dans `src/aladdino/ui/static/index.html` et `app.js` ; vues dashboard/agents/tasks/executions/messages/models/errors/approvals/board/go/nodes. Endpoint `GET /api/audit` existe et le journal `AuditJournal` SQLite expose actuellement `list(limit=200)`. Les événements d'audit sont déjà partiellement visibles via la vue Messages, mais sans console dédiée.
+- **Objectif :** une console opérationnelle et d'audit dédiée, en lecture seule, qui aide HUMAIN/MAIN-LEAD à comprendre l'état et les décisions sans créer de nouvelles capacités d'exécution.
+- **Point d'entrée :** `docs/DEV/PHASE-DEV-037.md`.
+- **Critères d'acceptation :**
+  - [x] Vue Operations dédiée : synthèse santé, agents, tâches, exécutions, erreurs, validations en attente, opérations enregistrées ; aucune action sensible ajoutée.
+  - [x] Vue Audit dédiée alimentée par `GET /api/audit`, avec filtres temporels/opération/résultat/rôle/cible, pagination bornée et détail d'événement.
+  - [x] Données non fiables rendues en texte via `textContent` / création DOM ; aucun HTML d'audit injecté.
+  - [x] `detail_json` décodé côté serveur ; champs secrets/token/credential/authorization expurgés avant sérialisation.
+  - [x] Limite stricte (1–100), offset borné, validation des paramètres, tri stable et requêtes SQL paramétrées.
+  - [x] États loading/empty/error, navigation clavier native, détails repliables et mise en page responsive.
+  - [x] CSP conservée ; aucun CDN/script tiers, endpoint mutatif ou stockage supplémentaire de token.
+  - [x] Console Operations/Audit sans action de mutation, approbation ou exécution.
+  - [x] Tests API écrits : filtres, pagination, tri stable, redaction, JSON malformé et limites ; tests statiques UI.
+  - [ ] Suite complète exécutée localement ; résultat exact reporté.
+  - [ ] CI PR verte sur le HEAD final.
+  - [x] `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `ROADMAP_COVERAGE.md` synchronisés.
+- **Hors périmètre :** modification d'état agent/tâche depuis la console Operations, exécution ORCHESTRATOR, approbation GO, administration des nœuds, gestion des secrets, UI Board Red Team/Fact-Checker/Risk Officer (DEV-038 séparée), transport inter-nœuds/mTLS (DEV-040).
+- **Garde-fous :** pas de modification de `main`, pas de merge, pas de déploiement, pas de nouvel endpoint mutatif, pas de secret dans navigateur/URL/log/export. Ne pas changer le modèle d'authentification sans phase dédiée.
+- **Validation MAIN-LEAD :** inspection GitHub de `server.py`, `index.html`, `app.js`, `audit_journal.py`, `ROADMAP_COVERAGE.md` à partir de `f658e16`. Aucun test local exécuté par MAIN-LEAD.
+- **Dépendances :** pas de décision Q-03/Q-05 pour une console locale read-only ; les données réelles disponibles restent limitées au backend actuel.
+
+
+## Développement contrôlé — PHASE-DEV-038
+
+### [ ] PHASE-DEV-038 — Board Red Team / Fact-Checker / Risk Officer
+- **Statut :** IN_PROGRESS — implémentation sur branche GitHub dédiée, CI en attente.
+- **Branche :** `ai/PHASE-DEV-038-board-role-views`.
+- **Base :** branche DEV-037 / [PR #13](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13) (empilement explicite ; PR #13 non fusionnée).\n- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037.
+- **Objectif :** vues read-only spécialisées pour challenges Red Team, assertions/preuves Fact-Checker et facteurs de risque Risk Officer.
+- **Livré sur branche :**
+  - [x] Sérialiser et restaurer contre-preuves, conditions d'invalidation et facteurs de risque dans les opinions.
+  - [x] Exposer opinions/challenges structurés dans `GET /api/deliberations/<id>`.
+  - [x] Exposer la couverture réelle et signaler explicitement l'absence de persistance formelle FactCheck/RiskReview.
+  - [x] Ajouter les trois panneaux de revue spécialisés, en lecture seule.
+  - [x] Rendu DOM sûr via `textContent`, sans injection HTML.
+  - [x] Ajouter tests API, round-trip SQLite et présence UI.
+  - [ ] Exécuter les tests DEV-038 et la suite complète ; vérifier CI GitHub.
+- **Limite explicite :** les objets FactCheck/RiskReview formels ne sont pas encore persistés. Ne pas présenter les claims/risk factors déclarés comme des validations indépendantes.
+- **Dépendance de merge :** DEV-037 / PR #13 doit être intégrée avant cette branche empilée. Aucun merge ou changement de `main` sans GO humain.
+- **Fiche :** `docs/DEV/PHASE-DEV-038.md`.

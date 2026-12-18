@@ -511,3 +511,34 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** sur `ai/PHASE-DEV-036-role-routing` ; PR à ouvrir après revue du diff.
 - **Risques ou points d'attention :** `assigned_role` colonne v3 (NULL pour tâches historiques) ; pas de file d'attente si rôle indisponible (échec 409 immédiat) ; mTLS/HELLO/CAPABILITIES/transport inter-nœuds restent hors périmètre (Q-03/Q-05) ; isolation processus : sélection dans le processus parent (RLock intra-processus), mais la contrainte SQLite `UPDATE ... WHERE status` reste atomique inter-processus (WAL).
 - **Prochaine action recommandée :** revue humaine du diff + ouverture PR ; ensuite DEV-037 (UI Operations/Audit) ou décisions Q-03/Q-05.
+
+### 2026-12-18 — PHASE-DEV-037 — IN_PROGRESS (cadrage MAIN-LEAD)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** après merge DEV-036/PR #12, inspection ciblée de l'UI existante, de `GET /api/audit`, de `AuditJournal`, des routes serveur et du registre roadmap. Choix d'un lot UI Operations & Audit dédié, read-only ; Board Red Team/Fact-Checker/Risk Officer isolé dans DEV-038.
+- **Fichiers préparés :** `docs/DEV/PHASE-DEV-037.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Constats :** `GET /api/audit` et journal SQLite existent ; la UI a déjà des vues opérationnelles et montre des événements d'audit dans Messages, mais ne dispose pas d'une console audit dédiée avec filtres/pagination/détail. La UI doit rester read-only et préserver CSP/X-Node-Token.
+- **Validation :** inspection de fichiers sur GitHub au commit merge DEV-036 `f658e160fe91e9c6082929672c1daf07274c6afe`. 421 tests est un résultat local rapporté dans le handoff utilisateur ; MAIN-LEAD n'a pas exécuté les tests.
+- **Branche :** `ai/PHASE-DEV-037-operations-audit-ui`, créée depuis `f658e16`. Aucun changement sur main.
+- **Prochaine action :** transmettre la fiche à DSH/Antigravity pour implémentation locale, tests, revue du diff et push sur cette branche.
+
+
+### 2026-12-18 — PHASE-DEV-037 — IN_PROGRESS (implémentation GitHub)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** implémentation directe sur la branche dédiée : console Operations read-only, console Audit avec filtres et pagination, validation stricte des paramètres et expurgation serveur des détails sensibles.
+- **Fichiers modifiés :** `src/aladdino/orchestration/audit_journal.py`, `src/aladdino/api/server.py`, `src/aladdino/ui/static/index.html`, `src/aladdino/ui/static/app.js`, `src/aladdino/ui/static/styles.css`, `tests/test_dev037_operations_audit.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** inspection des fichiers et vérification des commits via GitHub ; aucun test Python local exécuté par MAIN-LEAD. Tests DEV-037 ajoutés mais pas encore exécutés.
+- **Résultat / preuves :** API `GET /api/audit` avec filtres exacts, dates ISO timezone-aware, limite 1–100, offset 0–10000, total/has_more et ordre stable `ts DESC, event_id DESC`. Les détails JSON malformés sont neutralisés et les champs secrets/token/password/credential/authorization/API key sont expurgés. UI read-only, rendu de nouvelles données via `textContent` et DOM.
+- **Commit / PR :** branche `ai/PHASE-DEV-037-operations-audit-ui` ; PR #13 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13 ; HEAD initial PR `cddfdde7b19bd7223ce87d22fb053bed02f6ffb1`.
+- **Risques ou points d'attention :** la suite complète et les tests DEV-037 doivent être exécutés par la CI GitHub ; l'environnement local n'a pas été utilisé. L'expurgation par nom de champ ne peut pas détecter une valeur secrète arbitrairement incorporée dans un champ métier non sensible.
+- **Prochaine action recommandée :** vérifier les jobs CI de la PR #13, corriger toute régression et ne clôturer DEV-037 qu'après validation.
+
+
+### 2026-12-18 — PHASE-DEV-038 — IN_PROGRESS (implémentation GitHub)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Base / branche :** branche `ai/PHASE-DEV-038-board-role-views`, empilée sur `ai/PHASE-DEV-037-operations-audit-ui` (PR #13 ouverte, validée CI, non fusionnée).
+- **Résumé :** panneaux read-only Red Team, Fact-Checker et Risk Officer ; enrichissement du détail de délibération ; sérialisation/restauration SQLite des contre-preuves, conditions d'invalidation et facteurs de risque.
+- **Fichiers modifiés :** `src/aladdino/domain/board.py`, `src/aladdino/storage/board_store.py`, `src/aladdino/api/server.py`, `src/aladdino/ui/static/index.html`, `src/aladdino/ui/static/app.js`, `src/aladdino/ui/static/styles.css`, `tests/test_dev038_board_role_views.py`, `docs/DEV/PHASE-DEV-038.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation :** aucun test local exécuté par MAIN-LEAD ; tests DEV-038 ajoutés, CI en attente.
+- **Limites / risques :** les challenges Red Team sont persistés ; les claims/preuves et facteurs de risque sont portés par les opinions. Les objets FactCheck/RiskReview formels ne sont pas encore persistés ; la UI le signale explicitement et ne les invente pas.
+- **Garde-fous :** aucun endpoint mutatif ajouté, aucun changement main, aucun merge, aucun déploiement.
+- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037. Run CI #51 en cours à l'ouverture.\n- **Prochaine action :** vérifier la CI, corriger les régressions et attendre l'intégration humaine de DEV-037 avant tout merge de DEV-038.

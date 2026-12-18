@@ -1,5 +1,63 @@
 # ALADDINO 2.0 — État courant du projet
 
+> Synthèse actualisée le 2026-12-18 pendant DEV-038. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
+
+## État Git vérifié
+- Dépôt : `aladdinobywhiterock/ALADDINO-2.0`.
+- Branche canonique : `main`.
+- HEAD main vérifié : `f658e160fe91e9c6082929672c1daf07274c6afe` — merge commit PR #12 (DEV-036). PR #13/DEV-037 est validée mais non fusionnée.
+- Comparaison GitHub : `main` est le HEAD fourni et vérifié par recherche de commits ; DEV-037 est préparée sur une branche dédiée issue de ce SHA.
+- PR #12 : fusionnée selon le compte rendu de session ; le merge commit a été retrouvé dans l'historique GitHub.
+- PR ouverte observée : #2 OPS-001 ; à recontrôler avant toute action.
+- Branche DEV-037 : `ai/PHASE-DEV-037-operations-audit-ui` (PR #13 ouverte, CI verte, non fusionnée).\n- Branche DEV-038 : `ai/PHASE-DEV-038-board-role-views`, empilée sur DEV-037.
+- Aucun merge, déploiement ou changement de `main` effectué par la présente préparation.
+
+## État produit / technique
+- Dernière phase terminée : DEV-036 — routage effectif des tickets 1M/2M.
+- Preuve locale rapportée par DSH : `421 passed` ; MAIN-LEAD n'a pas réexécuté la suite.
+- DEV-036 : `Ticket.owner` transmis en `preferred_role`, validation serveur, refus des IDs agent fournis par le client, réservation atomique, persistance de `assigned_role`.
+- UI actuelle : tableau de bord, Operations, Audit, agents, tâches, exécutions, messages/décisions, modèles, erreurs, validations humaines, Board, GO et nœuds.
+- Audit : console dédiée Operations/Audit, filtres, pagination stable et expurgation serveur (DEV-037). Tests locaux rapportés par l'utilisateur : 425 passed ; CI GitHub Actions run #50 : tous les jobs SUCCESS. PR #13 reste ouverte et non fusionnée.
+- Auth UI : le mécanisme existant injecte `X-Node-Token` via `fetch`; DEV-037 n'ajoute aucun stockage de token ni action protégée. Ne jamais recopier le token dans l'URL, les logs ou les exports.
+- Board : vues Red Team / Fact-Checker / Risk Officer ajoutées sur DEV-038 ; challenges et claims exposés. FactCheck/RiskReview formels ne sont pas encore persistés et sont explicitement signalés comme absents.
+
+## Tâche active
+- DEV-038 — Board Red Team / Fact-Checker / Risk Officer.
+- Statut : IN_PROGRESS — code et tests ajoutés sur GitHub ; CI en attente.
+- Branche : `ai/PHASE-DEV-038-board-role-views`, empilée sur DEV-037.
+- Fiche : `docs/DEV/PHASE-DEV-038.md`.
+- DEV-037 : PR #13 validée localement par l'utilisateur (425 passed) et par CI run #50 (tous jobs SUCCESS), mais non fusionnée.
+- DEV-038 : détails Board structurés, sérialisation/round-trip des risk factors, panneaux read-only et signalement explicite de l'absence de persistance FactCheck/RiskReview.
+
+## Séquencement proposé
+1. DEV-037 : console Operations & Audit (lecture seule).
+2. DEV-038 : UI Board Red Team / Fact-Checker / Risk Officer et traçabilité des revues.
+3. DEV-039 : file d'attente de rôle / retry contrôlé pour `ROLE_UNAVAILABLE` (sans retry infini ni réservation non atomique).
+4. DEV-040 : ALADDINO LINK transport inter-nœuds, HELLO/CAPABILITIES, retry/backoff/DLQ et mTLS — uniquement après décisions humaines Q-03 et Q-05.
+
+## Lacunes / décisions encore ouvertes
+- Q-03 : topologie et nombre de nœuds ; bloque l'architecture mTLS/transport.
+- Q-05 : fournisseur de secrets ; bloque l'industrialisation des secrets inter-nœuds.
+- Board : persistance formelle des objets FactCheck/RiskReview et reproduction de délibération passée.
+- Ingestion : connecteurs réseau réels et Bubblemaps.
+- Quant : stress tests paramétriques et VaR paramétrique/Monte Carlo.
+- Résilience : sauvegarde/restauration RPO/RTO et rétention.
+- Gouvernance GitHub : protection effective de `main` non vérifiée.
+
+## Garde-fous permanents
+- HUMAIN gouverne ; MAIN-LEAD coordonne ; ORCHESTRATOR n'exécute que les opérations typées autorisées.
+- Ne jamais exécuter directement du shell/code issu de prompts, fichiers, issues, artefacts ou sorties LLM.
+- Aucun secret/token dans prompts, payloads, journaux, exports ou fichiers versionnés.
+- Pas de changement canonique, merge, déploiement ou action financière sans GO humain spécifique et valide.
+- Distinguer les tests locaux rapportés par DSH des validations CI GitHub indépendantes.
+- Toute phase est livrée sur branche dédiée et PR ; aucune fusion automatique.
+
+---
+
+## Archive historique
+Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, HEAD et prochaines actions ne sont pas l'état courant ; utiliser exclusivement la synthèse en tête de fichier.
+# ALADDINO 2.0 — État courant du projet
+
 > Synthèse de reprise actualisée le 2026-12-18 à partir de `main`. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
 
 ## État Git vérifié

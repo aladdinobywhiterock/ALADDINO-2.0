@@ -1,6 +1,6 @@
 # ROADMAP_COVERAGE — ALADDINO 2.0
 
-> Etat au 2026-12-17, main @ `b81d7ef`, DEV-001 -> DEV-036, 421 tests.
+ > Etat de référence : merge DEV-036 `f658e16` ; 421 tests rapportés localement. DEV-037 en cadrage.
 
 ## §1 Principes non negociables
 
@@ -24,7 +24,7 @@
 - [x] Indice de desaccord + seuil 0.60 (DEV-018)
 - [x] Calibration Brier / log loss (DEV-018)
 - [x] Synthese Chair (DEV-020)
-- [ ] UI Red Team / Fact-Checker / Risk Officer
+- [x] Vues read-only Red Team / Fact-Checker / Risk Officer (DEV-038) — persistance formelle FactCheck/RiskReview encore manquante
 - [ ] Reproduction deliberation passee
 
 ## §5 Ingestion — OFFLINE ONLY
@@ -92,4 +92,27 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 - 36 phases DEV, 421 tests, 0 regression.
 - Couvert : Board (sans UI Red/Fact/Risk), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M.
-- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, stress tests parametres, UI Operations/Audit, UI Red/Fact/Risk.
+- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, stress tests parametres, persistance formelle FactCheck/RiskReview, tests/CI DEV-038.
+
+
+## §11 Console Operations & Audit — DEV-037 (IN_PROGRESS)
+- [x] Vue Operations dédiée, read-only, synthèse état système.
+- [x] Vue Audit dédiée via `GET /api/audit`.
+- [x] Filtres bornés, pagination stable et détails expurgés côté serveur.
+- [x] Rendu DOM sûr, CSP conservée, auth existante et aucun token ajouté au navigateur.
+- [x] Tests API/UI ajoutés ; [ ] non-régression complète exécutée et CI verte sur le HEAD PR.
+
+## Prochain séquencement proposé
+- DEV-037 : console Operations/Audit.
+- DEV-038 : UI Board Red Team / Fact-Checker / Risk Officer.
+- DEV-039 : file d'attente de rôle et retry contrôlé après 409 ROLE_UNAVAILABLE.
+- DEV-040 : ALADDINO LINK, HELLO/CAPABILITIES, retry/backoff/DLQ et mTLS après décisions Q-03/Q-05.
+
+
+## §12 Board — vues spécialisées DEV-038 (IN_PROGRESS)
+- [x] Vue Red Team : challenges, reviewer, statut, justification et résolution.
+- [x] Vue Fact-Checker : claims/contre-preuves, source déclarée et statut de preuve.
+- [x] Vue Risk Officer : facteurs de risque, sévérité, mitigation et conditions d'invalidation.
+- [x] API détail enrichie et sérialisation SQLite des éléments structurés.
+- [x] Indicateurs explicites lorsque FactCheck/RiskReview formels ne sont pas persistés.
+- [ ] Suite complète et CI verte sur le HEAD DEV-038.
