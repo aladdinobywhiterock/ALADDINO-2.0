@@ -1106,6 +1106,31 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
             return False, None, decision.reason
         return True, decision.role, "OK"
+    def _handle_list_role_retries(self) -> None:
+        try:
+            items = self.app.store.list_role_retries(limit=100)
+        except ValueError as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        self._send_json(200, {"items": items, "count": len(items)})
+
+    def _handle_process_role_retries(self) -> None:
+        ok, _role, _mode = self._require_node_auth(
+            Action.EXECUTE_ALLOWLISTED, Zone.CANONICAL,
+        )
+        if not ok:
+            return
+        try:
+            body = self._read_json_body_strict()
+            limit = int(body.get("limit", 10))
+            if not 1 <= limit <= 25:
+                raise ValueError("limit doit être compris entre 1 et 25")
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        result = self.app.engine.process_role_retries(limit=limit)
+        self._send_json(200, result)
+
     def _handle_list_audit(self) -> None:
         try:
             query = parse_qs(
@@ -1231,6 +1256,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         elif path.startswith("/api/deliberations/") and self.command == "GET":
             self._handle_get_deliberation(path)
             return
+        elif path == "/api/role-retries" and self.command == "GET":
+            self._handle_list_role_retries()
+            return
         elif path == "/api/audit" and self.command == "GET":
             self._handle_list_audit()
             return
@@ -1276,6 +1304,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/go":
             self._handle_create_go()
+            return
+        if path == "/api/role-retries/process":
+            self._handle_process_role_retries()
             return
         if path == "/api/orchestrator/execute":
             self._handle_orchestrator_execute()
