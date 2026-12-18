@@ -632,8 +632,8 @@ Avant de céder la main, l'agent doit :
 
 - Branche : ai/PHASE0-007-link-handshake-contracts, basée sur le HEAD de la branche PHASE0-006 fecb29ea10e8f0fd59992d90c674066e14fc8fe1.
 - Fichiers ajoutés : src/aladdino/protocol/handshake.py, tests/test_phase0_007_link_handshake.py.
-- Contrat HELLO : protocole/version, node_id, instance_id, nonce base64url canonique 256 bits, issued_at, expires_at.
-- Contrat CAPABILITIES : identité déclarative, types limités à MessageType, features au format strict, timestamps et TTL.
+- Contrat HELLO : protocole/version, node_id, instance_id, rôle, capabilities (identifiants), supported_message_types, nonce base64url canonique 256 bits, issued_at, expires_at.
+- Contrat CAPABILITIES : identité déclarative, capabilities au format strict, supported_message_types limités à MessageType, timestamps et TTL.
 - Limites : HELLO 8 KiB, CAPABILITIES 16 KiB, TTL maximal 120 s, skew 30 s.
 - Aucune opération réseau ou sécurité de transport n'est implémentée. L'anti-rejeu persistant, la validation SAN/certificat, la révocation et les ACL restent hors périmètre.
 - Les tests sont écrits mais non exécutés localement ; ne pas annoncer PASS avant retour CI.
