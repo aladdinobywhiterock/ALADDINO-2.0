@@ -507,7 +507,7 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         if not ok:
             return
         parts = path.split("/")
-        if len(parts) != 4 or not parts[2] or parts[3] != "fact-checks":
+        if len(parts) != 5 or parts[2] != "deliberations" or not parts[3] or parts[4] != "fact-checks":
             self._send_json(404, {"error": "route inconnue"})
             return
         deliberation_id = parts[2]
@@ -567,7 +567,7 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         if not ok:
             return
         parts = path.split("/")
-        if len(parts) != 4 or not parts[2] or parts[3] != "risk-reviews":
+        if len(parts) != 5 or parts[2] != "deliberations" or not parts[3] or parts[4] != "risk-reviews":
             self._send_json(404, {"error": "route inconnue"})
             return
         deliberation_id = parts[2]
