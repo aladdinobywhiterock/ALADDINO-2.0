@@ -478,3 +478,24 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
 - **Implementation :** `docs/00_BASELINE/` (7 fichiers mis a jour + `ROADMAP_COVERAGE.md` nouveau), `docs/DEV/PHASE-DEV-035.md`. Aucun code, aucun test.
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed** (inchange).
+
+## PHASE-DEV-036 — Routage réel des tickets selon owner 1M/2M (TODO)
+
+- **Statut :** TODO — brief prêt, implémentation locale à déléguer.
+- **Branche :** `ai/PHASE-DEV-036-role-routing` (base `main` @ `b81d7ef0ed683630ed8d99d580df1af7b2187610`).
+- **Contexte vérifié :** DEV-034 ajoute `Ticket.owner` (1M/2M) et `TicketDispatcher`, mais `TicketDispatcher.dispatch()` transmet actuellement `preferred_role: None`. Le serveur assigne donc selon le premier agent disponible ; l'owner n'est pas appliqué.
+- **Objectif :** rendre l'assignation déterministe et vérifiable selon `Ticket.owner`, sans confondre rôle demandé, identité authentifiée et disponibilité.
+- **Fichiers candidats :** `src/aladdino/adapters/ticket_dispatcher.py`, `src/aladdino/api/server.py`, éventuellement `src/aladdino/orchestration/coordinator.py` / `executor.py` selon le contrat existant ; tests dédiés `tests/test_dev036_role_routing.py` ; `docs/DEV/PHASE-DEV-036.md`.
+- **Critères d'acceptation :**
+  - [ ] `Ticket.owner="1M"` et `"2M"` produisent un routage serveur explicite vers l'agent du rôle correspondant.
+  - [ ] Aucun fallback silencieux vers l'autre rôle ou « premier agent disponible » si le rôle demandé est absent/occupé ; retour d'un état/erreur explicite et non ambigu.
+  - [ ] Le serveur valide le rôle côté serveur (ne fait pas confiance à un champ client arbitraire) et conserve la séparation producteur/reviewer.
+  - [ ] Les identifiants d'agent/rôle effectifs sont persistés dans l'exécution et exposés dans les réponses de dispatch/poll.
+  - [ ] Les tests couvrent 1M, 2M, rôle absent, rôle occupé, agents multiples, tentative de falsification du rôle, concurrence et non-régression du mode legacy/API.
+  - [ ] Aucun secret/token n'est ajouté au payload Ticket, aux logs ou aux fichiers versionnés.
+  - [ ] `python -m pytest -q tests` exécuté localement ; résultat exact reporté, sans réutiliser le nombre historique 404.
+  - [ ] `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md` mis à jour avec preuves réelles.
+- **Garde-fous :** pas de modification de `main`, pas de merge, pas de déploiement, pas d'appel réseau externe ni de changement de topologie. Pas de fallback de rôle implicite. Ne pas déclarer la Phase 9 complète : mTLS, transport inter-nœuds et cycle HELLO/CAPABILITIES restent hors périmètre.
+- **Validation actuelle :** lecture GitHub du code DEV-034 et des documents de pilotage ; aucun test local exécuté par MAIN-LEAD.
+- **Dépendances humaines :** aucune pour ce lot de routage local ; topologie multi-nœuds et mTLS restent bloqués par Q-03.
+- **Suite séparée proposée :** DEV-037 UI Operations/Audit et rôles Board Red Team / Fact-Checker / Risk Officer ; DEV-038 ALADDINO LINK transport/mTLS/HELLO/retry-DLQ après décisions Q-03/Q-05.
