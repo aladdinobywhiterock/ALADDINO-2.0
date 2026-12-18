@@ -28,6 +28,9 @@ def _hello(**changes):
         "node_id": "node-a",
         "instance_id": "instance-a",
         "nonce": NONCE,
+        "role": "1M",
+        "capabilities": ["cancel", "artifact.transfer"],
+        "supported_message_types": ["TASK", "ACK"],
         "issued_at": ISSUED,
         "expires_at": EXPIRES,
     }
@@ -41,8 +44,8 @@ def _capabilities(**changes):
         "protocol_version": "1.0",
         "node_id": "node-a",
         "instance_id": "instance-a",
-        "message_types": ["TASK", "ACK", "RESULT"],
-        "features": ["cancel", "artifact.transfer"],
+        "capabilities": ["cancel", "artifact.transfer"],
+        "supported_message_types": ["TASK", "ACK", "RESULT"],
         "issued_at": ISSUED,
         "expires_at": EXPIRES,
     }
@@ -60,6 +63,7 @@ def test_hello_round_trip():
     ("node_id", "../node"),
     ("node_id", "a" * 65),
     ("instance_id", ""),
+    ("role", "UNKNOWN"),
     ("nonce", "short"),
     ("nonce", "!" * 43),
     ("protocol", "OTHER"),
@@ -114,36 +118,36 @@ def test_capabilities_round_trip():
 def test_capabilities_rejects_unknown_message_type():
     with pytest.raises(LinkHandshakeError):
         CapabilitiesContract.from_dict(
-            _capabilities(message_types=["TASK", "RUN_SHELL"]), now=NOW
+            _capabilities(supported_message_types=["TASK", "RUN_SHELL"]), now=NOW
         )
 
 
 def test_capabilities_rejects_duplicate_values():
     with pytest.raises(LinkHandshakeError):
         CapabilitiesContract.from_dict(
-            _capabilities(message_types=["TASK", "TASK"]), now=NOW
+            _capabilities(supported_message_types=["TASK", "TASK"]), now=NOW
         )
     with pytest.raises(LinkHandshakeError):
         CapabilitiesContract.from_dict(
-            _capabilities(features=["cancel", "cancel"]), now=NOW
+            _capabilities(capabilities=["cancel", "cancel"]), now=NOW
         )
 
 
-def test_capabilities_rejects_invalid_feature_names():
+def test_capabilities_rejects_invalid_capability_names():
     with pytest.raises(LinkHandshakeError):
         CapabilitiesContract.from_dict(
-            _capabilities(features=["Cancel", "../shell"]), now=NOW
+            _capabilities(capabilities=["Cancel", "../shell"]), now=NOW
         )
 
 
 def test_capabilities_rejects_wrong_collection_types():
     with pytest.raises(LinkHandshakeError):
         CapabilitiesContract.from_dict(
-            _capabilities(message_types="TASK"), now=NOW
+            _capabilities(supported_message_types="TASK"), now=NOW
         )
     with pytest.raises(LinkHandshakeError):
         CapabilitiesContract.from_dict(
-            _capabilities(features=None), now=NOW
+            _capabilities(capabilities=None), now=NOW
         )
 
 
