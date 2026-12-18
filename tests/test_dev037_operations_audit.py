@@ -38,8 +38,8 @@ def test_audit_api_filters_paginates_and_redacts(tmp_path):
             journal.record(
                 operation_id="deploy_pilot", outcome="EXECUTED", role="ORCHESTRATOR",
                 target="pilot-a",
-                detail={"api_key": "must-not-leak", "nested": {
-                    "authorization": "Bearer abc123", "safe": "visible",
+                detail={"api_key": "must-not-leak", "note": "trace Bearer abc123", "nested": {
+                    "authorization": "Bearer nested-secret", "safe": "visible",
                 }},
             ),
             journal.record(
@@ -53,10 +53,13 @@ def test_audit_api_filters_paginates_and_redacts(tmp_path):
         ]
         # Fixe les dates pour prouver un ordre stable, même en cas d'horodatages égaux.
         with sqlite3.connect(tmp_path / "audit.db") as connection:
+            fixed_ids = ["evt-zzzzzzzzzzzz", ids[1], "evt-aaaaaaaaaaaa"]
             connection.executemany(
-                "UPDATE audit_events SET ts = ? WHERE event_id = ?",
-                [("2026-12-18T10:00:00+00:00", event_id) for event_id in ids],
+                "UPDATE audit_events SET ts = ?, event_id = ? WHERE event_id = ?",
+                [("2026-12-18T10:00:00+00:00", fixed, old)
+                 for fixed, old in zip(fixed_ids, ids)],
             )
+            ids = fixed_ids
         query = urllib.parse.urlencode({
             "operation_id": "deploy_pilot", "outcome": "EXECUTED",
             "role": "ORCHESTRATOR", "limit": "1", "offset": "0",
@@ -73,6 +76,13 @@ def test_audit_api_filters_paginates_and_redacts(tmp_path):
         assert first["items"][0]["detail"]["api_key"] == "[REDACTED]"
         assert first["items"][0]["detail"]["nested"]["authorization"] == "[REDACTED]"
         assert first["items"][0]["detail"]["nested"]["safe"] == "visible"
+        assert first["items"][0]["detail"]["note"] == "trace Bearer [REDACTED]"
+
+        target_query = urllib.parse.urlencode({"target": "pilot-a"})
+        target_status, target_result = _get(f"{base}/api/audit?{target_query}")
+        assert target_status == 200
+        assert target_result["total"] == 1
+        assert target_result["items"][0]["target"] == "pilot-a"
 
         status, second = _get(f"{base}/api/audit?{query.replace('offset=0', 'offset=1')}")
         assert status == 200
