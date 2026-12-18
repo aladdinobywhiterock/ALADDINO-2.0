@@ -128,7 +128,9 @@ class HelloContract:
         _validate_identifier(self.node_id, "node_id")
         _validate_identifier(self.instance_id, "instance_id")
         _validate_nonce(self.nonce)
-        _validate_lifetime(self.issued_at, self.expires_at, now=None)
+        _validate_lifetime(
+            self.issued_at, self.expires_at, now=_parse_timestamp(self.issued_at, "issued_at")
+        )
         if self.protocol != PROTOCOL or self.protocol_version != PROTOCOL_VERSION:
             raise LinkHandshakeError("version de protocole incompatible")
 
@@ -184,16 +186,20 @@ class CapabilitiesContract:
             raise LinkHandshakeError("version de protocole incompatible")
         if not isinstance(self.message_types, tuple) or len(self.message_types) > MAX_MESSAGE_TYPES:
             raise LinkHandshakeError("message_types invalide")
+        if any(not isinstance(item, str) for item in self.message_types):
+            raise LinkHandshakeError("message_type invalide")
         if len(set(self.message_types)) != len(self.message_types):
             raise LinkHandshakeError("message_types contient des doublons")
         known = {item.value for item in MessageType}
-        if any(not isinstance(item, str) or item not in known for item in self.message_types):
+        if any(item not in known for item in self.message_types):
             raise LinkHandshakeError("message_type inconnu")
         if not isinstance(self.features, tuple) or len(self.features) > MAX_FEATURES:
             raise LinkHandshakeError("features invalide")
+        if any(not isinstance(item, str) for item in self.features):
+            raise LinkHandshakeError("feature invalide")
         if len(set(self.features)) != len(self.features):
             raise LinkHandshakeError("features contient des doublons")
-        if any(not isinstance(item, str) or not _FEATURE_RE.fullmatch(item) for item in self.features):
+        if any(not _FEATURE_RE.fullmatch(item) for item in self.features):
             raise LinkHandshakeError("feature invalide")
 
     def to_dict(self) -> dict[str, Any]:
