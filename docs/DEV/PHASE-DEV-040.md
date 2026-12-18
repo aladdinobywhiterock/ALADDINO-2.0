@@ -1,6 +1,6 @@
 # PHASE-DEV-040 — Persistance formelle des revues Board
 
-**Statut :** IN_PROGRESS — persistance et exposition API read-only ajoutées ; endpoints d'écriture authentifiés, UI et validation à compléter.
+**Statut :** IN_PROGRESS — persistance, API de lecture/écriture authentifiée et formulaires UI ajoutés ; validation CI/DSH et revue à compléter.
 **Branche :** `ai/PHASE-DEV-040-board-review-persistence`
 **Base :** `main` à `f3d4f85ce358f39f0363bbb27ea524b7ba9d83d9`
 **Dépendance :** DEV-038 (vues Board), intégrée à main.
@@ -17,10 +17,12 @@ Persister les objets métier `FactCheck` et `RiskReview` comme enregistrements f
 - `GET /api/deliberations/<id>` expose maintenant les enregistrements formels et des compteurs distincts ; les indicateurs de persistance ne sont plus codés en dur à `false`.
 
 ## À terminer
-- Endpoints API d'écriture avec contrôle strict des rôles autorisés (FACT_CHECKER / RISK_OFFICER), authentification de nœud, validation des champs et audit.
+- POST `/api/deliberations/<id>/fact-checks` : rôle `FACT-CHECKER`, authentification nœud, claim appartenant à la délibération, champs bornés et audit.
+- POST `/api/deliberations/<id>/risk-reviews` : rôle `RISK OFFICER`, authentification nœud, opinion appartenant à la délibération, validation facteurs/preuves et audit.
+- UI : formulaires d'enregistrement dédiés ; le token courant est transmis dans `X-Node-Token` ; affichage distinct des revues formelles et déclarations.
 - Enrichissement de `GET /api/deliberations/<id>` avec les revues formelles et compteurs réels.
 - Affichage UI distinct entre déclarations d'opinion et revues formelles.
-- Tests API négatifs (rôle incorrect, non authentifié, payload invalide), UI et migrations/rétrocompatibilité.
+- Tests API négatifs (rôle incorrect, non authentifié, opinion/claim invalide), succès et audit ; tests UI et migrations/rétrocompatibilité.
 - Revue de sécurité/architecture et CI verte sur le HEAD final.
 
 ## Garde-fous
