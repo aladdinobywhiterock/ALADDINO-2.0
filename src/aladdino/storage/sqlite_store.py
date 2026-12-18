@@ -333,6 +333,17 @@ class SqliteStore:
         lease_until = (now + timedelta(seconds=lease_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
         claimed: list[dict[str, Any]] = []
         with self._conn:
+            self._conn.execute(
+                """
+                UPDATE role_retry_queue
+                SET status='EXHAUSTED', lease_until=NULL, lease_token=NULL,
+                    last_error=COALESCE(last_error, 'Lease expiré après épuisement du budget'),
+                    updated_at=?
+                WHERE status='PROCESSING' AND lease_until IS NOT NULL
+                  AND lease_until <= ? AND attempts >= max_attempts
+                """,
+                (now_text, now_text),
+            )
             rows = self._conn.execute(
                 """
                 SELECT task_id FROM role_retry_queue
