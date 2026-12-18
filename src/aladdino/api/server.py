@@ -1122,6 +1122,8 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return
         try:
             body = self._read_json_body_strict()
+            if body.get("confirm") is not True:
+                raise ValueError("Confirmation explicite requise (confirm=true)")
             limit = int(body.get("limit", 10))
             if not 1 <= limit <= 25:
                 raise ValueError("limit doit être compris entre 1 et 25")
