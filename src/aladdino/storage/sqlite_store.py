@@ -192,6 +192,71 @@ class SqliteStore:
         return True
 
     @_synchronized
+    def reserve_agent_for_task(
+        self,
+        task_id: str,
+        *,
+        role: AgentRole | None,
+        producer_agent_id: str | None,
+        required_capabilities: tuple[str, ...],
+    ) -> AgentRecord | None:
+        """Atomically select and reserve the best available agent for a task.
+
+        Selection is deterministic: filter on role, producer exclusion, and
+        capabilities; sort by (cost, latency, local-first, agent_id); then
+        atomically claim task TODO->IN_PROGRESS and agent AVAILABLE->BUSY in
+        one transaction.  Returns the reserved agent, or None if no eligible
+        candidate exists or the claim fails.  No fallback to another role.
+        """
+        required = set(required_capabilities)
+        rows = self._conn.execute(
+            "SELECT * FROM agents WHERE status = ?", (AgentStatus.AVAILABLE.value,)
+        ).fetchall()
+        candidates = [self._row_to_agent(r) for r in rows]
+        filtered = []
+        for a in candidates:
+            if role is not None and a.role != role:
+                continue
+            if producer_agent_id and a.agent_id == producer_agent_id:
+                continue
+            if not required.issubset(set(a.capabilities)):
+                continue
+            filtered.append(a)
+        if not filtered:
+            return None
+        filtered.sort(
+            key=lambda a: (
+                a.cost_per_1k_tokens,
+                a.avg_latency_ms,
+                0 if a.is_local else 1,
+                a.agent_id,
+            )
+        )
+        for chosen in filtered:
+            with self._conn:
+                cur = self._conn.execute(
+                    "UPDATE tasks SET status = ?, updated_at = ? "
+                    "WHERE task_id = ? AND status = ?",
+                    (TaskStatus.IN_PROGRESS.value, utc_now_iso(), task_id, TaskStatus.TODO.value),
+                )
+                if cur.rowcount != 1:
+                    return None
+                cur2 = self._conn.execute(
+                    "UPDATE agents SET status = ?, updated_at = ? "
+                    "WHERE agent_id = ? AND status = ?",
+                    (AgentStatus.BUSY.value, utc_now_iso(), chosen.agent_id, AgentStatus.AVAILABLE.value),
+                )
+                if cur2.rowcount != 1:
+                    self._conn.execute(
+                        "UPDATE tasks SET status = ?, updated_at = ? "
+                        "WHERE task_id = ? AND status = ?",
+                        (TaskStatus.TODO.value, utc_now_iso(), task_id, TaskStatus.IN_PROGRESS.value),
+                    )
+                    continue
+            return chosen
+        return None
+
+    @_synchronized
     def update_agent_status(
         self, agent_id: str, status: AgentStatus, last_error: str | None = None
     ) -> AgentRecord:
@@ -223,10 +288,10 @@ class SqliteStore:
                 INSERT INTO tasks(
                     task_id, title, description, operation_id, priority, status,
                     required_capabilities_json, preferred_role, assigned_agent_id,
-                    producer_agent_id, payload_json, attempt_count, max_retries,
-                    timeout_seconds, requires_human_approval, is_demo, last_error,
-                    result_json, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    assigned_role, producer_agent_id, payload_json, attempt_count,
+                    max_retries, timeout_seconds, requires_human_approval, is_demo,
+                    last_error, result_json, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     task.task_id,
@@ -238,6 +303,7 @@ class SqliteStore:
                     json.dumps(list(task.required_capabilities)),
                     task.preferred_role.value if task.preferred_role else None,
                     task.assigned_agent_id,
+                    task.assigned_role.value if task.assigned_role else None,
                     task.producer_agent_id,
                     json.dumps(task.payload, sort_keys=True),
                     task.attempt_count,
@@ -287,6 +353,7 @@ class SqliteStore:
         *,
         status: TaskStatus | None = None,
         assigned_agent_id: str | None = None,
+        assigned_role: AgentRole | None = None,
         clear_assigned_agent: bool = False,
         attempt_count: int | None = None,
         last_error: str | None = None,
@@ -303,6 +370,9 @@ class SqliteStore:
         next_agent = None if clear_assigned_agent else (
             assigned_agent_id if assigned_agent_id is not None else current.assigned_agent_id
         )
+        next_role = None if clear_assigned_agent else (
+            assigned_role if assigned_role is not None else current.assigned_role
+        )
         next_attempts = attempt_count if attempt_count is not None else current.attempt_count
         next_error = None if clear_error else (
             last_error if last_error is not None else current.last_error
@@ -315,6 +385,7 @@ class SqliteStore:
                 UPDATE tasks SET
                     status = ?,
                     assigned_agent_id = ?,
+                    assigned_role = ?,
                     attempt_count = ?,
                     last_error = ?,
                     result_json = ?,
@@ -324,6 +395,7 @@ class SqliteStore:
                 (
                     next_status.value,
                     next_agent,
+                    next_role.value if next_role else None,
                     next_attempts,
                     next_error,
                     json.dumps(next_result, sort_keys=True) if next_result is not None else None,
@@ -656,6 +728,7 @@ class SqliteStore:
             required_capabilities=tuple(json.loads(row["required_capabilities_json"])),
             preferred_role=AgentRole(row["preferred_role"]) if row["preferred_role"] else None,
             assigned_agent_id=row["assigned_agent_id"],
+            assigned_role=AgentRole(row["assigned_role"]) if row["assigned_role"] else None,
             producer_agent_id=row["producer_agent_id"],
             depends_on=deps,
             payload=json.loads(row["payload_json"]),

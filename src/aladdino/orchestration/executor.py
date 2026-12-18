@@ -111,25 +111,29 @@ class OrchestratorEngine:
             raise PermissionError(f"Approbation humaine requise pour {task_id}")
 
         if task.assigned_agent_id is None:
-            task = self.coordinator.assign_task(task_id)
-
-        agent = self.store.get_agent(task.assigned_agent_id)  # type: ignore[arg-type]
-        if agent is None:
-            raise KeyError(f"Agent assigné introuvable: {task.assigned_agent_id}")
-        if agent.status != AgentStatus.AVAILABLE:
-            raise RuntimeError(f"Agent {agent.agent_id} indisponible ({agent.status.value})")
+            # Atomic select + reserve (task TODO->IN_PROGRESS, agent AVAILABLE->BUSY).
+            self.coordinator.select_and_reserve_task(task_id)
+            task = self.store.get_task(task_id)
+            agent = self.store.get_agent(task.assigned_agent_id)  # type: ignore[arg-type]
+            if agent is None:
+                raise KeyError(f"Agent assigné introuvable: {task.assigned_agent_id}")
+        else:
+            agent = self.store.get_agent(task.assigned_agent_id)
+            if agent is None:
+                raise KeyError(f"Agent assigné introuvable: {task.assigned_agent_id}")
+            if agent.status != AgentStatus.AVAILABLE:
+                raise RuntimeError(f"Agent {agent.agent_id} indisponible ({agent.status.value})")
+            if not self.store.try_reserve_task(task_id, agent.agent_id):
+                raise RuntimeError(
+                    f"Réservation concurrente échouée pour task={task_id} / agent={agent.agent_id} "
+                    "(tâche déjà IN_PROGRESS ou agent déjà BUSY)"
+                )
 
         attempt = task.attempt_count + 1
         exec_id = new_id("EXE")
         started_at = utc_now_iso()
         t0 = time.perf_counter()
 
-        # Atomic reservation: task TODO -> IN_PROGRESS + agent AVAILABLE -> BUSY in one txn.
-        if not self.store.try_reserve_task(task_id, agent.agent_id):
-            raise RuntimeError(
-                f"Réservation concurrente échouée pour task={task_id} / agent={agent.agent_id} "
-                "(tâche déjà IN_PROGRESS ou agent déjà BUSY)"
-            )
         self.store.update_task(task_id, attempt_count=attempt, clear_error=True)
         self.store.record_execution(
             TaskExecution(

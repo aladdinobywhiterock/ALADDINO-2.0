@@ -14,19 +14,20 @@
 
 ## État technique rapporté dans le dépôt
 
-- **Dernière phase enregistrée :** PHASE-DEV-035 — rafraîchissement baseline + checklist roadmap.
-- **Dernière preuve de tests consignée :** `python -m pytest -q tests` → **404 passed**, rapportée dans DEV-034/035. Ce résultat est historique et n'a pas été réexécuté lors de la présente mise à jour.
+- **Dernière phase enregistrée :** PHASE-DEV-036 — routage effectif 1M/2M (DONE, 421 tests).
+- **Dernière preuve de tests consignée :** `python -m pytest tests --tb=short -o addopts=""` → **421 passed** (404 + 17 DEV-036), exécutée le 2026-12-18.
 - **Socle :** API locale, orchestration, Board, ingestion offline, moteurs quantitatifs, GO/allowlist, identité de nœuds, middleware `X-Node-Token`, sandbox et audit, tickets structurés MAIN-LEAD vers 1M/2M.
-- **Limite majeure confirmée par lecture du code DEV-034 :** `Ticket.owner` existe et accepte 1M/2M, mais `TicketDispatcher.dispatch()` envoie `preferred_role: None`. Le routage effectif par owner n'est donc pas réalisé.
-- **Roadmap coverage :** fichier `docs/00_BASELINE/ROADMAP_COVERAGE.md` daté 2026-12-17, encore fondé sur DEV-001→034 et 404 tests ; il doit être actualisé après les prochaines livraisons vérifiées.
+- **Limite majeure levée en DEV-036 :** `TicketDispatcher.dispatch()` transmet `Ticket.owner` comme `preferred_role`, le serveur valide le rôle et refuse tout `agent_id` client, la réservation est atomique et `assigned_role` est persisté/exposé.
+- **Roadmap coverage :** fichier `docs/00_BASELINE/ROADMAP_COVERAGE.md` actualisé le 2026-12-18 pour DEV-036 (421 tests).
 
 ## Tâche active
 
-- **PHASE-DEV-036 — Routage réel des tickets selon owner 1M/2M.**
-- **Statut :** TODO — brief et critères d'acceptation préparés ; implémentation locale à déléguer à DSH/Antigravity.
+- **PHASE-DEV-036 — Routage réel des tickets selon owner 1M/2M.** — DONE
+- **Statut :** DONE — implémentation + tests livrés sur `ai/PHASE-DEV-036-role-routing` (PR à ouvrir).
 - **Branche :** `ai/PHASE-DEV-036-role-routing`.
 - **Point d'entrée :** `docs/DEV/PHASE-DEV-036.md`.
-- **Cible :** faire respecter `Ticket.owner` côté serveur, refuser les fallbacks implicites, tracer le rôle/agent effectivement assigné et tester les cas négatifs/concurrents.
+- **Preuve :** 421 passed (404 + 17 DEV-036) ; migration v3 (`tasks.assigned_role`).
+- **Prochaine tâche recommandée :** DEV-037 UI Operations/Audit + rôles Board Red Team/Fact-Checker/Risk Officer, ou décisions humaines Q-03/Q-05.
 
 ## Lacunes connues — ne pas les déclarer résolues
 

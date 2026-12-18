@@ -26,7 +26,7 @@ from aladdino.domain.models import (
     MessageStatus,
     TaskStatus,
 )
-from aladdino.orchestration.coordinator import MainLeadCoordinator
+from aladdino.orchestration.coordinator import MainLeadCoordinator, NoEligibleAgentError
 from aladdino.orchestration.executor import OrchestratorEngine
 from aladdino.orchestration.message_bus import MessageBus
 from aladdino.orchestration.board_aggregation import aggregate_deliberation
@@ -1147,6 +1147,17 @@ class ControlApiHandler(BaseHTTPRequestHandler):
 
         try:
             if path == "/api/tasks":
+                forbidden = [k for k in ("assigned_agent_id", "agent_id", "producer_agent_id") if k in body]
+                if forbidden:
+                    self._send_json(400, {
+                        "error": (
+                            "Champs d'identité d'agent refusés côté client ("
+                            + ", ".join(forbidden)
+                            + ") : le routage est décidé côté serveur."
+                        ),
+                        "code": "AGENT_ID_REJECTED",
+                    })
+                    return
                 deps = tuple(body.get("depends_on") or ())
                 caps = tuple(body.get("required_capabilities") or ())
                 pref_role = AgentRole(body["preferred_role"]) if body.get("preferred_role") else None
@@ -1270,6 +1281,8 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Endpoint POST inconnu"})
         except (KeyError, ValueError) as exc:
             self._send_json(400, {"error": str(exc)})
+        except NoEligibleAgentError as exc:
+            self._send_json(409, {"error": str(exc), "code": "ROLE_UNAVAILABLE"})
         except (PermissionError, AdapterSecurityError) as exc:
             self._send_json(403, {"error": str(exc)})
         except Exception as exc:

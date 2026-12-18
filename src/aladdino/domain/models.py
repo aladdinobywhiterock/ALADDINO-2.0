@@ -94,6 +94,7 @@ class TaskRecord:
     required_capabilities: tuple[str, ...] = ()
     preferred_role: AgentRole | None = None
     assigned_agent_id: str | None = None
+    assigned_role: AgentRole | None = None
     producer_agent_id: str | None = None
     depends_on: tuple[str, ...] = ()
     payload: dict[str, Any] = field(default_factory=dict)

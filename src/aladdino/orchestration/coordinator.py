@@ -213,7 +213,9 @@ class MainLeadCoordinator:
         else:
             chosen = self.select_agent_for_task(task)
 
-        updated = self.store.update_task(task_id, assigned_agent_id=chosen.agent_id)
+        updated = self.store.update_task(
+            task_id, assigned_agent_id=chosen.agent_id, assigned_role=chosen.role
+        )
         self.bus.send(
             sender_id="MAIN-LEAD",
             recipient_id=chosen.agent_id,
@@ -225,7 +227,53 @@ class MainLeadCoordinator:
         self.store.record_audit(
             "TASK_ASSIGNED",
             "MAIN-LEAD",
-            {"agent_id": chosen.agent_id},
+            {"agent_id": chosen.agent_id, "role": chosen.role.value},
+            target_id=task_id,
+        )
+        return updated
+
+    def select_and_reserve_task(self, task_id: str) -> TaskRecord:
+        """Atomically select and reserve an agent for an unassigned task.
+
+        Unlike ``assign_task``, this claims task TODO->IN_PROGRESS and agent
+        AVAILABLE->BUSY in one store transaction, preventing concurrent
+        double-reservation when several agents share a role.
+        """
+        task = self.store.get_task(task_id)
+        if task is None:
+            raise KeyError(f"Tâche inconnue: {task_id}")
+        status_map = {t.task_id: t.status for t in self.store.list_tasks()}
+        if not dependencies_satisfied(task, status_map):
+            raise RuntimeError(f"Dépendances non satisfaites pour {task_id}")
+        if task.requires_human_approval and not self._has_approved_gate(task_id):
+            raise PermissionError(f"Approbation humaine en attente pour {task_id}")
+
+        chosen = self.store.reserve_agent_for_task(
+            task_id,
+            role=task.preferred_role,
+            producer_agent_id=task.producer_agent_id,
+            required_capabilities=task.required_capabilities,
+        )
+        if chosen is None:
+            raise NoEligibleAgentError(
+                f"Aucun agent disponible pour {task_id} "
+                f"(role={task.preferred_role}, caps={task.required_capabilities})"
+            )
+        updated = self.store.update_task(
+            task_id, assigned_agent_id=chosen.agent_id, assigned_role=chosen.role
+        )
+        self.bus.send(
+            sender_id="MAIN-LEAD",
+            recipient_id=chosen.agent_id,
+            message_type="TASK_ASSIGNED",
+            task_id=task_id,
+            payload={"operation_id": task.operation_id, "priority": task.priority},
+            timeout_seconds=task.timeout_seconds,
+        )
+        self.store.record_audit(
+            "TASK_ASSIGNED",
+            "MAIN-LEAD",
+            {"agent_id": chosen.agent_id, "role": chosen.role.value},
             target_id=task_id,
         )
         return updated
