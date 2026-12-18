@@ -584,3 +584,11 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Reste :** endpoints API authentifiés et auditables par rôle, enrichissement API détail, UI séparant données déclarées et revues formelles, tests API/UI et validation CI/DSH.
 - **Fiche :** `docs/DEV/PHASE-DEV-040.md`.
 - **Limite :** aucune revue formelle n'est déclarée validée par la seule présence de données ; aucun GO, merge ou déploiement.
+
+
+### DEV-040 — complément API et UI (2026-12-18)
+- [x] POST FactCheck avec rôle FACT-CHECKER, validation claim/délibération, authentification nœud et audit.
+- [x] POST RiskReview avec rôle RISK OFFICER, validation opinion/délibération, facteurs/preuves, authentification nœud et audit.
+- [x] Formulaires UI et affichage séparé des enregistrements formels.
+- [x] Tests d'intégration ajoutés pour autorisation, refus sans token, liens invalides, persistance et audit.
+- [ ] CI verte sur le HEAD final et validation locale DSH.
