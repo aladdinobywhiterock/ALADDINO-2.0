@@ -8,6 +8,8 @@ from typing import Optional
 
 from aladdino.domain.board import (
     Challenge,
+    FactCheck,
+    RiskReview,
     DisagreementBreakdown,
     Opinion,
     Synthesis,
@@ -36,6 +38,36 @@ CREATE TABLE IF NOT EXISTS challenges (
     payload_json TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS fact_checks (
+    fact_check_id TEXT PRIMARY KEY,
+    deliberation_id TEXT NOT NULL,
+    claim_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    primary_source TEXT NOT NULL,
+    accessed_at TEXT NOT NULL,
+    evidence_ref TEXT NOT NULL,
+    limits TEXT NOT NULL DEFAULT '',
+    reviewer TEXT,
+    confidence REAL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (deliberation_id) REFERENCES deliberations(deliberation_id)
+);
+CREATE INDEX IF NOT EXISTS idx_fact_checks_deliberation
+    ON fact_checks(deliberation_id, accessed_at, fact_check_id);
+CREATE TABLE IF NOT EXISTS risk_reviews (
+    risk_review_id TEXT PRIMARY KEY,
+    deliberation_id TEXT NOT NULL,
+    opinion_id TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    rule TEXT NOT NULL,
+    proposed_action TEXT NOT NULL DEFAULT '',
+    resolution TEXT,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (deliberation_id) REFERENCES deliberations(deliberation_id)
+);
+CREATE INDEX IF NOT EXISTS idx_risk_reviews_deliberation
+    ON risk_reviews(deliberation_id, created_at, risk_review_id);
 CREATE TABLE IF NOT EXISTS syntheses (
     synthesis_id TEXT PRIMARY KEY,
     deliberation_id TEXT NOT NULL,
@@ -196,6 +228,100 @@ class BoardStore:
             ),
         )
         self._conn.commit()
+
+    def add_fact_check(self, deliberation_id: str, record: FactCheck) -> None:
+        """Append a formal fact-check record; duplicate IDs are rejected."""
+        from aladdino.domain.board import EvidenceStatus
+
+        if not deliberation_id.strip() or not record.claim_id.strip():
+            raise ValueError("deliberation_id and claim_id are required")
+        if record.confidence is not None and not 0.0 <= record.confidence <= 1.0:
+            raise ValueError("FactCheck.confidence must be in [0,1]")
+        with self._conn:
+            self._conn.execute(
+                """INSERT INTO fact_checks
+                (fact_check_id, deliberation_id, claim_id, status, primary_source,
+                 accessed_at, evidence_ref, limits, reviewer, confidence, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (record.fact_check_id, deliberation_id, record.claim_id,
+                 EvidenceStatus(record.status).value, record.primary_source,
+                 record.accessed_at, record.evidence_ref, record.limits,
+                 record.reviewer, record.confidence, record.accessed_at),
+            )
+
+    def list_fact_checks(self, deliberation_id: str) -> list[FactCheck]:
+        from aladdino.domain.board import EvidenceStatus
+        rows = self._conn.execute(
+            """SELECT fact_check_id, claim_id, status, primary_source, accessed_at,
+                      evidence_ref, limits, reviewer, confidence
+               FROM fact_checks WHERE deliberation_id = ?
+               ORDER BY accessed_at ASC, fact_check_id ASC""",
+            (deliberation_id,),
+        ).fetchall()
+        return [FactCheck(
+            fact_check_id=r[0], claim_id=r[1], status=EvidenceStatus(r[2]),
+            primary_source=r[3], accessed_at=r[4], evidence_ref=r[5],
+            limits=r[6], reviewer=r[7], confidence=r[8],
+        ) for r in rows]
+
+    def add_risk_review(self, deliberation_id: str, record: RiskReview, created_at: str) -> None:
+        """Append a formal risk review; records are immutable and IDs unique."""
+        from aladdino.domain.board import ChallengeSeverity
+        if not deliberation_id.strip() or not record.opinion_id.strip():
+            raise ValueError("deliberation_id and opinion_id are required")
+        payload = {
+            "factors": [{
+                "name": f.name, "severity": f.severity.value,
+                "description": f.description, "mitigation": f.mitigation,
+            } for f in record.factors],
+            "evidence": list(record.evidence),
+        }
+        with self._conn:
+            self._conn.execute(
+                """INSERT INTO risk_reviews
+                (risk_review_id, deliberation_id, opinion_id, severity, rule,
+                 proposed_action, resolution, payload_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (record.risk_review_id, deliberation_id, record.opinion_id,
+                 ChallengeSeverity(record.severity).value, record.rule,
+                 record.proposed_action, record.resolution,
+                 json.dumps(payload, ensure_ascii=False, sort_keys=True), created_at),
+            )
+
+    def list_risk_reviews(self, deliberation_id: str) -> list[RiskReview]:
+        from aladdino.domain.board import ChallengeSeverity, RiskFactor
+        rows = self._conn.execute(
+            """SELECT risk_review_id, opinion_id, severity, rule, proposed_action,
+                      resolution, payload_json
+               FROM risk_reviews WHERE deliberation_id = ?
+               ORDER BY created_at ASC, risk_review_id ASC""",
+            (deliberation_id,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            payload = json.loads(r[6])
+            out.append(RiskReview(
+                risk_review_id=r[0], opinion_id=r[1],
+                severity=ChallengeSeverity(r[2]), rule=r[3],
+                proposed_action=r[4], resolution=r[5],
+                factors=tuple(RiskFactor(
+                    name=f["name"], severity=ChallengeSeverity(f["severity"]),
+                    description=f["description"], mitigation=f.get("mitigation"),
+                ) for f in payload.get("factors", ())),
+                evidence=tuple(payload.get("evidence", ())),
+            ))
+        return out
+
+    def review_record_counts(self, deliberation_id: str) -> dict[str, int]:
+        fact_count = self._conn.execute(
+            "SELECT COUNT(*) FROM fact_checks WHERE deliberation_id = ?",
+            (deliberation_id,),
+        ).fetchone()[0]
+        risk_count = self._conn.execute(
+            "SELECT COUNT(*) FROM risk_reviews WHERE deliberation_id = ?",
+            (deliberation_id,),
+        ).fetchone()[0]
+        return {"fact_checks": int(fact_count), "risk_reviews": int(risk_count)}
 
     def list_syntheses(self, deliberation_id: str) -> list[dict]:
         rows = self._conn.execute(
