@@ -570,5 +570,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - GET /api/role-retries en lecture seule et POST /api/role-retries/process protégé par le middleware de rôle/nœud existant (ORCHESTRATOR en mode strict, LEGACY sans nœud enregistré) ;
   - aucun fallback 1M/2M, aucun shell/code libre, aucun retry automatique en tâche de fond.
 - **Tests ajoutés :** persistance, idempotence, réservation concurrente de retry, backoff/épuisement, reprise après disponibilité (y compris agent déjà assigné/BUSY), récupération de lease expiré, migration v4→v5 et API.
-- **Validation :** MAIN-LEAD n'a pas exécuté Python localement. Tests DSH et CI sur le HEAD final restent à obtenir.
-- **Prochaine étape :** revue DSH, exécution complète des tests et corrections éventuelles ; PR dédiée à retargeter après intégration de PR #13.
+- **Validation DSH (HEAD 6e305e5) :** tests ciblés 13 passed ; suite complète 439 passed ; `git diff --check` sans erreur (warnings CRLF/LF attendus Windows). Working tree propre et branche alignée sur origin.
+- **Correction DSH :** `process_role_retries` isole les pertes de lease (`ValueError`) par item, journalise `ROLE_RETRY_LEASE_LOST` et continue le lot ; test `test_lease_lost_during_batch_does_not_abort_other_retries` ajouté.
+- **CI GitHub :** résultat sur le HEAD 6e305e5 à vérifier ; ne pas assimiler les résultats CI de commits antérieurs à cette validation.
+- **Prochaine étape :** attendre la CI sur 6e305e5, puis revue finale ; PR #15 à retargeter vers main après intégration de PR #13. Aucun merge sans GO humain.
