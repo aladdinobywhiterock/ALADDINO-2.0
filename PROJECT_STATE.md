@@ -627,3 +627,9 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - PR #25 est ouverte et mergeable ; CI `AI handoff checklist` terminée avec succès sur HEAD `cd4c510360abc9115ed42300d249a6a313b53238` (vérification du 2026-12-18). Aucun test applicatif n'a été exécuté ou revendiqué.
 - Les références historiques de ce fichier plus haut ne décrivent pas l'état Git courant ; utiliser le HEAD ci-dessus pour l'état vérifié le plus récent.
 - PHASE0-001 reste IN_PROGRESS ; PHASE0-006 reste PROPOSED ; LINK non activé.
+
+## Revue threat model - 2026-12-18
+
+- THREAT_MODEL.md revu documentairement (PHASE0-001 Mission C partielle).
+- Entree routage 1M/2M obsolete retiree ; surfaces DEV-036 -> DEV-040 ajoutees.
+- DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT ; aucun GO.

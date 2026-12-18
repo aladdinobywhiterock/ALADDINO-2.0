@@ -708,3 +708,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - PR #28 (branche `ai/PHASE0-001-post-merge-reconcile-2026-12-18`) réconcilie `PROJECT_STATE.md` et `docs/AI_HANDOFF.md` après le merge de PR #27 (`aaa90033deb79361c675874cb9ab7d6282528f47`).
 - Les 478 tests locaux et l'état Git local sont rapportés par HUMAIN et restent FACT_REPORTED ; MAIN-LEAD ne les a pas reproduits.
 - PHASE0-001 reste IN_PROGRESS ; aucun GO réseau, transport LINK ou déploiement (DEC-0020/0021).
+
+## Revue threat model PHASE0-001 - 2026-12-18
+
+- Revue documentaire de docs/00_BASELINE/THREAT_MODEL.md apres DEV-036 -> DEV-040.
+- Entree << Routage 1M/2M >> obsolete retiree ; surfaces DEV-036 -> DEV-040 ajoutees.
+- 8 menaces non couvertes confirmees inchangees.
+- DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT ; aucun GO.
