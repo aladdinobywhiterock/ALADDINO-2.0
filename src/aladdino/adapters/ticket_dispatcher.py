@@ -15,6 +15,8 @@ class DispatchResult:
     status: str
     self_report: object | None = None
     error: str | None = None
+    assigned_agent_id: str | None = None
+    assigned_role: str | None = None
 
 
 def _extract_task_id(resp: dict) -> str:
@@ -48,7 +50,7 @@ class TicketDispatcher:
             "description": ticket.objective,
             "operation_id": "echo_analysis",
             "payload": {"ticket": ticket.to_payload()},
-            "preferred_role": None,
+            "preferred_role": ticket.owner,
             "priority": 50,
         }
         resp = self.client.create_task(payload)
@@ -66,6 +68,8 @@ class TicketDispatcher:
             task_id=task_id,
             status=str(task.get("status", "UNKNOWN")),
             self_report=task.get("result"),
+            assigned_agent_id=task.get("assigned_agent_id"),
+            assigned_role=task.get("assigned_role"),
         )
 
     def wait_for_result(

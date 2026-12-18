@@ -478,3 +478,28 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
 - **Implementation :** `docs/00_BASELINE/` (7 fichiers mis a jour + `ROADMAP_COVERAGE.md` nouveau), `docs/DEV/PHASE-DEV-035.md`. Aucun code, aucun test.
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed** (inchange).
+
+## PHASE-DEV-036 — Routage réel des tickets selon owner 1M/2M (DONE)
+
+- **Statut :** DONE.
+- **Branche :** `ai/PHASE-DEV-036-role-routing` (base `main` @ `b81d7ef0ed683630ed8d99d580df1af7b2187610`).
+- **Implémentation :**
+  - `adapters/ticket_dispatcher.py` : `preferred_role` dérivé de `ticket.owner` ; `DispatchResult` expose `assigned_agent_id` + `assigned_role`.
+  - `orchestration/coordinator.py` : `select_and_reserve_task` (sélection + réservation atomique).
+  - `orchestration/executor.py` : appelle `select_and_reserve_task` pour les tâches non assignées.
+  - `storage/sqlite_store.py` : `reserve_agent_for_task` (UPDATE conditionnel task + agent dans une transaction) ; colonne `assigned_role`.
+  - `storage/migrations.py` : migration v3 (`tasks.assigned_role`).
+  - `api/server.py` : refus `agent_id`/`assigned_agent_id`/`producer_agent_id` client (400 `AGENT_ID_REJECTED`) ; `NoEligibleAgentError` → 409 `ROLE_UNAVAILABLE`.
+  - `domain/models.py` : `TaskRecord.assigned_role`.
+- **Critères d'acceptation :**
+  - [x] `Ticket.owner="1M"` → agent 1M ; `"2M"` → agent 2M.
+  - [x] Aucun fallback silencieux : rôle absent/occupé → `NoEligibleAgentError` / HTTP 409 `ROLE_UNAVAILABLE`.
+  - [x] Serveur valide le rôle (`AgentRole(...)`) ; refuse `agent_id` fourni par le client ; séparation producteur/reviewer conservée (`producer_agent_id` exclu).
+  - [x] Agent + rôle effectifs persistés (`assigned_agent_id`, `assigned_role`) et exposés via `/api/tasks` + `DispatchResult`.
+  - [x] Tests : 1M, 2M, rôle absent, rôle occupé, agents multiples, falsification, concurrence, non-régression, pas de secret.
+  - [x] Aucun secret dans payloads/journaux.
+  - [x] Suite complète exécutée : **421 passed** (404 + 17 DEV-036).
+  - [x] `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md` mis à jour.
+- **Garde-fous respectés :** pas de merge main, pas de déploiement, pas de port réseau, pas de secret.
+- **Limites :** `assigned_role` colonne NULL pour tâches historiques ; pas de file d'attente si rôle indisponible (échec 409 immédiat) ; mTLS/HELLO/CAPABILITIES/transport inter-nœuds restent hors périmètre (Q-03/Q-05).
+- **Suite séparée proposée :** DEV-037 UI Operations/Audit et rôles Board Red Team / Fact-Checker / Risk Officer ; DEV-038 ALADDINO LINK transport/mTLS/HELLO/retry-DLQ après décisions Q-03/Q-05.

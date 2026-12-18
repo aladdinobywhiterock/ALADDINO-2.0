@@ -141,9 +141,17 @@ def _migrate_v2(conn: sqlite3.Connection) -> None:
     )
 
 
+def _migrate_v3(conn: sqlite3.Connection) -> None:
+    """Add assigned_role column to tasks for role routing (DEV-036)."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(tasks)").fetchall()}
+    if "assigned_role" not in cols:
+        conn.execute("ALTER TABLE tasks ADD COLUMN assigned_role TEXT")
+
+
 MIGRATIONS: tuple[tuple[int, str, MigrationFn], ...] = (
     (1, "initial_orchestration_schema", _migrate_v1),
     (2, "model_configs_table", _migrate_v2),
+    (3, "task_assigned_role", _migrate_v3),
 )
 
 

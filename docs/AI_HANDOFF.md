@@ -490,3 +490,24 @@ Avant de céder la main, l'agent doit :
 - **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
 - **Probleme resolu :** la baseline Phase 0 datee du HEAD 1aa258a ne refletait plus l'etat apres DEV-017 -> DEV-034. Ajout d'une checklist roadmap § par § (ROADMAP_COVERAGE.md) et actualisation des inventaires, du threat model (menaces couvertes / non couvertes), des decisions (D-14 a D-21) et des questions ouvertes.
 - **Prochaine action recommandee :** trancher Q-01 / Q-03 / Q-05 / Q-12, ou DEV-036 (routage role 1M/2M, UI Operations+Audit, ou mTLS).
+
+### 2026-12-18 — PHASE-DEV-036 — IN_PROGRESS (brief préparé par MAIN-LEAD)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** reprise fondée sur l'état réel du dépôt ; détection d'un décalage entre le PROJECT_STATE historique et le contenu de main jusqu'à DEV-035. Inspection ciblée de `TicketDispatcher`, `Ticket`, `AladdinoControlApp`, TASKS et de la checklist roadmap.
+- **Fichiers modifiés :** `docs/DEV/PHASE-DEV-036.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Constat technique :** `Ticket.owner` est validé 1M/2M, mais `TicketDispatcher.dispatch()` transmet `preferred_role: None`; le serveur n'effectue donc pas le routage selon le propriétaire du ticket.
+- **Validation exécutée :** lecture des fichiers GitHub sur la branche dédiée ; comparaison GitHub confirmant `main` identique au commit `b81d7ef0ed683630ed8d99d580df1af7b2187610`. Aucun test local exécuté par MAIN-LEAD.
+- **Résultat / preuves :** branche `ai/PHASE-DEV-036-role-routing` créée depuis main ; brief et critères d'acceptation préparés. La phase reste TODO jusqu'à implémentation et tests locaux.
+- **Commit / PR :** branche dédiée ; PR non créée à ce stade.
+- **Risques ou points d'attention :** ne pas supposer que le champ `preferred_role` suffit ; validation/assignation doit être serveur-side, sans fallback silencieux ni fuite de token. mTLS et topologie multi-nœuds restent bloqués par Q-03/Q-05.
+- **Prochaine action recommandée :** transmettre `docs/DEV/PHASE-DEV-036.md` à DSH/Antigravity pour implémentation locale, tests, revue du diff et rapport exact ; ensuite synchroniser les commits sur cette branche et ouvrir une PR après vérification.
+
+### 2026-12-18 — PHASE-DEV-036 — DONE
+- **Agent / modèle :** DeepSeek Harness + utilisateur.
+- **Résumé :** routage effectif des tickets MAIN-LEAD vers 1M/2M. `TicketDispatcher.dispatch()` transmet `Ticket.owner` comme `preferred_role` ; le serveur valide le rôle et refuse tout `agent_id`/`assigned_agent_id`/`producer_agent_id` client ; la sélection + réservation d'agent est atomique (`reserve_agent_for_task`) ; `assigned_role` est persisté et exposé.
+- **Fichiers modifiés :** `src/aladdino/adapters/ticket_dispatcher.py`, `src/aladdino/api/server.py`, `src/aladdino/orchestration/coordinator.py`, `src/aladdino/orchestration/executor.py`, `src/aladdino/domain/models.py`, `src/aladdino/storage/sqlite_store.py`, `src/aladdino/storage/migrations.py`, `tests/test_dev036_role_routing.py` (nouveau, 17 tests), `tests/test_persistence_migrations.py` ([1, 2] → [1, 2, 3]), `docs/DEV/PHASE-DEV-036.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev036_role_routing.py --tb=short -o addopts=""` → **17 passed** ; `python -m pytest tests --tb=short -o addopts=""` → **421 passed**.
+- **Résultat / preuves :** owner 1M → agent 1M ; owner 2M → agent 2M ; rôle absent/occupé → `NoEligibleAgentError` / HTTP 409 `ROLE_UNAVAILABLE` ; plusieurs agents du même rôle → sélection déterministe + réservation atomique (pas de double réservation) ; `assigned_agent_id` + `assigned_role` exposés ; `agent_id`/`assigned_agent_id`/`producer_agent_id` client refusés (400 `AGENT_ID_REJECTED`) ; séparation producteur/reviewer conservée.
+- **Commit / PR :** sur `ai/PHASE-DEV-036-role-routing` ; PR à ouvrir après revue du diff.
+- **Risques ou points d'attention :** `assigned_role` colonne v3 (NULL pour tâches historiques) ; pas de file d'attente si rôle indisponible (échec 409 immédiat) ; mTLS/HELLO/CAPABILITIES/transport inter-nœuds restent hors périmètre (Q-03/Q-05) ; isolation processus : sélection dans le processus parent (RLock intra-processus), mais la contrainte SQLite `UPDATE ... WHERE status` reste atomique inter-processus (WAL).
+- **Prochaine action recommandée :** revue humaine du diff + ouverture PR ; ensuite DEV-037 (UI Operations/Audit) ou décisions Q-03/Q-05.
