@@ -670,3 +670,14 @@ Avant de céder la main, l'agent doit :
 - Q-03=A / Q-05=A restent les décisions approuvées ; elles n'activent pas le réseau et ne prouvent pas la topologie physique.
 - Garde-fous : aucune installation, lecture de secret, élévation, scan, port, transport connecté, migration ou déploiement. PHASE0-006 reste PROPOSED et LINK non activé.
 - PHASE0-001 reste IN_PROGRESS. Ne pas cocher les critères sur la base de cette note documentaire.
+
+
+### 2026-12-18 — PHASE0-001 — collecte locale complémentaire rapportée — IN_PROGRESS
+- **Agent / modèle :** synthèse transmise par l'opérateur ; consolidation MAIN-LEAD.
+- **Résumé :** consignation d'une collecte annoncée à 2026-12-18T14:41:51Z et comparaison avec les rapports Antigravity du 16/12.
+- **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_COLLECTION_2026-12-18.md`, `TASKS.md`, `PROJECT_STATE.md`, présent journal.
+- **Validation exécutée :** consultation GitHub en lecture seule ; contrôle du diff documentaire. CI PR #25 observée en file d'attente au moment de la mise à jour.
+- **Résultat / preuves :** tous les constats de la collecte restent FACT_REPORTED. Divergences majeures .git et TEMP/TMP consignées ; identifiants nominaux de compte/profil omis du document public.
+- **Commit / PR :** branche `ai/PHASE0-001-collection-2026-12-18`, PR #25.
+- **Risques ou points d'attention :** ne pas modifier TEMP/TMP, permissions, réseau ou dossiers frères ; ne pas requalifier les constats sans MAIN-AUDIT. Aucun test applicatif exécuté.
+- **Prochaine action :** obtenir la revue indépendante MAIN-AUDIT et les décisions HUMAIN sur le périmètre hôtes, chronologie .git, TEMP/TMP, topologie, rôles des dossiers et isolation des agents.
