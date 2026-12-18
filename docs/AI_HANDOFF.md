@@ -556,3 +556,14 @@ Avant de céder la main, l'agent doit :
 - **CI GitHub :** à vérifier spécifiquement sur le HEAD 6e305e5 ; aucun statut vert n'est présumé.
 - **Intégration précédente :** PR #14 / DEV-038 fusionnée dans la branche DEV-037 au commit 96293eb ; PR #13 agrège désormais DEV-037/038 et reste ouverte. CI agrégée #50284637255 SUCCESS sur le HEAD 96293eb (pytest et contrôle des fichiers).
 - **Prochaine action :** transmettre à DSH pour exécution complète, revue du diff et corrections ; attendre CI, puis retargeter DEV-039 sur main après intégration de PR #13.
+
+
+### 2026-12-18 — PHASE-DEV-040 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), implémentation GitHub directe.
+- **Résumé :** première tranche de persistance formelle des revues Board FactCheck et RiskReview.
+- **Fichiers modifiés :** `src/aladdino/storage/board_store.py`, `tests/test_dev040_board_review_persistence.py`, `docs/DEV/PHASE-DEV-040.md`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Validation exécutée :** inspection statique des modèles `FactCheck`/`RiskReview` et du stockage Board existant ; aucun test Python exécuté par MAIN-LEAD.
+- **Résultat / preuves :** tables dédiées avec index, insertions append-only, lecture déterministe, round-trip des RiskFactor/evidence, contrôles d'identifiant unique et confidence [0,1]. Tests ajoutés mais non encore exécutés.
+- **Commit / PR :** branche `ai/PHASE-DEV-040-board-review-persistence`; commits de la tranche : `b798246` (stockage), `e814fb5` (tests), `65b6553` (fiche), `05716a1` (TASKS), `84c146e` (PROJECT_STATE).
+- **Risques ou points d'attention :** les endpoints authentifiés, l'audit et l'intégration UI ne sont pas encore implémentés ; la phase reste IN_PROGRESS.
+- **Prochaine action recommandée :** compléter l'API avec autorisation par rôle et audit, puis tests d'intégration et CI.
