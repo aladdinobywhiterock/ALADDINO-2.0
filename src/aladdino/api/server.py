@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 from aladdino.adapters.endpoint_validator import validate_endpoint
 from aladdino.adapters.registry import ModelRegistry, create_model_operation_handler
 from aladdino.adapters.security_guard import AdapterSecurityError, resolve_secret_from_env
+from aladdino.domain.board import ChallengeSeverity, EvidenceStatus, FactCheck, RiskFactor, RiskReview
 from aladdino.domain.models import (
     AgentRole,
     AgentStatus,
@@ -500,6 +501,133 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
         finally:
             store.close()
+
+    def _handle_create_fact_check(self, path: str) -> None:
+        ok, role, _mode = self._require_node_auth(Action.WRITE_FACT_CHECK, Zone.ANALYTIC)
+        if not ok:
+            return
+        parts = path.split("/")
+        if len(parts) != 4 or not parts[2] or parts[3] != "fact-checks":
+            self._send_json(404, {"error": "route inconnue"})
+            return
+        deliberation_id = parts[2]
+        try:
+            body = self._read_json_body_strict()
+            allowed = {"fact_check_id", "claim_id", "status", "primary_source",
+                       "accessed_at", "evidence_ref", "limits", "reviewer", "confidence"}
+            if set(body) - allowed:
+                raise ValueError("champs inconnus")
+            required = ("fact_check_id", "claim_id", "status", "primary_source",
+                        "accessed_at", "evidence_ref")
+            if any(not isinstance(body.get(k), str) or not body[k].strip() for k in required):
+                raise ValueError("champs obligatoires invalides")
+            if body.get("reviewer") not in (None, role):
+                raise ValueError("reviewer doit correspondre au rôle authentifié")
+            confidence = body.get("confidence")
+            if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1):
+                raise ValueError("confidence doit être comprise entre 0 et 1")
+            accessed = datetime.fromisoformat(body["accessed_at"].replace("Z", "+00:00"))
+            if accessed.tzinfo is None:
+                raise ValueError("accessed_at doit inclure un fuseau horaire")
+            record = FactCheck(
+                fact_check_id=body["fact_check_id"], claim_id=body["claim_id"],
+                status=EvidenceStatus(body["status"]),
+                primary_source=body["primary_source"], accessed_at=accessed.astimezone(timezone.utc).isoformat(),
+                evidence_ref=body["evidence_ref"], limits=str(body.get("limits") or ""),
+                reviewer=role, confidence=confidence,
+            )
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        store = self._board_store()
+        try:
+            opinions = store.list_opinions(deliberation_id)
+            claims = {claim.claim_id for opinion in opinions for claim in opinion.key_claims}
+            if not opinions:
+                self._send_json(404, {"error": "deliberation inconnue"})
+                return
+            if record.claim_id not in claims:
+                self._send_json(400, {"error": "claim_id absent de la délibération"})
+                return
+            try:
+                store.add_fact_check(deliberation_id, record)
+            except sqlite3.IntegrityError:
+                self._send_json(409, {"error": "fact_check_id déjà utilisé"})
+                return
+        finally:
+            store.close()
+        self.app.store.record_audit("BOARD_FACT_CHECK_CREATED", role or "LEGACY", {
+            "deliberation_id": deliberation_id, "fact_check_id": record.fact_check_id,
+            "claim_id": record.claim_id, "status": record.status.value,
+        })
+        self._send_json(201, {"fact_check": record, "persisted": True})
+
+    def _handle_create_risk_review(self, path: str) -> None:
+        ok, role, _mode = self._require_node_auth(Action.WRITE_RISK_REVIEW, Zone.ANALYTIC)
+        if not ok:
+            return
+        parts = path.split("/")
+        if len(parts) != 4 or not parts[2] or parts[3] != "risk-reviews":
+            self._send_json(404, {"error": "route inconnue"})
+            return
+        deliberation_id = parts[2]
+        try:
+            body = self._read_json_body_strict()
+            allowed = {"risk_review_id", "opinion_id", "factors", "severity", "rule",
+                       "evidence", "proposed_action", "resolution"}
+            if set(body) - allowed:
+                raise ValueError("champs inconnus")
+            required = ("risk_review_id", "opinion_id", "severity", "rule")
+            if any(not isinstance(body.get(k), str) or not body[k].strip() for k in required):
+                raise ValueError("champs obligatoires invalides")
+            if not isinstance(body.get("factors", []), list) or not isinstance(body.get("evidence", []), list):
+                raise ValueError("factors et evidence doivent être des listes")
+            factors = []
+            for item in body.get("factors", []):
+                if not isinstance(item, dict) or set(item) - {"name", "severity", "description", "mitigation"}:
+                    raise ValueError("facteur de risque invalide")
+                if any(not isinstance(item.get(k), str) or not item[k].strip() for k in ("name", "severity", "description")):
+                    raise ValueError("champs de facteur requis")
+                factors.append(RiskFactor(
+                    name=item["name"], severity=ChallengeSeverity(item["severity"]),
+                    description=item["description"], mitigation=item.get("mitigation"),
+                ))
+            evidence = body.get("evidence", [])
+            if any(not isinstance(v, str) or not v.strip() for v in evidence):
+                raise ValueError("evidence invalide")
+            if body.get("resolution") is not None and not isinstance(body["resolution"], str):
+                raise ValueError("resolution invalide")
+            record = RiskReview(
+                risk_review_id=body["risk_review_id"], opinion_id=body["opinion_id"],
+                factors=tuple(factors), severity=ChallengeSeverity(body["severity"]),
+                rule=body["rule"], evidence=tuple(evidence),
+                proposed_action=str(body.get("proposed_action") or ""),
+                resolution=body.get("resolution"),
+            )
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        store = self._board_store()
+        try:
+            opinions = store.list_opinions(deliberation_id)
+            if not opinions:
+                self._send_json(404, {"error": "deliberation inconnue"})
+                return
+            if record.opinion_id not in {o.opinion_id for o in opinions}:
+                self._send_json(400, {"error": "opinion_id absent de la délibération"})
+                return
+            try:
+                store.add_risk_review(deliberation_id, record, datetime.now(timezone.utc).isoformat())
+            except sqlite3.IntegrityError:
+                self._send_json(409, {"error": "risk_review_id déjà utilisé"})
+                return
+        finally:
+            store.close()
+        self.app.store.record_audit("BOARD_RISK_REVIEW_CREATED", role or "LEGACY", {
+            "deliberation_id": deliberation_id, "risk_review_id": record.risk_review_id,
+            "opinion_id": record.opinion_id, "severity": record.severity.value,
+        })
+        self._send_json(201, {"risk_review": record, "persisted": True})
 
     def _handle_create_opinion(self) -> None:
         try:
@@ -1343,6 +1471,12 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/opinions":
             self._handle_create_opinion()
+            return
+        if path.startswith("/api/deliberations/") and path.endswith("/fact-checks"):
+            self._handle_create_fact_check(path)
+            return
+        if path.startswith("/api/deliberations/") and path.endswith("/risk-reviews"):
+            self._handle_create_risk_review(path)
             return
         if path.startswith("/api/deliberations/") and path.endswith("/close"):
             self._handle_close_deliberation(path)
