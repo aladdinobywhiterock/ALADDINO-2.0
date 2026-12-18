@@ -30,3 +30,13 @@ Les propositions de conception ne deviennent des décisions approuvées qu'aprè
 | D-19 | Tickets structures (9 kinds) : DIFF_JSON par paires find/replace exactes, CODE avec criteres d'acceptation, owner 1M/2M uniquement | DEV-034 |
 | D-20 | UI : patch global window.fetch pour injecter X-Node-Token, stockage localStorage | DEV-032 |
 | D-21 | `data/` entierement ignore par git (SQLite WAL, sandbox, audit) | DEV-028 |
+
+
+## Propositions PHASE0-003 — non approuvées
+
+| ID | Sujet | État | Proposition | Condition d'approbation |
+|---|---|---|---|---|
+| DEC-0012 | Topologie inter-nœuds (Q-03) | PROPOSED / PENDING_HUMAN | Séparer l'architecture logique du nombre d'hôtes ; ne pas attribuer de rôle PC-A/B/C sans inventaire vérifié. Évaluer les options 1/2/3 hôtes dans docs/DEV/PHASE0-003-Q03-Q05.md. | Choix explicite HUMAIN après inventaire des hôtes, responsabilités, réseau et frontières de confiance. |
+| DEC-0013 | Fournisseur de secrets (Q-05) | PROPOSED / PENDING_HUMAN | Introduire un contrat SecretProvider indépendant du fournisseur ; conserver env vars uniquement pour développement/transitoire ; interdire secrets en clair dans dépôt, prompts et journaux. | Choix explicite HUMAIN du fournisseur et de son administrateur, après confirmation de la plateforme et des exigences de rotation/révocation/audit. |
+
+Ces propositions ne sont pas des décisions d'architecture approuvées et ne débloquent aucun transport réseau. Toute approbation doit préciser autorité, date, portée et preuve.
