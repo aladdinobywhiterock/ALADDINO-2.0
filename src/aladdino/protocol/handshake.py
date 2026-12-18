@@ -164,7 +164,7 @@ class HelloContract:
         if self.protocol != PROTOCOL or self.protocol_version != PROTOCOL_VERSION:
             raise LinkHandshakeError("version de protocole incompatible")
 
-    def to_dict(self) -> dict[str, str]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "protocol": self.protocol,
             "protocol_version": self.protocol_version,
