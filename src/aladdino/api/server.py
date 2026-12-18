@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import re
+import sqlite3
 import threading
 from dataclasses import asdict, is_dataclass
 from datetime import datetime, timezone
@@ -510,7 +511,7 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         if len(parts) != 5 or parts[2] != "deliberations" or not parts[3] or parts[4] != "fact-checks":
             self._send_json(404, {"error": "route inconnue"})
             return
-        deliberation_id = parts[2]
+        deliberation_id = parts[3]
         try:
             body = self._read_json_body_strict()
             allowed = {"fact_check_id", "claim_id", "status", "primary_source",
@@ -570,7 +571,7 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         if len(parts) != 5 or parts[2] != "deliberations" or not parts[3] or parts[4] != "risk-reviews":
             self._send_json(404, {"error": "route inconnue"})
             return
-        deliberation_id = parts[2]
+        deliberation_id = parts[3]
         try:
             body = self._read_json_body_strict()
             allowed = {"risk_review_id", "opinion_id", "factors", "severity", "rule",
