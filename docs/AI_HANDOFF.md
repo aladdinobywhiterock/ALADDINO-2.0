@@ -638,3 +638,14 @@ Avant de céder la main, l'agent doit :
 - Aucune opération réseau ou sécurité de transport n'est implémentée. L'anti-rejeu persistant, la validation SAN/certificat, la révocation et les ACL restent hors périmètre.
 - Les tests sont écrits mais non exécutés localement ; ne pas annoncer PASS avant retour CI.
 - PR à ouvrir en draft vers ai/PHASE0-006-link-secure-transport-spec, afin que la tranche reste isolée et ne touche pas main.
+
+
+### 2026-12-18 — PHASE0-008 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), modification GitHub sur branche dédiée.
+- **Résumé :** normalisation canonique des timestamps HELLO/CAPABILITIES pour éviter plusieurs représentations du même instant avant canonicalisation/signature.
+- **Fichiers modifiés :** `src/aladdino/protocol/handshake.py`, `tests/test_phase0_007_link_handshake.py`, `docs/DEV/PHASE0-006-LINK-SECURE-TRANSPORT-SPEC.md`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Validation exécutée :** tests négatifs ajoutés ; aucun pytest local exécuté par MAIN-LEAD. CI à contrôler.
+- **Résultat / preuves :** parseur limité à `YYYY-MM-DDTHH:MM:SSZ`; `to_dict()` restitue la chaîne canonique conservée.
+- **Commit / PR :** branche `ai/PHASE0-008-hello-timestamp-canonical`, issue de `main` à `e194c05`; PR à ouvrir après contrôle du diff.
+- **Risques ou points d'attention :** changement volontairement strict : les producteurs de contrats devront émettre UTC avec suffixe Z et secondes entières.
+- **Prochaine action :** contrôler le diff, ouvrir la PR et attendre la CI ; aucune extension transport avant revue MAIN-AUDIT.

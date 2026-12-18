@@ -672,3 +672,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Exclusions :** aucune socket, TLS, X.509, registre, persistance nonce, ACL, réseau ou exécution d'opération.
 - **Validation :** code et tests ajoutés au dépôt GitHub ; tests non exécutés localement par MAIN-LEAD. Attendre le workflow CI sur la PR avant toute déclaration PASS.
 - **Prochaine action :** CI puis revue de code ; ne pas étendre au transport TLS sans nouvelle autorisation.
+
+
+### PHASE0-008 — Horodatages canoniques HELLO/CAPABILITIES
+- **Statut :** IN_PROGRESS — PR en attente de CI.
+- **Portée :** imposer `YYYY-MM-DDTHH:MM:SSZ` aux champs temporels des contrats purs ; rejeter offsets, séparateur espace, fractions et absence de fuseau.
+- **Fichiers :** `src/aladdino/protocol/handshake.py`, `tests/test_phase0_007_link_handshake.py`, spec PHASE0-006 §12.12 et fichiers de transmission.
+- **Validation :** tests de rejet ajoutés ; exécution locale non disponible depuis MAIN-LEAD. Résultat CI à vérifier avant clôture.
+- **Garde-fous :** aucun TLS, socket, registre, persistance nonce, ACL ou activation LINK.

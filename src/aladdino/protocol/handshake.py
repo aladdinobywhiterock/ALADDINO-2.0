@@ -40,16 +40,17 @@ def _validate_identifier(value: Any, field: str) -> str:
     return value
 
 
+_UTC_TIMESTAMP_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)
+
+
 def _parse_timestamp(value: Any, field: str) -> datetime:
-    if not isinstance(value, str) or not value:
-        raise LinkHandshakeError(f"{field} invalide")
+    """Parse uniquement YYYY-MM-DDTHH:MM:SSZ, forme UTC canonique."""
+    if not isinstance(value, str) or not _UTC_TIMESTAMP_RE.fullmatch(value):
+        raise LinkHandshakeError(f"{field} doit respecter YYYY-MM-DDTHH:MM:SSZ")
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     except ValueError as exc:
         raise LinkHandshakeError(f"{field} invalide") from exc
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise LinkHandshakeError(f"{field} doit inclure un fuseau horaire")
-    return parsed.astimezone(timezone.utc)
 
 
 def _validate_lifetime(

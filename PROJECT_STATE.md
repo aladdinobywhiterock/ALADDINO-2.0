@@ -557,3 +557,11 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - **Preuve :** fichiers publiés sur la branche GitHub ; aucun résultat de test local revendiqué.
 - **Garde-fous :** pas de TLS/socket, certificat, registre, persistance anti-rejeu, ACL, activation LINK ou changement de main.
 - **Suite :** attendre CI/revue de cette tranche ; tout développement transport nécessite une autorisation distincte.
+
+
+## PHASE0-008 — état courant
+- Branche `ai/PHASE0-008-hello-timestamp-canonical` créée depuis `e194c05f6a8f6ca6f66088a18b1de1be4b53f054`.
+- Normalisation stricte des timestamps HELLO/CAPABILITIES : `YYYY-MM-DDTHH:MM:SSZ`.
+- Tests négatifs ajoutés pour offsets, espace, fractions, absence de fuseau et suffixe non canonique.
+- Spec complétée en §12.12. Aucun test local exécuté par MAIN-LEAD ; CI requise.
+- Hors périmètre : TLS, sockets, registre, ACL, transport connecté et activation LINK.
