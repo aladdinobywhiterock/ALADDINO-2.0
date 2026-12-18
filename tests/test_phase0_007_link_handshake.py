@@ -74,6 +74,20 @@ def test_hello_rejects_invalid_identity_or_protocol(field, value):
         HelloContract.from_dict(_hello(**{field: value}), now=NOW)
 
 
+def test_hello_rejects_unknown_supported_message_type():
+    with pytest.raises(LinkHandshakeError):
+        HelloContract.from_dict(
+            _hello(supported_message_types=["TASK", "RUN_SHELL"]), now=NOW
+        )
+
+
+def test_hello_rejects_invalid_capability_identifier():
+    with pytest.raises(LinkHandshakeError):
+        HelloContract.from_dict(
+            _hello(capabilities=["../shell"]), now=NOW
+        )
+
+
 def test_hello_rejects_unknown_fields():
     with pytest.raises(LinkHandshakeError):
         HelloContract.from_dict(_hello(extra="no"), now=NOW)
