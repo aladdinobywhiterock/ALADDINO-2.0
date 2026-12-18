@@ -248,7 +248,7 @@ class CapabilitiesContract:
     ) -> "CapabilitiesContract":
         fields = frozenset({
             "protocol", "protocol_version", "node_id", "instance_id",
-            "message_types", "features", "issued_at", "expires_at",
+            "capabilities", "supported_message_types", "issued_at", "expires_at",
         })
         value = _validate_mapping(
             data, required=fields, max_bytes=CAPABILITIES_MAX_BYTES
