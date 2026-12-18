@@ -565,3 +565,12 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Tests négatifs ajoutés pour offsets, espace, fractions, absence de fuseau et suffixe non canonique.
 - Spec complétée en §12.12. Aucun test local exécuté par MAIN-LEAD ; CI requise.
 - Hors périmètre : TLS, sockets, registre, ACL, transport connecté et activation LINK.
+
+
+## État canonique — après PHASE0-008 (2026-12-18)
+
+- `main` : `c185b74918cbd6f48f33bd1b1470c7c2ced2f2e0` (fusion PR #22).
+- PHASE0-008 : DONE ; horodatages HELLO/CAPABILITIES strictement UTC canoniques.
+- CI PR #22 : run `50312085848`, conclusion SUCCESS.
+- PHASE0-001 demeure la tâche active IN_PROGRESS. La collecte locale indépendante, la cartographie permissions/zones/réseau, la validation des sources/contraintes, les mesures ou limites documentées et la revue MAIN-AUDIT ne sont pas établies par les changements LINK récents.
+- PHASE0-006 reste une spécification PROPOSED ; aucun TLS, socket, registre LINK, ACL LINK, transport connecté ou déploiement n'est autorisé.
