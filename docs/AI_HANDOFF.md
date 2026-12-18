@@ -627,3 +627,14 @@ Avant de céder la main, l'agent doit :
 - **Limites impératives :** doc-only ; pas de code runtime, migration, socket, port, certificat réel, secret réel, déploiement ou activation. Aucun GO pour transport connecté.
 - **Prochaine action :** MAIN-AUDIT/HUMAIN relisent les propositions de sécurité et le mapping ACL. Étape 1 éventuelle limitée aux contrats purs HELLO/CAPABILITIES, après validation explicite. Ne pas passer à TLS, registre migré ou sockets sur la seule base de cette PR.
 - **Historique :** les notes antérieures de ce handoff décrivant Q-03/Q-05 comme ouvertes sont historiques ; les décisions humaines sont désormais approuvées et consignées via PR #19 / DEC-0012 et DEC-0013.
+
+## PHASE0-007 — Transmission contrats purs HELLO/CAPABILITIES
+
+- Branche : ai/PHASE0-007-link-handshake-contracts, basée sur le HEAD de la branche PHASE0-006 fecb29ea10e8f0fd59992d90c674066e14fc8fe1.
+- Fichiers ajoutés : src/aladdino/protocol/handshake.py, tests/test_phase0_007_link_handshake.py.
+- Contrat HELLO : protocole/version, node_id, instance_id, rôle, capabilities (identifiants), supported_message_types, nonce base64url canonique 256 bits, issued_at, expires_at.
+- Contrat CAPABILITIES : identité déclarative, capabilities au format strict, supported_message_types limités à MessageType, timestamps et TTL.
+- Limites : HELLO 8 KiB, CAPABILITIES 16 KiB, TTL maximal 120 s, skew 30 s.
+- Aucune opération réseau ou sécurité de transport n'est implémentée. L'anti-rejeu persistant, la validation SAN/certificat, la révocation et les ACL restent hors périmètre.
+- Les tests sont écrits mais non exécutés localement ; ne pas annoncer PASS avant retour CI.
+- PR à ouvrir en draft vers ai/PHASE0-006-link-secure-transport-spec, afin que la tranche reste isolée et ne touche pas main.

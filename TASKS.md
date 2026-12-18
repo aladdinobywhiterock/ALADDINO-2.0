@@ -661,3 +661,14 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Limites :** documentation uniquement. Aucun runtime, migration, test produit, socket, port, certificat ou secret réel créé. LINK reste désactivé ; aucun GO pour transport connecté.
 - **Dépendances avant contrats purs :** revue MAIN-AUDIT et validation HUMAIN des choix de sécurité PROPOSED.
 - **Prochaine action :** revue de la spécification amendée et validation du mapping ACL / paramètres ; ensuite seulement, éventuelle autorisation explicite de l'étape 1 (contrats purs HELLO/CAPABILITIES sans socket).
+
+## PHASE0-007 — Contrats purs HELLO/CAPABILITIES
+
+- **Statut :** IMPLEMENTED — en attente de CI/revue ; branche dédiée et PR vers PHASE0-006.
+- **Base :** HEAD corrigé de PHASE0-006 (fecb29ea10e8f0fd59992d90c674066e14fc8fe1).
+- **Livrables :** src/aladdino/protocol/handshake.py et tests/test_phase0_007_link_handshake.py.
+- **Périmètre :** dataclasses immuables, parsing strict, champs obligatoires/inconnus, identifiants canoniques, nonce base64url 256 bits, rôle connu, capabilities identifiants, supported_message_types limités à MessageType, timestamps timezone-aware, TTL/skew et limites de taille.
+- **Tests ajoutés :** round-trip, champs invalides/manquants/inconnus, versions, nonce, durée, taille, types et doublons.
+- **Exclusions :** aucune socket, TLS, X.509, registre, persistance nonce, ACL, réseau ou exécution d'opération.
+- **Validation :** code et tests ajoutés au dépôt GitHub ; tests non exécutés localement par MAIN-LEAD. Attendre le workflow CI sur la PR avant toute déclaration PASS.
+- **Prochaine action :** CI puis revue de code ; ne pas étendre au transport TLS sans nouvelle autorisation.
