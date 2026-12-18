@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
-import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -186,7 +185,7 @@ def test_role_retry_queue_survives_store_reopen(tmp_path):
         reopened.close()
 
 
-def test_role_retry_api_lists_queue_and_protects_processing(app):
+def test_role_retry_api_lists_queue_and_requires_orchestrator_token(app):
     server = create_http_server(app, host="127.0.0.1", port=0)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -201,13 +200,32 @@ def test_role_retry_api_lists_queue_and_protects_processing(app):
         assert payload["items"][0]["task_id"] == task.task_id
         assert "lease_token" not in payload["items"][0]
 
+        register = urllib.request.Request(
+            f"{base}/api/nodes",
+            data=json.dumps({"node_id": "retry-orchestrator", "roles": ["ORCHESTRATOR"]}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(register, timeout=5) as response:
+            token = json.loads(response.read())["token"]
+
         request = urllib.request.Request(
             f"{base}/api/role-retries/process",
             data=b'{"limit":1}',
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(request, timeout=5) as response:
+        with pytest.raises(Exception) as unauthorized:
+            urllib.request.urlopen(request, timeout=5)
+        assert getattr(unauthorized.value, "code", None) == 401
+
+        authorized = urllib.request.Request(
+            f"{base}/api/role-retries/process",
+            data=b'{"limit":1}',
+            headers={"Content-Type": "application/json", "X-Node-Token": token},
+            method="POST",
+        )
+        with urllib.request.urlopen(authorized, timeout=5) as response:
             processed = json.loads(response.read())
         assert response.status == 200
         assert processed["processed"] == 0  # backoff not yet elapsed
