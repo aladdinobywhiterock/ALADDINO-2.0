@@ -30,6 +30,7 @@
   - [ ] Mesurer les workloads ou documenter précisément les limites de mesure.
   - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT.
   - [x] Obtenir et consigner les décisions humaines Q-03 et Q-05 (DEC-0012/0013).
+  - [x] Consigner les décisions humaines complémentaires du 2026-12-18 (DEC-0014 à DEC-0021) ; voir `docs/00_BASELINE/DECISIONS.md`.
 - **Critères de sortie :** voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
 - **Limites d'autorisation :** cette tâche autorise l'audit et la documentation en staging/branche PR. Elle n'autorise aucune installation, ouverture de port, création de secret, migration, transaction, écriture sur les PC ou zone canonique, merge, déploiement ou diffusion externe.
 - **Preuves :** rapport Antigravity daté 2026-12-16T16:18:21Z dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md` ; validation indépendante et sorties brutes encore attendues.
@@ -43,10 +44,11 @@
 - **Motif :** les fichiers ROADMAP et CHANGELOG fournis apportent une définition produit substantielle ; ils restent explicitement PROPOSITION / NON APPROUVÉE. Il faut une revue et une approbation explicites du propriétaire sur les décisions produit encore ouvertes.
 - **Sortie attendue :** `docs/PRODUCT_BRIEF.md` ou décision explicite de considérer la roadmap comme brief maître, après validation.
 
-### [ ] OPS-001 — Corriger le contrat des agents IA
-- **Statut :** IN_PROGRESS_REVIEW (PR non fusionnée)
-- **Pull request :** [#2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2)
-- **Note :** changements présents sur branche dédiée, pas encore intégrés à `main`.
+### [x] OPS-001 — Corriger le contrat des agents IA
+- **Statut :** DONE / CLOSED (obsolète)
+- **Pull request historique :** [#2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2) — fermée comme obsolète le 2026-12-18, sans merge ; son apport utile est repris ici.
+- **Résultat :** seul apport utile identifié : correction de ponctuation dans `AGENTS.md` §3.7, intégrée par la présente branche. La branche historique est obsolète et son diff contient des suppressions artificielles dues à sa base ancienne.
+- **Preuve :** correction ciblée dans `AGENTS.md` sur `ai/PHASE0-001-record-human-decisions-2026-12-18`. La fermeture GitHub de la PR #2 n'est pas effectuée par cette mise à jour documentaire.
 
 ## Règle de séquencement
 

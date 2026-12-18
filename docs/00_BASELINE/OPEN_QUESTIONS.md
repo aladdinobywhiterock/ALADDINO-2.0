@@ -9,7 +9,7 @@
 | Q-03 | Topologie et nombre de nœuds (1 / 2 / 3 / autre) ? | DÉCIDÉE — option A | Un hôte avec séparation logique. B/C réévaluées uniquement si une infrastructure multi-hôtes existe et est inventoriée. Voir DEC-0012. |
 | Q-04 | Ou vit le Board ? | ouverte | isolation aveugle runtime OK (DEV-020) |
 | Q-05 | Fournisseur de secrets et cycle de vie | DÉCIDÉE — option A | Variables d'environnement, mécanisme actuel. Réévaluation en cas de multi-hôtes ou de secrets persistés. Aucun secret réel demandé. Voir DEC-0013. |
-| Q-06 | Fournisseurs RPC / API / Bubblemaps | ouverte | bloque Phase 5 reseau |
+| Q-06 | Fournisseurs RPC / API / Bubblemaps | ouverte | Sources envisagées uniquement en OFFLINE ONLY pendant Phase 0 ; ToS, licences, quotas et toute ingestion réelle restent à documenter avant autorisation. Voir DEC-0017. |
 | Q-07 | Calibration : methode + issues | partiellement adressee | `calibration.py` Brier/log loss (DEV-018) ; choix methodologique a trancher |
 | Q-08 | Qui peut emettre un GO, par quel canal | ouverte | implementation GO OK (DEV-024/025) ; gouvernance humaine a trancher |
 | Q-09 | RPO / RTO / disponibilite | ouverte | pas de backup/restore teste |
@@ -21,3 +21,14 @@
 ## Dossier de décision PHASE0-003
 
 Les options, critères de choix, contrats de sécurité et informations attendues de HUMAIN pour Q-03/Q-05 sont détaillés dans docs/DEV/PHASE0-003-Q03-Q05.md. Q-03 et Q-05 sont décidées le 2026-12-18 ; les autres questions restent ouvertes.
+
+
+## Décisions humaines complémentaires — 2026-12-18
+
+- Q-03 et Q-05 restent closes par DEC-0012 et DEC-0013 ; la décision de périmètre mono-hôte est précisée par DEC-0014 sans prétendre vérifier la topologie.
+- L'attribution canonique/legacy/hors périmètre et l'absence de staging attribué sont consignées en DEC-0015. Les constats de chemins et de présence de `.git` restent à vérifier par MAIN-AUDIT.
+- La séparation TEMP/TMP est décidée pour l'avenir (DEC-0016), mais aucun changement local n'est autorisé ; la redirection observée reste à reproduire.
+- Les sources externes restent OFFLINE ONLY en Phase 0 (DEC-0017) ; Q-06 reste ouverte pour les conditions contractuelles et toute ingestion réelle.
+- Les workloads synthétiques figés seulement sont autorisés (DEC-0018).
+- La validation du threat model est différée à la revue MAIN-AUDIT (DEC-0019).
+- Phase 1 reste bloquée jusqu'à clôture formelle de Phase 0 (DEC-0020). LINK/transport connecté reste sans GO (DEC-0021).
