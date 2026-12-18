@@ -551,5 +551,5 @@ Avant de céder la main, l'agent doit :
 - **Tests ajoutés :** tests/test_dev039_role_retry_queue.py : absence de rôle, idempotence, disponibilité ultérieure, backoff/épuisement, claim concurrent, récupération de lease, fencing, persistance après redémarrage et API ; test_persistence_migrations.py vérifie l'upgrade v4→v5.
 - **Garde-fous :** pas de fallback vers l'autre rôle ; pas de worker de fond ni retry automatique non supervisé ; traitement explicite d'une file bornée ; aucune opération shell/code arbitraire ; aucun merge main.
 - **Validation :** MAIN-LEAD a inspecté les sources GitHub mais n'a pas exécuté les tests Python localement. Résultats DSH et CI finale attendus.
-- **Intégration précédente :** PR #14 / DEV-038 fusionnée dans la branche DEV-037 au commit 96293eb ; PR #13 agrège désormais DEV-037/038 et reste ouverte. CI agrégée #50284637255 en cours au dernier contrôle.
+- **Intégration précédente :** PR #14 / DEV-038 fusionnée dans la branche DEV-037 au commit 96293eb ; PR #13 agrège désormais DEV-037/038 et reste ouverte. CI agrégée #50284637255 SUCCESS sur le HEAD 96293eb (pytest et contrôle des fichiers).
 - **Prochaine action :** transmettre à DSH pour exécution complète, revue du diff et corrections ; attendre CI, puis retargeter DEV-039 sur main après intégration de PR #13.
