@@ -31,7 +31,7 @@ Ne pas parcourir tout le dépôt ni relire l'historique complet par défaut. Él
 4. Faire des changements ciblés. Ne pas réécrire ou reformater des parties sans rapport.
 5. Exécuter les tests, vérifications statiques et contrôles pertinents. Ne jamais prétendre avoir exécuté une commande non exécutée.
 6. Vérifier le diff, les régressions possibles et l'absence de secrets, données personnelles ou fichiers générés inutiles.
-7. Si la tâche est validée, cocher ses critères et passer à `DONE). Sinon, laisser `IN_PROGRESS` ou `BLOCKED` et expliquer précisément ce qui manque.
+7. Si la tâche est validée, cocher ses critères et passer à `DONE`. Sinon, laisser `IN_PROGRESS` ou `BLOCKED` et expliquer précisément ce qui manque.
 8. Mettre à jour `PROJECT_STATE.md` et ajouter une entrée au journal de transmission dans `docs/AI_HANDOFF.md`.
 
 ## 4. Fin de tâche et transmission obligatoire
