@@ -535,3 +535,14 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Q-05 approuvée : option A, variables d'environnement, mécanisme existant conservé. Réévaluation en cas de multi-hôtes ou de secrets persistés.
 - Référence canonique : `docs/00_BASELINE/DECISIONS.md` (DEC-0012 et DEC-0013) ; Q-03/Q-05 sont closes dans `docs/00_BASELINE/OPEN_QUESTIONS.md`.
 - Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.
+
+
+## PHASE0-006 — ALADDINO LINK (mise à jour 2026-12-18)
+
+- **Statut :** IN_PROGRESS / SPECIFICATION PROPOSED ; PR #20 draft, non fusionnée.
+- **Branche :** `ai/PHASE0-006-link-secure-transport-spec`.
+- **Base canonique observée :** `main` = `347e95ebab83851cfb3a48e40a614bea8cf21124`.
+- **Livraison documentaire :** spécification LINK complétée à la suite de la revue technique : format SAN URI et instance identity, contrôle SAN custom après validation de chaîne TLS, révocation locale fail-closed, révision anti-rollback et revalidation périodique, fingerprint SHA-256 avec fenêtre de rotation, champs/migration additive du registre, mapping message_type→Action/Zone, paramètres testables, nonce persistant, schéma DLQ, stratégie certificats éphémères `cryptography`, séparation HTTP/LINK et tests négatifs.
+- **État des preuves :** fichiers et enums existants inspectés via GitHub. Pas d'exécution locale des tests par MAIN-LEAD ; CI non validée sur ce HEAD.
+- **Garde-fous :** aucune migration ni modification runtime ; aucun socket/port, certificat réel, secret réel, fallback HTTP/token ou déploiement. Q-03=A et Q-05=A autorisent le cadrage et les tests locaux simulés seulement.
+- **Prochaine action :** revue MAIN-AUDIT/HUMAIN des choix de sécurité PROPOSED. Aucun contrat TLS, test socket ou transport connecté ne démarre avant validation explicite.

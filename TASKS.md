@@ -648,3 +648,16 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Q-05 approuvée : option A, variables d'environnement, mécanisme existant conservé. Réévaluation en cas de multi-hôtes ou de secrets persistés.
 - Référence canonique : `docs/00_BASELINE/DECISIONS.md` (DEC-0012 et DEC-0013) ; Q-03/Q-05 sont closes dans `docs/00_BASELINE/OPEN_QUESTIONS.md`.
 - Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.
+
+
+## PHASE0-006 — Spécification transport sécurisé ALADDINO LINK
+
+- **Statut :** IN_PROGRESS — spécification PROPOSED, revue technique reçue, corrections documentaires en cours.
+- **Branche / PR :** `ai/PHASE0-006-link-secure-transport-spec` / [PR #20](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/20), draft, non fusionnée.
+- **Base :** `main` à `347e95ebab83851cfb3a48e40a614bea8cf21124`; HEAD initial `a706a6cf2b2cc43519b4a3d15341a33d88bed64b`.
+- **Livrable :** `docs/DEV/PHASE0-006-LINK-SECURE-TRANSPORT-SPEC.md`, complété par les contrats proposés SAN URI, révocation, fingerprint/rotation, migration du registre, ACL par type, paramètres, anti-replay, ACK/DLQ, certificats éphémères, coexistence HTTP et tests négatifs.
+- **Preuve :** revue technique du 2026-12-18 ; comparaison GitHub initiale : 1 commit en avance, 0 en retard, 1 seul fichier modifié. Les trois fichiers de handoff sont ajoutés dans cette mise à jour documentaire.
+- **Validation :** inspection GitHub des implémentations existantes `NodeRegistryStore`, `Action`, `Zone`, `MessageType`. Aucun test Python exécuté par MAIN-LEAD ; aucun PASS CI déclaré.
+- **Limites :** documentation uniquement. Aucun runtime, migration, test produit, socket, port, certificat ou secret réel créé. LINK reste désactivé ; aucun GO pour transport connecté.
+- **Dépendances avant contrats purs :** revue MAIN-AUDIT et validation HUMAIN des choix de sécurité PROPOSED.
+- **Prochaine action :** revue de la spécification amendée et validation du mapping ACL / paramètres ; ensuite seulement, éventuelle autorisation explicite de l'étape 1 (contrats purs HELLO/CAPABILITIES sans socket).
