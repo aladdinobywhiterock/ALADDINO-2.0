@@ -207,3 +207,8 @@ LINK est un transport distinct et ne remplace pas l'API HTTP locale `/api/*`. Au
 ### 12.12 État de décision
 
 Tous les choix de cette section restent **PROPOSED** jusqu'à revue MAIN-AUDIT et décision HUMAIN sur les éléments qui modifient la politique de sécurité (identité, révocation, mapping des actions, rotation et dépendances). Ils permettent de préparer les cas de test sur papier, pas de lancer l'étape TLS, de migrer le registre, d'ouvrir un socket ou d'activer LINK. La première tranche de code éventuellement autorisable reste limitée aux contrats purs HELLO/CAPABILITIES après validation explicite de cette spécification.
+
+
+### 12.12 Horodatages canoniques des contrats
+
+Tous les champs temporels des contrats HELLO et CAPABILITIES, notamment `issued_at` et `expires_at`, utilisent exclusivement le format UTC `YYYY-MM-DDTHH:MM:SSZ` (secondes entières, suffixe `Z`, aucun offset alternatif ni fraction de seconde). Les formes `+00:00`, offsets non nuls, séparateur espace, fractions et timestamps sans fuseau sont rejetés à l'entrée. Les contrats conservent et restituent exactement cette représentation dans `to_dict()`. Cette règle garantit qu'un même instant possède une représentation JSON unique avant toute canonicalisation, empreinte ou signature. Elle ne constitue pas à elle seule une signature ni une preuve d'authenticité.
