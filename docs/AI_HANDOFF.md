@@ -732,3 +732,10 @@ Avant de céder la main, l'agent doit :
 - **Validation :** aucun test execute ; document uniquement.
 - **Commit / PR :** branche $branch ; PR a ouvrir.
 - **Prochaine action :** endossement MAIN-AUDIT ; puis DEC-0019 et Q-06 par HUMAIN.
+
+### 2026-12-18 - PHASE0-001 - decisions humaines + protocole WL + annexes audits
+- **Agent :** HUMAIN (decisions) + assistant (redaction).
+- **Resume :** DEC-0019 APPROVED ; Q-06 FERMEE (DEC-0022) ; WL-001..005 mesures autorisees sur synthetiques figes (WORKLOADS_PROTOCOL.md) ; audits preliminaires secrets + bind serveur ajoutes en annexes du DRAFT MAIN-AUDIT.
+- **Validation :** document uniquement ; aucun test execute.
+- **Commit / PR :** branche $branch ; PR a ouvrir.
+- **Prochaine action :** endossement MAIN-AUDIT du DRAFT (annexes A et B incluses) ; DeepSeekHarness matrice signee.
