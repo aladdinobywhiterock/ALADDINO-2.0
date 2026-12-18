@@ -116,6 +116,7 @@ class OrchestratorEngine:
                 self.coordinator.select_and_reserve_task(task_id)
             except NoEligibleAgentError as exc:
                 queued = self.store.enqueue_role_retry(task_id, str(exc))
+                self.store.update_task(task_id, last_error=str(exc))
                 self.store.record_audit(
                     "ROLE_RETRY_ENQUEUED",
                     "ORCHESTRATOR",
