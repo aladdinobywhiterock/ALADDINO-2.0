@@ -55,4 +55,16 @@
 - [ ] **HELLO/CAPABILITIES / retry / DLQ** cote ALADDINO LINK.
 - [ ] **Journal d'audit append-only protege** : les journaux Git sont reecrits en cas de force push.
 - [ ] **Replay de tache au-dela de l'idempotence** : pas de verification `expires_at` systematique cote serveur.
-- [ ] **Routage role 1M/2M** : le serveur assigne au premier agent disponible, pas selon `owner`.
+- [ ] **Surfaces DEV-036 -> DEV-040** (revue 2026-12-18) :
+  - **Routage 1M/2M (DEV-036/039)** : routage effectif par `owner -> preferred_role` avec reservation atomique, 409 `ROLE_UNAVAILABLE` sans fallback, file de retry idempotente bornee (`role_retry_queue`, leases, max 5 tentatives). L'entree historique << premier agent disponible >> est obsolete.
+  - **File `role_retry_queue` (DEV-039)** : file persistee avec lease tokens ; claim atomique multi-workers ; surface d'abus = saturation par enqueue idempotent (borne par task_id unique).
+  - **Persistance formelle `FactCheck` / `RiskReview` (DEV-040)** : tables Board append-only, IDs uniques. Surface : pollution de l'historique formel par role `FACT-CHECKER` / `RISK OFFICER` mal authentifie (X-Node-Token requis, audit `BOARD_FACT_CHECK_CREATED` / `BOARD_RISK_REVIEW_CREATED`).
+  - **Console Operations/Audit (DEV-037)** : read-only, redaction serveur (`detail_json` expurge avant serialisation). Aucun endpoint mutatif ajoute.
+
+## Revue du threat model - 2026-12-18
+
+Revue documentaire PHASE0-001 (Mission C partielle) :
+- L'entree historique << Routage role 1M/2M : le serveur assigne au premier agent disponible, pas selon owner >> est obsolete depuis DEV-036 (routage par owner, reservation atomique, 409 ROLE_UNAVAILABLE sans fallback, renforce par DEV-039 retry borne et DEV-040 FactCheck/RiskReview persistes).
+- Les 8 menaces non couvertes restent non couvertes apres DEV-036 -> DEV-040.
+- 3 surfaces nouvelles identifiees et ajoutees : role_retry_queue, FactCheck/RiskReview persistes, Console Operations/Audit.
+- Aucun GO : DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT ; Phase 1 bloquee ; LINK non active.

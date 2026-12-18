@@ -717,3 +717,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche documentaire dédiée issue de `aaa90033deb79361c675874cb9ab7d6282528f47` ; PR de réconciliation à relire avant merge.
 - **Risques ou points d'attention :** les 478 tests et le status Git local n'ont pas été reproduits par MAIN-LEAD. PHASE0-001 reste IN_PROGRESS ; aucune preuve locale n'est requalifiée FACT_VERIFIED.
 - **Prochaine action :** HUMAIN transmet les rapports Antigravity et DeepSeekHarness, puis fait réaliser la revue indépendante MAIN-AUDIT. Aucun transport connecté, réseau réel ou déploiement.
+
+### 2026-12-18 - PHASE0-001 - revue documentaire du threat model
+- **Agent :** assistant (revue documentaire ; a endosser par MAIN-AUDIT).
+- **Resume :** THREAT_MODEL.md confronte aux 9 items du brief PHASE0-001 Mission C. Entree historique << routage 1M/2M >> obsolete depuis DEV-036 -> retiree. Surfaces DEV-036 -> DEV-040 ajoutees (role_retry_queue, FactCheck/RiskReview, Console Operations/Audit).
+- **Validation :** lecture seule, aucun test execute, aucun code modifie.
+- **Resultat :** document de reference ; DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT.
+- **Commit / PR :** branche $branch ; PR a ouvrir.
+- **Prochaine action :** revue MAIN-AUDIT signee + decision HUMAIN sur DEC-0019.
