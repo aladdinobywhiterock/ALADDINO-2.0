@@ -1,3 +1,16 @@
+# État courant — 2026-12-18 — décisions humaines / PHASE0-001
+
+- `main` vérifiée : `bdc5d6a46fd59105b7f463a9db9130e71ee7e748` (fusion PR #25).
+- Branche documentaire active : `ai/PHASE0-001-record-human-decisions-2026-12-18`, issue de ce HEAD.
+- Décisions humaines complémentaires DEC-0014 à DEC-0021 consignées dans `docs/00_BASELINE/DECISIONS.md`.
+- Q-03/Q-05 restent décidées par DEC-0012/0013 ; Q-06 reste ouverte pour les conditions contractuelles et toute ingestion réelle.
+- OPS-001 : correction de la coquille intégrée dans cette branche ; PR #2 historique toujours ouverte, fermeture GitHub non effectuée.
+- PHASE0-001 reste IN_PROGRESS : reproduction indépendante, rapport DeepSeekHarness, revue MAIN-AUDIT, inventaire permissions/zones/réseau, vérification des dépôts et revue du threat model restent attendus.
+- PHASE0-006 reste PROPOSED. Phase 1 reste bloquée jusqu'à clôture formelle de Phase 0.
+- Aucun test applicatif local exécuté par MAIN-LEAD ; aucun changement de `main`, aucun merge ni déploiement effectué.
+
+---
+
 # Mise à jour opérationnelle — 2026-12-18 — DEV-040
 
 - `main` observée à `f3d4f85ce358f39f0363bbb27ea524b7ba9d83d9` après intégration de DEV-037/038/039.
