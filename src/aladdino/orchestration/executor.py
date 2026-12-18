@@ -21,7 +21,7 @@ from aladdino.domain.models import (
     utc_now_iso,
 )
 from aladdino.storage.sqlite_store import SqliteStore
-from .coordinator import MainLeadCoordinator
+from .coordinator import MainLeadCoordinator, NoEligibleAgentError
 from .message_bus import MessageBus
 
 OperationHandler = Callable[[TaskRecord, AgentRecord], dict[str, Any]]
@@ -112,7 +112,22 @@ class OrchestratorEngine:
 
         if task.assigned_agent_id is None:
             # Atomic select + reserve (task TODO->IN_PROGRESS, agent AVAILABLE->BUSY).
-            self.coordinator.select_and_reserve_task(task_id)
+            try:
+                self.coordinator.select_and_reserve_task(task_id)
+            except NoEligibleAgentError as exc:
+                queued = self.store.enqueue_role_retry(task_id, str(exc))
+                self.store.record_audit(
+                    "ROLE_RETRY_ENQUEUED",
+                    "ORCHESTRATOR",
+                    {
+                        "retry_key": queued["retry_key"],
+                        "preferred_role": task.preferred_role.value if task.preferred_role else None,
+                        "status": queued["status"],
+                        "attempts": queued["attempts"],
+                    },
+                    target_id=task_id,
+                )
+                raise
             task = self.store.get_task(task_id)
             agent = self.store.get_agent(task.assigned_agent_id)  # type: ignore[arg-type]
             if agent is None:
@@ -254,6 +269,52 @@ class OrchestratorEngine:
             target_id=task_id,
         )
         return failed_task
+
+    def process_role_retries(self, limit: int = 10) -> dict[str, Any]:
+        """Process due ROLE_UNAVAILABLE retries once; retries remain bounded and auditable."""
+        claimed = self.store.claim_due_role_retries(limit=limit)
+        items: list[dict[str, Any]] = []
+        for queued in claimed:
+            task_id = str(queued["task_id"])
+            try:
+                result = self.execute_task(task_id)
+            except NoEligibleAgentError as exc:
+                updated = self.store.finish_role_retry(task_id, error=str(exc))
+                outcome = "RESCHEDULED" if updated["status"] == "PENDING" else updated["status"]
+            except Exception as exc:
+                updated = self.store.finish_role_retry(
+                    task_id, error=f"{type(exc).__name__}: {exc}", terminal=True,
+                )
+                outcome = updated["status"]
+            else:
+                succeeded = result.status == TaskStatus.DONE
+                updated = self.store.finish_role_retry(
+                    task_id,
+                    succeeded=succeeded,
+                    terminal=not succeeded,
+                    error=None if succeeded else (result.last_error or "Tâche non terminée"),
+                )
+                outcome = updated["status"]
+            self.store.record_audit(
+                "ROLE_RETRY_PROCESSED",
+                "ORCHESTRATOR",
+                {
+                    "retry_key": queued["retry_key"],
+                    "attempt": updated["attempts"],
+                    "status": updated["status"],
+                    "outcome": outcome,
+                },
+                target_id=task_id,
+            )
+            items.append({
+                "task_id": task_id,
+                "retry_key": updated["retry_key"],
+                "status": updated["status"],
+                "attempts": updated["attempts"],
+                "next_attempt_at": updated["next_attempt_at"],
+                "outcome": outcome,
+            })
+        return {"processed": len(items), "items": items}
 
     def _run_in_process(
         self, handler: OperationHandler, task: TaskRecord, agent: AgentRecord
