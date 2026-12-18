@@ -47,3 +47,356 @@
 - Pas de changement canonique, merge, déploiement ou action financière sans GO humain spécifique et valide.
 - Les validations locales rapportées par DSH doivent être distinguées des validations CI GitHub indépendantes.
 - Toute phase est livrée sur branche dédiée et PR ; aucune fusion automatique.
+
+
+---
+
+## Archive historique
+
+Le contenu ci-dessous est conservé comme trace historique. Les états qu'il décrit sont antérieurs au résumé courant ci-dessus et ne doivent pas être utilisés comme état Git actuel.
+
+# ALADDINO 2.0 — État du projet
+
+> Résumé de reprise inter-IA. La roadmap maître et le registre des tâches restent les références détaillées.
+
+## État vérifié au 2026-12-16
+
+- **Dépôt :** `aladdinobywhiterock/ALADDINO-2.0`
+- **Branche par défaut :** `main`
+- **Branche de travail actuelle :** `ai/PHASE0-001-baseline-audit`
+- **HEAD main observé avant ce lot :** `a7b52078b842d55677f560836d28ee64f699b19e`
+- **PR #2 :** ouverte, non fusionnée.
+- **Code applicatif sur main :** aucun code ou manifeste applicatif repéré dans l'arborescence inspectée.
+- **Stack :** non déterminée.
+- **Roadmap :** v2.0.0 fournie par le propriétaire ; statut PROPOSITION / NON APPROUVÉE.
+- **Changelog :** v2.0.0 fourni par le propriétaire ; statut PROPOSITION / NON APPROUVÉE.
+
+## Reprise
+
+- **Tâche active :** `PHASE0-001` — audit de baseline et collecte des preuves locales.
+- **Dernier apport :** rapport Antigravity sur un poste Windows 11 ; voir `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md`.
+- **Prochaine action :** vérification indépendante des constats locaux, clarification de la topologie, revue MAIN-AUDIT et décisions humaines.
+- **Phase actuelle :** Phase 0, IN_PROGRESS.
+- **Phase 1 :** BLOCKED jusqu'à validation des critères de sortie Phase 0.
+- **Tests :** aucun test applicatif exécuté ; aucun code applicatif présent dans l'arborescence main inspectée.
+- **Risques :** un seul poste observé ; Antigravity et DeepSeek Harness partagent hôte/session ; 1,4 GB de RAM libre au relevé (instantané) ; topologie, isolation, réseau, permissions et sources de données restent incomplets.
+- **GitHub :** protections de main non vérifiées (lecture API refusée à l'intégration). Ne pas prétendre que main est protégée.
+
+## Fichiers de référence
+
+1. `ROADMAP_ALADDINO_2.0.md` — roadmap maître (proposition).
+2. `CHANGELOG_ALADDINO_2.0.md` — historique des modifications de conception.
+3. `AGENTS.md` — contrat de travail multi-IA.
+4. `TASKS.md` — registre canonique.
+5. `docs/00_BASELINE/` — livrables Phase 0, dont `LOCAL_COLLECTION_TASK.md` pour DeepSeekHarness / Antigravity.
+6. `docs/AI_HANDOFF.md` — journal append-only.
+
+## Limites d'autorisation
+
+Le travail actuellement engagé porte sur audit, documentation et préparation de PR. Aucune installation, migration, modification des PC, ouverture réseau, création de secret, transaction, merge ou mise en production n'est autorisée par défaut. Toute opération réservée exige un GO humain spécifique et conforme à la roadmap.
+
+## Mise à jour de coordination — 2026-12-16
+
+- Le rapport Antigravity reste une **collecte rapportée** : les sorties brutes ne sont pas jointes et la reproduction indépendante n'est pas terminée.
+- Le PC Windows décrit est un **poste observé**, pas encore un PC-A officiellement désigné.
+- Les rôles PC-A / PC-B / PC-C, l'existence d'autres machines, le réseau inter-nœuds et la séparation staging/canonique restent UNKNOWN.
+- PR #3 reste une proposition de documentation ouverte ; PR #2 reste ouverte ; aucune fusion ni modification de `main` n'est autorisée par cette mise à jour.
+- **Action suivante unique :** exécuter la fiche `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md` en lecture seule, puis faire relire les preuves par MAIN-AUDIT.
+
+
+## Mise à jour — rapport de reproduction Antigravity PHASE0-002
+
+- Rapport reçu et archivé : `docs/00_BASELINE/PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md`.
+- La seconde collecte reproduit les principales caractéristiques du poste et ajoute les routes IPv4, les adaptateurs virtuels et les limites de mesure VRAM/RAM.
+- La RAM disponible a varié de 1,4 GiB à 4,7 GiB entre deux instants ; ce n'est pas une mesure de capacité soutenue.
+- Qualification : FACT_VERIFIED par Antigravity pour les observations commandées ; pas encore de revue MAIN-AUDIT.
+- DeepSeekHarness n'a pas encore livré sa contre-vérification ; MAIN-AUDIT n'a pas encore rendu sa revue.
+- Le poste Windows n'est toujours pas désigné PC-A ; PC-B/PC-C, isolation, règles firewall et rôles des dossiers frères restent UNKNOWN.
+- **Prochaine action unique :** obtenir la contre-vérification DeepSeekHarness puis la revue MAIN-AUDIT, sans benchmark ni modification locale.
+- PHASE0-001 : IN_PROGRESS ; Phase 1 : BLOCKED ; PR #3 : ouverte et non fusionnée.
+
+## Développement contrôlé — PHASE-DEV-001 (2026-12-16)
+
+- **Branche de travail :** `ai/PHASE-DEV-001-foundation` (issue de `ai/PHASE0-001-baseline-audit` ; `main` intact).
+- **Stack retenue sur la base de l'existant inspecté :** Python `3.12.10` (`requires-python >= 3.10`), cœur bibliothèque standard + `pytest 9.1.1` (voir `docs/DEV/COMPONENT_INVENTORY.md` et `docs/DEV/ARCHITECTURE.md`).
+- **Dernière tâche dev terminée :** `PHASE-DEV-004` — Interface utilisateur ALADDINO 2.0 (API HTTP locale `127.0.0.1` + console web 8 écrans + confirmations humaines).
+- **Branche courante :** `ai/PHASE-DEV-004-web-ui` (chaîne séquentielle `PHASE-DEV-001` → `002` → `003` → `004`).
+- **Tests :** `python -m pytest -v tests` → `20 passed in 2.92s`.
+- **Prochaine tâche unique recommandée :** revue humaine, octroi des droits de push GitHub (le compte `Vronnie1990` a reçu `403` sur `aladdinobywhiterock/ALADDINO-2.0.git`) puis création/revue des PR séquentielles.
+- **Gouvernance :** `PHASE0-001` et `AUDIT-001` restent ouverts ; aucune fusion effectuée sur `main`.
+
+## Mise à jour PHASE-DEV-006 — 79049c7
+
+- **Branche courante :** ai/PHASE-DEV-005-task-runtime
+- **Dernier commit code/tests :** 79049c7
+- **Dernière tâche dev :** PHASE-DEV-006 — fiabilisation de l'exécution et synchronisation documentaire.
+- **Tests :** python -m pytest -v tests → 23 passed in 2.62s.
+- **Correction documentaire :** les mentions historiques de i/PHASE-DEV-004-web-ui et de 20 passed décrivent un état antérieur. L'état courant est celui de cette mise à jour ; les preuves historiques sont conservées.
+- **Gouvernance :** main intacte ; aucune PR fusionnée ; PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED.
+## Complément PHASE-DEV-006 — 961f211
+
+- **HEAD :** `961f211` sur `ai/PHASE-DEV-005-task-runtime` (poussé).
+- **Tests :** `python -m pytest -v tests` → `23 passed in 2.62s`.
+- **Note historique :** les sections PHASE-DEV-006 datées de `f7f3c57` référençaient `79049c7` et un compte de tests antérieur ; ce complément les corrige sans supprimer les preuves.
+## Mise à jour PHASE-DEV-007 — ca68c01
+
+- **Branche courante :** `ai/PHASE-DEV-005-task-runtime`
+- **HEAD poussé :** `ca68c01` (origin : `origin/ai/PHASE-DEV-005-task-runtime`)
+- **Dernière tâche dev :** PHASE-DEV-007 — annulation coopérative des handlers & décision documentée sur l'isolation processus.
+- **Commits de la phase :** `35631af` (registry), `2c01869` (server.py), `ca68c01` (tests + doc).
+- **Tests :** `python -m pytest -v tests` → `27 passed in 2.55s` (résultat rapporté ; aucune nouvelle exécution lors de cette synchro documentaire).
+- **Livrables :**
+  - `docs/DEV/PHASE-DEV-007.md` — brief.
+  - `docs/DEV/EXECUTOR_ISOLATION.md` — décision thread / process / subprocess, limites résiduelles.
+  - `tests/test_dev007_cooperative_cancel.py` — 4 tests coopératifs.
+- **Limites connues (documentées, non corrigées dans DEV-007) :**
+  - Thread non tuable : handler non coopératif survit au timeout ; agent `ERROR` + tâche `BLOCKED`.
+  - `urllib` ne consulte pas l'événement en cours de connexion.
+  - Isolation processus : **différée**, PoC non livré ; voir `EXECUTOR_ISOLATION.md` pour le déclencheur de révision.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 ouverte, non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Prochaine action recommandée :** revue humaine de `ffd4375..ca68c01`, puis décision sur PHASE-DEV-008 (isolation processus) et sur la reprise des agents `ERROR`.
+## Complément PHASE-DEV-007 — 450ac64 (clôture documentaire)
+
+- **HEAD poussé :** `450ac64` sur `origin/ai/PHASE-DEV-005-task-runtime` (précédent : `ca68c01`).
+- **Clôture documentaire DEV-007 :** `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md` synchronisés — DEV-007 marquée DONE, DEV-008 conditionnel TODO non planifié.
+- **Commits code/tests DEV-007 :** `35631af`, `2c01869`, `ca68c01`. **Commit documentaire seul :** `450ac64`.
+- **Tests :** `27 passed in 2.55s` — résultat rapporté de `ca68c01` (aucune nouvelle exécution lors de la synchro documentaire).
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 ouverte, non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Limites :** inchangées — thread Python non tuable, `urllib` ne consulte pas l'événement en cours de connexion, isolation processus différée (PHASE-DEV-008 TODO conditionnel).
+## Mise à jour PR-004 review — 07c1156
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commit code/tests :** `07c1156` — `fix(pr-004): strict approval semantics, boolean decide validation, SQLite RLock`.
+- **Fichiers modifiés :** `src/aladdino/api/server.py`, `src/aladdino/storage/sqlite_store.py`, `tests/test_pr004_review_fixes.py` (+271/−5).
+- **Tests rapportés :** `python -m pytest -v tests` → `40 passed in 9.20s` (exécuté avant ce commit doc).
+- **Sémantique approbation :** `requires_human_approval = server_required OR client_requested`. `echo_analysis` + client `true` → gate actif. `sensitive_proposal` + client `false` → gate maintenu.
+- **Validation décision :** `approved` booléen JSON strict (`isinstance(..., bool)`). Non-booléen → `400`, aucun état modifié. `notice` renvoyé à chaque décision valide : `decided_by` non authentifié.
+- **Concurrence SQLite :** `threading.RLock` + `@_synchronized` sur 23 méthodes de `SqliteStore`. `check_same_thread=False` conservé mais n'est plus la seule garantie invoquée.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Limites résiduelles :** `decided_by` déclaratif, `RLock` intra-processus uniquement, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel).
+- **Prochaine action recommandée :** revue humaine du diff `a16a748..07c1156`, puis décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.
+## Mise à jour PR-004 — atomicité décision — 539a639
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commit code/tests :** `539a639` — décision d'approbation atomique (`PENDING → decided`), `409` sur décision concurrente ou déjà traitée.
+- **Fichiers modifiés :** `src/aladdino/orchestration/coordinator.py`, `src/aladdino/storage/sqlite_store.py`, `tests/test_pr004_review_fixes.py` (+121/−8).
+- **Tests rapportés :** `python -m pytest -v tests` → `41 passed in 9.24s` (exécuté avant ce commit doc).
+- **Comportement concurrent :** sur 6 requêtes simultanées `/api/approvals/{id}/decide`, exactement 1 gagne (`200`), 5 reçoivent `409`. Décision persistée et audit `HUMAN_APPROVAL_DECIDED` correspondent au seul gagnant.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée ; PHASE0-001 IN_PROGRESS ; Phase 1 BLOCKED.
+- **Limites résiduelles :** `decided_by` déclaratif, `RLock` intra-processus, thread Python non tuable, isolation processus différée (PHASE-DEV-008 TODO conditionnel), pas de job pytest en CI GitHub — le résultat reste rapporté, pas validé CI.
+- **Prochaine action recommandée :** revue humaine de `4fa94b0..539a639`, puis décision sur PHASE-DEV-008 et sur la fusion éventuelle de PR #4.
+## Mise à jour CI pytest — workflow élargi
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime`.
+- **Changement :** `.github/workflows/ai-handoff-check.yml` gagne un second job `tests` (checkout, Python 3.12, pip install pytest, `python -m pytest -v tests`).
+- **Effet :** au prochain `synchronize`/`reopened` sur PR #4, les 41 tests (rapportés) seront exécutés par la CI GitHub, ce qui fournira une validation indépendante.
+- **Gouvernance :** `main` intacte ; PR #4 non fusionnée.
+## Mise à jour PHASE-DEV-008 — PoC isolation processus
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Flag :** `OrchestratorEngine(..., isolation="process")`, défaut `"thread"` inchangé.
+- **Fichiers modifiés :** `src/aladdino/orchestration/executor.py`, `tests/test_dev008_process_isolation.py`, `docs/DEV/EXECUTOR_ISOLATION.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Tests rapportés :** `python -m pytest -v tests` → `44 passed` (41 + 3 nouveaux DEV-008).
+- **Comportement :** sur timeout en mode `process`, le worker est `terminate()` → la main est rendue en ~1–2 s (vs 30 s de sleep dans le test).
+- **Limites :** pas de propagation de l'événement coopératif au sous-processus, pas de pool réutilisable, mêmes droits OS, handlers `server.py` restent des closures (inutilisables en process sans refactor).
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PHASE-DEV-008 — durcissement PoC (revue)
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Corrections revue :** (1) API publique `multiprocessing.Process` + `mp.Queue` (fin du `pool._processes` privé) ; (2) rejet amont des lambdas **et** closures via `__qualname__` + vérification d'importabilité ; (3) test de délai resserré à `< 5s` ; nouveau test `test_process_isolation_rejects_closure`.
+- **Résultat rapporté :** `python -m pytest -v tests` → `45 passed`.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PHASE-DEV-008 — corrections IPC (revue)
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Corrections :** (1) IPC drain-before-join (débloque payloads > pipe buffer) ; (2) try/except spawn + garde-fou exécuteur → FAILED/BLOCKED/AVAILABLE sans résidu ; (3) identité du handler vérifiée (`is not handler` → refus) ; (4) doc `EXECUTOR_ISOLATION.md` réécrite sans mentions ProcessPoolExecutor / `pool._processes`.
+- **Tests ajoutés :** large payload (2 MB), startup failure, identity mismatch.
+- **Résultat rapporté (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PHASE-DEV-008 — finitions post-CI
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée (67 fichiers).
+- **Finitions :** fermeture explicite de la `multiprocessing.Queue` (`cancel_join_thread` + `close` dans un `finally`) sur tous les chemins (succès, timeout, échec spawn) ; docstring tests corrigée (plus de mention `ProcessPoolExecutor`).
+- **Résultat réellement obtenu (exécuté avant ce commit doc) :** `python -m pytest -v tests` → 48 passed in 10.08s
+- **CI GitHub :** run n°26 — 2 jobs SUCCESS.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PR-004 review globale — P1/P2
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commits :** `1f08557` (réservation atomique + MessageBus timeout), `9c0d4db` (SSRF guard + API security + contrats adaptateurs).
+- **Réservation atomique :** `SqliteStore.try_reserve_task` (UPDATE conditionnel en une transaction SQLite, rollback si agent BUSY). `OrchestratorEngine` refuse `IN_PROGRESS` et utilise ce point unique.
+- **MessageBus :** handler dans thread worker, `join(timeout_seconds)` ; parent seul écrit l'état → un handler tardif ne peut pas écraser `TIMED_OUT`.
+- **SSRF :** `endpoint_validator.validate_endpoint` + `_NoRedirectHandler`. Loopback uniquement pour Ollama/DeepSeek Harness. Redirections HTTP refusées.
+- **API security :** `_check_origin()` (CSRF), `Content-Type: application/json` requis, validation `endpoint` sur `POST /api/models`.
+- **Contrats adaptateurs :** `supports_cancellation=False` pour les adaptateurs HTTP ; `structured_schema` transmis aux fournisseurs qui le supportent.
+- **Validation réelle (ce commit doc) :** `python -m pytest -v tests` → 73 passed in 15.30s
+- **Doc cleanup :** corrigé les variables PowerShell non résolues dans les entrées historiques, les concaténations de résumé et les préfixes tronqués (chemins, noms de branche). Preuves historiques conservées.
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PR-004 review post-CI — `42e6c64`
+
+- **Branche :** `ai/PHASE-DEV-005-task-runtime` — PR #4 ouverte, non fusionnée.
+- **Commit code/tests :** `42e6c64` (poussé).
+- **Corrections :** (1) politique réseau stricte — loopback conditionnel, RFC1918/link-local/multicast/reserved/metadata toujours refusés ; (2) DNS rebinding — `_do_pinned_request` connecte l'IP validée directement via `http.client` (Host + SNI préservés), adaptateurs épinglent ; (3) MessageBus borné — `Semaphore(max_handler_concurrency=8)`, refus explicite si saturation ; (4) test DNS patché `api.example.invalid` → 93.184.216.34.
+- **Validation réelle :** `python -m pytest -v tests` → 87 passed in 19.88s (avant ce commit doc).
+- **Gouvernance :** `main` intacte (`a7b5207`) ; PR #4 non fusionnée.
+## Mise à jour PR-004 — régression IPv6 loopback corrigée — f7ebbdd
+
+- **Branche :** ``ai/PHASE-DEV-005-task-runtime`` — PR #4 ouverte, non fusionnée.
+- **HEAD :** ``f7ebbdd`` (précédent : ``0bc4036``, avant : ``0364425``).
+- **Chronologie :** ``0bc4036`` a ajouté 3 tests IPv6 mais sans corriger ``_is_ip_blocked`` → CI #33 rouge (87 passed, 1 failed). ``f7ebbdd`` réordonne ``ip.is_loopback`` avant ``ip.is_reserved`` → les 3 tests passent.
+- **Validation locale (avant ce commit doc) :** ``python -m pytest -v tests`` → **91 passed in 19.85s**.
+- **Validation CI GitHub :** run **#35** sur ``f7ebbdd`` — 2 jobs SUCCESS (``Run pytest suite`` + ``Verify task handoff files``). Validation indépendante obtenue.
+- **Gouvernance :** ``main`` intacte (``a7b5207``) ; PR #4 non fusionnée.
+## PHASE-DEV-009 — Mise à jour 2026-12-17
+
+- **Branche courante :** `ai/PHASE-DEV-009-http-cancel` (PR #5, non fusionnée).
+- **HEAD :** `f383af4` (précédent : `1c0ab24`, base : `574636f` sur `main`).
+- **Changements :** `http_transport.py` (polling socket 200 ms + fallback `resp.read()`), `ollama_adapter.py` + `providers.py` (propagation `cancel_event`), `tests/test_dev009_http_cancellable.py` (3 nouveaux tests), `docs/DEV/PHASE-DEV-009.md`.
+- **Validation locale :** `python -m pytest -q tests` → **94 passed**.
+- **Gouvernance :** `main` intacte (`574636f`).
+- **Prochaine action recommandée :** valider la CI de PR #5, puis PHASE-DEV-010 (refactor closures handlers pour `isolation="process"`).
+
+## PHASE-DEV-010 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-009-http-cancel`.
+- **Changements :** nouveau `src/aladdino/orchestration/builtin_handlers.py` (echo + sensitive en top-level) ; `server.py` utilise les imports ; 3 nouveaux tests process isolation.
+- **Validation locale :** `python -m pytest -q tests` → **97 passed**.
+- **Prochaine action recommandée :** vérifier CI PR #5, puis décision humaine sur PHASE-DEV-011 (`model_invoke` en process isolation).
+
+## PHASE-DEV-011 — Mise à jour 2026-12-17
+
+- **Branche courante :** `ai/PHASE-DEV-011-model-invoke-process`.
+- **Base :** `main` @ `d4a23a8` (merge PR #5).
+- **Changements :** `registry.py` (`build_registry_from_configs`), `builtin_handlers.py` (`model_invoke_handler` top-level), `tests/test_dev011_process_model_invoke.py` (5 tests), `docs/DEV/PHASE-DEV-011.md`.
+- **Validation locale :** `python -m pytest -q tests` → **102 passed**.
+- **Gouvernance :** `main` intacte (`d4a23a8`).
+- **Prochaine action recommandée :** valider la CI de la PR DEV-011, puis décision humaine.
+
+## PHASE-DEV-012 — Mise à jour 2026-12-17
+
+- **Branche courante :** `ai/PHASE-DEV-012-server-process-wiring`.
+- **Base :** `main` @ `4d4a4ff`.
+- **Changements :** `server.py` (isolation param + `_prepare_task_payload` + enregistrement conditionnel), `tests/test_dev012_server_process_wiring.py` (6 tests), `docs/DEV/PHASE-DEV-012.md`.
+- **Validation locale :** `python -m pytest -q tests` → **108 passed**.
+
+## PHASE-DEV-013 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-013-unpinned-http-cancel`.
+- **Changements :** `http_transport.py` (`_do_unpinned_request_polling` + branchement), `tests/test_dev013_unpinned_http_cancel.py` (4 tests), `docs/DEV/PHASE-DEV-013.md`.
+- **Validation locale :** `python -m pytest -q tests` → **112 passed**.
+
+## PHASE-DEV-014 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-014-executions-observability`.
+- **Changements :** `sqlite_store.py` (`list_executions`), `server.py` (`/api/executions`), 4 tests, doc.
+- **Validation locale :** `python -m pytest -q tests` → **116 passed**.
+
+## PHASE-DEV-015 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-015-approval-identity`.
+- **Changements :** `server.py` (token env + identité serveur sur `/api/approvals/<id>/decide`), `tests/test_dev015_approval_identity.py` (5 tests), `docs/DEV/PHASE-DEV-015.md`.
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+
+## PHASE-DEV-016 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-016-dashboard-v1-style`.
+- **Changements :** `ui/static/index.html`, `ui/static/styles.css`, assets (logo/favicon/fonts), handoff.
+- **Validation locale :** `python -m pytest -q tests` → **121 passed**.
+
+## PHASE-DEV-017 — Mise à jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-017-static-assets-mime`.
+- **Changements :** `src/aladdino/api/server.py` (`ALLOWED_STATIC_EXT` + `MIME_TYPES`), `tests/test_dev017_static_assets.py` (4 tests), handoff.
+- **Validation locale :** `python -m pytest -q tests` → **125 passed**.
+
+## PHASE-DEV-018 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-018-board-domain`.
+- **Changements :** `src/aladdino/domain/board.py`, `disagreement.py`, `calibration.py`, `tests/test_dev018_board_domain.py` (17 tests), `docs/DEV/PHASE-DEV-018.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **142 passed**.
+
+## PHASE-DEV-019 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-019-aggregation-api`.
+- **Changements :** `storage/board_store.py`, `orchestration/board_aggregation.py`, `api/server.py`, `tests/test_dev019_board_api.py`, `docs/DEV/PHASE-DEV-019.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **151 passed**.
+## PHASE-DEV-020 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-020-blind-chair`.
+- **Changements :** `orchestration/board_runtime.py`, `orchestration/chair.py`, `storage/board_store.py`, `api/server.py`, `tests/test_dev020_blind_chair.py`, `docs/DEV/PHASE-DEV-020.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **167 passed**.
+## PHASE-DEV-021 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-021-ingestion`.
+- **Changements :** `ingestion/snapshot.py`, `polymarket.py`, `polygon.py`, `quality.py`, `tests/test_dev021_ingestion.py`, `docs/DEV/PHASE-DEV-021.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **189 passed**.
+## PHASE-DEV-022 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-022-aladdino-link`.
+- **Changements :** `protocol/canonical.py`, `message_types.py`, `envelope.py`, `idempotency.py`, `state_machine.py`, `tests/test_dev022_aladdino_link.py`, `docs/DEV/PHASE-DEV-022.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **221 passed**.
+## PHASE-DEV-023 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-023-quant-engines`.
+- **Changements :** `engines/scoring.py`, `portfolio.py`, `backtest.py`, `tests/test_dev023_engines.py`, `docs/DEV/PHASE-DEV-023.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **250 passed**.
+## PHASE-DEV-024 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-024-go-allowlist`.
+- **Changements :** `governance/go_approval.py`, `allowlist.py`, `tests/test_dev024_go_allowlist.py`, `docs/DEV/PHASE-DEV-024.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **283 passed**.
+## PHASE-DEV-025 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-025-go-api`.
+- **Changements :** `api/server.py` (4 endpoints governance), `tests/test_dev025_go_api.py` (14 tests), `docs/DEV/PHASE-DEV-025.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-026 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-026-ui-board-go`.
+- **Changements :** `ui/static/index.html`, `ui/static/app.js`, `docs/DEV/PHASE-DEV-026.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-027 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-027-board-seed-forms`.
+- **Changements :** `api/server.py` (seed board), `ui/static/index.html` + `app.js` (formulaires opinion + GO), `docs/DEV/PHASE-DEV-027.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-028 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-028-baseline`.
+- **Changements :** `docs/00_BASELINE/` (10 fichiers), `docs/DEV/PHASE-DEV-028.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **297 passed**.
+## PHASE-DEV-029 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-029-identity`.
+- **Changements :** `governance/node_registry.py`, `access_matrix.py`, `identity.py`, `tests/test_dev029_identity.py`, `docs/DEV/PHASE-DEV-029.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **339 passed**.
+## PHASE-DEV-030 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-030-nodes-api`.
+- **Changements :** `api/server.py` (endpoints /api/nodes), `tests/test_dev030_nodes_api.py` (18 tests), `docs/DEV/PHASE-DEV-030.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **357 passed**.
+## PHASE-DEV-031 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-031-auth-middleware`.
+- **Changements :** `api/server.py` (middleware X-Node-Token), `tests/test_dev031_auth_middleware.py` (15 tests), `docs/DEV/PHASE-DEV-031.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
+## PHASE-DEV-032 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-032-ui-nodes-token`.
+- **Changements :** `ui/static/index.html` (onglet Noeuds), `ui/static/app.js` (X-Node-Token global), `docs/DEV/PHASE-DEV-032.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **372 passed**.
+## PHASE-DEV-033 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-033-real-operations`.
+- **Changements :** `orchestration/sandbox.py`, `audit_journal.py`, `operations.py`, `api/server.py`, `tests/test_dev033_operations.py`, `tests/test_dev025_go_api.py`, `docs/DEV/PHASE-DEV-033.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **388 passed**.
+## PHASE-DEV-034 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-034-adapters-tickets`.
+- **Changements :** `adapters/tickets.py`, `node_client.py`, `ticket_dispatcher.py`, `tests/test_dev034_adapters_tickets.py`, `docs/DEV/PHASE-DEV-034.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
+## PHASE-DEV-035 — Mise a jour 2026-12-17
+
+- **Branche :** `ai/PHASE-DEV-035-baseline-refresh`.
+- **Changements :** `docs/00_BASELINE/` (ROADMAP_COVERAGE nouveau, 6 fichiers mis a jour), `docs/DEV/PHASE-DEV-035.md`.
+- **Validation locale :** `python -m pytest -q tests` -> **404 passed**.
