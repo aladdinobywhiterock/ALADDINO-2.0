@@ -541,4 +541,4 @@ Avant de céder la main, l'agent doit :
 - **Validation :** aucun test local exécuté par MAIN-LEAD ; tests DEV-038 ajoutés, CI en attente.
 - **Limites / risques :** les challenges Red Team sont persistés ; les claims/preuves et facteurs de risque sont portés par les opinions. Les objets FactCheck/RiskReview formels ne sont pas encore persistés ; la UI le signale explicitement et ne les invente pas.
 - **Garde-fous :** aucun endpoint mutatif ajouté, aucun changement main, aucun merge, aucun déploiement.
-- **Prochaine action :** ouvrir une PR empilée vers la branche DEV-037, exécuter la CI, corriger les régressions et attendre l'intégration humaine de DEV-037 avant tout merge de DEV-038.
+- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037. Run CI #51 en cours à l'ouverture.\n- **Prochaine action :** vérifier la CI, corriger les régressions et attendre l'intégration humaine de DEV-037 avant tout merge de DEV-038.
