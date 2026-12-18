@@ -506,23 +506,24 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 
 ## PHASE-DEV-037 — Console Operations & Audit (TODO / cadrage prêt)
 
-- **Statut :** IN_PROGRESS — brief préparé par MAIN-LEAD ; implémentation locale non commencée.
+- **Statut :** IN_PROGRESS — implémentation réalisée directement sur GitHub ; CI et revue finale en attente.
 - **Branche :** `ai/PHASE-DEV-037-operations-audit-ui`, créée depuis le merge commit DEV-036 `f658e160fe91e9c6082929672c1daf07274c6afe`.
 - **Constat vérifié :** UI existante dans `src/aladdino/ui/static/index.html` et `app.js` ; vues dashboard/agents/tasks/executions/messages/models/errors/approvals/board/go/nodes. Endpoint `GET /api/audit` existe et le journal `AuditJournal` SQLite expose actuellement `list(limit=200)`. Les événements d'audit sont déjà partiellement visibles via la vue Messages, mais sans console dédiée.
 - **Objectif :** une console opérationnelle et d'audit dédiée, en lecture seule, qui aide HUMAIN/MAIN-LEAD à comprendre l'état et les décisions sans créer de nouvelles capacités d'exécution.
 - **Point d'entrée :** `docs/DEV/PHASE-DEV-037.md`.
 - **Critères d'acceptation :**
-  - [ ] Vue Operations dédiée : synthèse santé, agents, tâches, exécutions, erreurs, validations en attente, opérations enregistrées ; aucune action sensible ajoutée.
-  - [ ] Vue Audit dédiée alimentée par `GET /api/audit`, avec filtre temporel/opération/résultat/role/target si supporté proprement, pagination bornée et détail d'événement.
-  - [ ] Les données sont affichées comme données non fiables ; rendu texte via `textContent` / DOM safe, aucun HTML arbitraire depuis le journal.
-  - [ ] Les détails `detail_json` sont décodés côté serveur ou client de façon sûre ; aucune fuite de token, secret, credential ou contenu sensible. Prévoir une expurgation serveur si nécessaire.
-  - [ ] Limite de requête stricte (par défaut <=100), validation des paramètres, tri stable et pagination sans coût non borné.
-  - [ ] Accessibilité clavier, états loading/empty/error, responsive et cohérence visuelle avec la console existante.
-  - [ ] CSP existante conservée ; pas de CDN, script tiers, nouvelle exposition réseau ou stockage de token supplémentaire.
-  - [ ] Les liens vers tâches/exécutions/approbations sont uniquement consultatifs et ne contournent pas les contrôles d'accès.
-  - [ ] Tests API, tests UI statiques/JS adaptés au projet, cas de pagination/filtrage, injection XSS, données malformées, token absent/invalide et non-régression.
-  - [ ] Suite complète exécutée localement ; résultat exact reporté ; CI PR verte sur le HEAD final.
-  - [ ] `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `ROADMAP_COVERAGE.md` synchronisés.
+  - [x] Vue Operations dédiée : synthèse santé, agents, tâches, exécutions, erreurs, validations en attente, opérations enregistrées ; aucune action sensible ajoutée.
+  - [x] Vue Audit dédiée alimentée par `GET /api/audit`, avec filtres temporels/opération/résultat/rôle/cible, pagination bornée et détail d'événement.
+  - [x] Données non fiables rendues en texte via `textContent` / création DOM ; aucun HTML d'audit injecté.
+  - [x] `detail_json` décodé côté serveur ; champs secrets/token/credential/authorization expurgés avant sérialisation.
+  - [x] Limite stricte (1–100), offset borné, validation des paramètres, tri stable et requêtes SQL paramétrées.
+  - [x] États loading/empty/error, navigation clavier native, détails repliables et mise en page responsive.
+  - [x] CSP conservée ; aucun CDN/script tiers, endpoint mutatif ou stockage supplémentaire de token.
+  - [x] Console Operations/Audit sans action de mutation, approbation ou exécution.
+  - [x] Tests API écrits : filtres, pagination, tri stable, redaction, JSON malformé et limites ; tests statiques UI.
+  - [ ] Suite complète exécutée localement ; résultat exact reporté.
+  - [ ] CI PR verte sur le HEAD final.
+  - [x] `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `ROADMAP_COVERAGE.md` synchronisés.
 - **Hors périmètre :** modification d'état agent/tâche depuis la console Operations, exécution ORCHESTRATOR, approbation GO, administration des nœuds, gestion des secrets, UI Board Red Team/Fact-Checker/Risk Officer (DEV-038 séparée), transport inter-nœuds/mTLS (DEV-040).
 - **Garde-fous :** pas de modification de `main`, pas de merge, pas de déploiement, pas de nouvel endpoint mutatif, pas de secret dans navigateur/URL/log/export. Ne pas changer le modèle d'authentification sans phase dédiée.
 - **Validation MAIN-LEAD :** inspection GitHub de `server.py`, `index.html`, `app.js`, `audit_journal.py`, `ROADMAP_COVERAGE.md` à partir de `f658e16`. Aucun test local exécuté par MAIN-LEAD.
