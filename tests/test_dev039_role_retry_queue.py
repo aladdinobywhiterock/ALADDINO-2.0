@@ -1,0 +1,171 @@
+"""DEV-039 — durable ROLE_UNAVAILABLE queue and idempotent bounded retries."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+from aladdino.api.server import AladdinoControlApp, create_http_server
+from aladdino.domain.models import AgentRole, TaskStatus
+from aladdino.orchestration.coordinator import NoEligibleAgentError
+
+
+@pytest.fixture()
+def app(tmp_path):
+    config = Path(__file__).resolve().parents[1] / "config" / "aladdino.example.json"
+    instance = AladdinoControlApp(tmp_path / "dev039.db", config_path=str(config))
+    try:
+        yield instance
+    finally:
+        instance.close()
+
+
+def _task(app, task_id="task-role-retry"):
+    return app.coordinator.create_task(
+        task_id=task_id,
+        title="Role-bound task",
+        description="Must remain on its declared role",
+        operation_id="echo_analysis",
+        preferred_role=AgentRole.HAND_2M,
+        payload={"safe": True},
+    )
+
+
+def _make_due(app, task_id):
+    with app.store._conn:
+        app.store._conn.execute(
+            "UPDATE role_retry_queue SET next_attempt_at='2000-01-01T00:00:00Z' WHERE task_id=?",
+            (task_id,),
+        )
+
+
+def test_role_unavailable_enqueues_one_durable_idempotent_item(app):
+    task = _task(app)
+    for _ in range(2):
+        with pytest.raises(NoEligibleAgentError):
+            app.engine.execute_task(task.task_id)
+
+    items = app.store.list_role_retries()
+    assert len(items) == 1
+    assert items[0]["retry_key"] == f"role-unavailable:{task.task_id}"
+    assert items[0]["status"] == "PENDING"
+    assert items[0]["attempts"] == 0
+    assert app.store.get_task(task.task_id).status == TaskStatus.TODO
+
+
+def test_role_retry_processes_after_matching_agent_becomes_available(app):
+    task = _task(app)
+    with pytest.raises(NoEligibleAgentError):
+        app.engine.execute_task(task.task_id)
+    _make_due(app, task.task_id)
+    app.coordinator.register_agent(
+        agent_id="agent-2m", name="2M", role=AgentRole.HAND_2M,
+        responsibilities="2M execution", capabilities=("analysis",),
+    )
+
+    result = app.engine.process_role_retries(limit=5)
+
+    assert result["processed"] == 1
+    assert result["items"][0]["status"] == "COMPLETED"
+    assert result["items"][0]["attempts"] == 1
+    assert app.store.get_task(task.task_id).status == TaskStatus.DONE
+    assert app.store.list_role_retries()[0]["status"] == "COMPLETED"
+    events = app.store.list_audit_events(limit=20)
+    assert any(e["event_type"] == "ROLE_RETRY_ENQUEUED" for e in events)
+    assert any(e["event_type"] == "ROLE_RETRY_PROCESSED" for e in events)
+
+
+def test_role_retry_uses_bounded_exponential_backoff_and_exhausts(app):
+    task = _task(app)
+    app.store.enqueue_role_retry(task.task_id, "no role", max_attempts=2)
+    _make_due(app, task.task_id)
+
+    first = app.store.claim_due_role_retries(limit=1)
+    assert len(first) == 1
+    pending = app.store.finish_role_retry(task.task_id, error="still unavailable")
+    assert pending["status"] == "PENDING"
+    assert pending["attempts"] == 1
+    assert pending["next_attempt_at"] > "2000-01-01T00:00:00Z"
+
+    _make_due(app, task.task_id)
+    second = app.store.claim_due_role_retries(limit=1)
+    assert len(second) == 1
+    exhausted = app.store.finish_role_retry(task.task_id, error="still unavailable")
+    assert exhausted["status"] == "EXHAUSTED"
+    assert exhausted["attempts"] == 2
+    assert app.store.claim_due_role_retries(limit=1) == []
+
+
+def test_retry_claim_is_atomic_and_idempotent(app):
+    task = _task(app)
+    app.store.enqueue_role_retry(task.task_id, "no role")
+    _make_due(app, task.task_id)
+    results = []
+    lock = threading.Lock()
+
+    def claim():
+        value = app.store.claim_due_role_retries(limit=1)
+        with lock:
+            results.extend(value)
+
+    workers = [threading.Thread(target=claim) for _ in range(4)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=5)
+
+    assert len(results) == 1
+    assert results[0]["task_id"] == task.task_id
+    assert results[0]["attempts"] == 1
+
+
+def test_role_retry_queue_survives_store_reopen(tmp_path):
+    config = Path(__file__).resolve().parents[1] / "config" / "aladdino.example.json"
+    db = tmp_path / "durable.db"
+    app = AladdinoControlApp(db, config_path=str(config))
+    task = _task(app)
+    app.store.enqueue_role_retry(task.task_id, "role missing")
+    app.close()
+
+    reopened = AladdinoControlApp(db, config_path=str(config))
+    try:
+        items = reopened.store.list_role_retries()
+        assert len(items) == 1
+        assert items[0]["task_id"] == task.task_id
+        assert items[0]["status"] == "PENDING"
+    finally:
+        reopened.close()
+
+
+def test_role_retry_api_lists_queue_and_protects_processing(app):
+    server = create_http_server(app, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    task = _task(app)
+    app.store.enqueue_role_retry(task.task_id, "role missing")
+    try:
+        with urllib.request.urlopen(f"{base}/api/role-retries", timeout=5) as response:
+            payload = json.loads(response.read())
+        assert response.status == 200
+        assert payload["count"] == 1
+        assert payload["items"][0]["task_id"] == task.task_id
+
+        request = urllib.request.Request(
+            f"{base}/api/role-retries/process",
+            data=b'{"limit":1}',
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(request, timeout=5)
+        assert error.value.code == 409 or error.value.code == 403
+    finally:
+        server.shutdown()
+        server.server_close()
