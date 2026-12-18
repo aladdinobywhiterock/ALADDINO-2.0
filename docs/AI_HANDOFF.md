@@ -587,3 +587,14 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` (`fix(dev-040): read deliberation_id from path segment 3 for review writes`) poussé sur `ai/PHASE-DEV-040-board-review-persistence` ; PR #16 reste ouverte et non fusionnée.
 - **Risques ou points d'attention :** CI GitHub run `50298160174` encore `in_progress` au dernier contrôle ; le comportement de la fixture `tmp_path` / `nodes.db` est signalé comme dépendant du partage de répertoire dans les tests.
 - **Prochaine action recommandée :** attendre la CI sur le HEAD corrigé ; corriger tout échec sur la même branche. Aucun merge.
+
+
+### 2026-12-18 — PHASE0-003 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** ouverture du cadrage Q-03/Q-05 après clôture DEV-040 ; comparaison des topologies 1/2/3 hôtes et des modèles de gestion des secrets.
+- **Fichiers modifiés :** docs/DEV/PHASE0-003-Q03-Q05.md, docs/00_BASELINE/OPEN_QUESTIONS.md, docs/00_BASELINE/DECISIONS.md, TASKS.md, PROJECT_STATE.md, docs/00_BASELINE/ROADMAP_COVERAGE.md.
+- **Validation exécutée :** inspection documentaire de la branche créée depuis main ; aucune commande locale ni test produit requis pour ce cadrage documentaire.
+- **Résultat / preuves :** options, critères et garde-fous publiés ; DEC-0012/0013 sont PROPOSED/PENDING_HUMAN. Q-03/Q-05 restent ouvertes ; aucun rôle PC-A/B/C ni fournisseur de secrets n'est présumé.
+- **Commit / PR :** branche ai/PHASE0-003-q03-q05-architecture-decisions ; PR à ouvrir après synchronisation documentaire.
+- **Risques ou points d'attention :** ne pas lancer le transport réseau/mTLS ni créer/configurer de secrets avant arbitrage explicite et revue du modèle de menace.
+- **Prochaine action recommandée :** revue HUMAIN des options et décisions explicites Q-03/Q-05, puis MAIN-AUDIT.
