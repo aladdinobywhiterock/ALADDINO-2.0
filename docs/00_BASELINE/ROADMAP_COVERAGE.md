@@ -140,3 +140,12 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 - [x] DEV-040 : API d'écriture FactCheck/RiskReview protégée par les rôles FACT-CHECKER / RISK OFFICER et token de nœud, validation des liens et audit.
 - [x] DEV-040 : formulaires UI dédiés et affichage séparé des revues formelles.
 - [ ] DEV-040 : CI verte sur HEAD final, exécution locale DSH et revue sécurité.
+
+
+## PHASE0-003 — arbitrage des prérequis inter-nœuds
+- [x] Dossier comparatif Q-03 (topologie 1/2/3 hôtes) et Q-05 (gestion des secrets) préparé.
+- [x] Propositions consignées sans les présenter comme approuvées.
+- [ ] Inventaire physique/logique des hôtes confirmé par HUMAIN.
+- [ ] Décisions Q-03/Q-05 approuvées et enregistrées.
+- [ ] Modèle de menace et frontières de confiance revus.
+- **Blocage maintenu :** transport ALADDINO LINK, mTLS, HELLO/CAPABILITIES et retry/DLQ inter-nœuds ne sont pas autorisés avant arbitrage et revue.
