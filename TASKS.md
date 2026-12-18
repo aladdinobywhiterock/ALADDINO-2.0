@@ -46,7 +46,7 @@
 
 ### [x] OPS-001 — Corriger le contrat des agents IA
 - **Statut :** DONE / CLOSED (obsolète)
-- **Pull request historique :** [#2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2) — à fermer séparément sur GitHub.
+- **Pull request historique :** [#2](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/2) — fermée comme obsolète le 2026-12-18, sans merge ; son apport utile est repris ici.
 - **Résultat :** seul apport utile identifié : correction de ponctuation dans `AGENTS.md` §3.7, intégrée par la présente branche. La branche historique est obsolète et son diff contient des suppressions artificielles dues à sa base ancienne.
 - **Preuve :** correction ciblée dans `AGENTS.md` sur `ai/PHASE0-001-record-human-decisions-2026-12-18`. La fermeture GitHub de la PR #2 n'est pas effectuée par cette mise à jour documentaire.
 
