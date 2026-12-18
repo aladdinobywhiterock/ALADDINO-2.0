@@ -177,11 +177,21 @@ def _migrate_v4_role_retry_queue(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE role_retry_queue ADD COLUMN lease_token TEXT")
 
 
+def _migrate_v5_role_retry_leases(conn: sqlite3.Connection) -> None:
+    """Add recoverable lease metadata to retry queue workers."""
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(role_retry_queue)").fetchall()}
+    if "lease_until" not in columns:
+        conn.execute("ALTER TABLE role_retry_queue ADD COLUMN lease_until TEXT")
+    if "lease_token" not in columns:
+        conn.execute("ALTER TABLE role_retry_queue ADD COLUMN lease_token TEXT")
+
+
 MIGRATIONS: tuple[tuple[int, str, MigrationFn], ...] = (
     (1, "initial_orchestration_schema", _migrate_v1),
     (2, "model_configs_table", _migrate_v2),
     (3, "task_assigned_role", _migrate_v3),
     (4, "role_retry_queue", _migrate_v4_role_retry_queue),
+    (5, "role_retry_leases", _migrate_v5_role_retry_leases),
 )
 
 
