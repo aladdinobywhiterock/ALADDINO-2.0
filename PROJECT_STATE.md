@@ -553,7 +553,7 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - **Base :** spécification PHASE0-006 amendée, HEAD fecb29ea10e8f0fd59992d90c674066e14fc8fe1.
 - **Code :** src/aladdino/protocol/handshake.py.
 - **Tests :** tests/test_phase0_007_link_handshake.py.
-- **Contrats :** validation stricte de HELLO/CAPABILITIES et bornes documentées ; fonctions pures sans I/O.
+- **Contrats :** validation stricte de HELLO/CAPABILITIES (rôle, capabilities, supported_message_types) et bornes documentées ; fonctions pures sans I/O.
 - **Preuve :** fichiers publiés sur la branche GitHub ; aucun résultat de test local revendiqué.
 - **Garde-fous :** pas de TLS/socket, certificat, registre, persistance anti-rejeu, ACL, activation LINK ou changement de main.
 - **Suite :** attendre CI/revue de cette tranche ; tout développement transport nécessite une autorisation distincte.
