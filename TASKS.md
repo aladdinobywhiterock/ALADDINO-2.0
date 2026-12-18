@@ -680,3 +680,14 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Fichiers :** `src/aladdino/protocol/handshake.py`, `tests/test_phase0_007_link_handshake.py`, spec PHASE0-006 §12.12 et fichiers de transmission.
 - **Validation :** tests de rejet ajoutés ; exécution locale non disponible depuis MAIN-LEAD. Résultat CI à vérifier avant clôture.
 - **Garde-fous :** aucun TLS, socket, registre, persistance nonce, ACL ou activation LINK.
+
+
+## Réconciliation PHASE0-008 — 2026-12-18
+
+- **Statut :** DONE.
+- **PR :** #22 fusionnée dans `main`.
+- **Commit de fusion :** `c185b74918cbd6f48f33bd1b1470c7c2ced2f2e0`.
+- **CI :** run `50312085848`, conclusion `success` sur le HEAD de la PR.
+- **Résultat :** les contrats HELLO/CAPABILITIES acceptent exclusivement les timestamps UTC canoniques `YYYY-MM-DDTHH:MM:SSZ`; tests négatifs ajoutés.
+- **Limites :** aucun TLS, socket, registre, ACL ou transport connecté livré.
+- **Suite canonique :** PHASE0-001 reste IN_PROGRESS ; les preuves d'inventaire local indépendant et la revue MAIN-AUDIT restent nécessaires. Aucun transport LINK connecté n'est autorisé par cette clôture.

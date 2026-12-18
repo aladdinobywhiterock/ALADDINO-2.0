@@ -649,3 +649,14 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-008-hello-timestamp-canonical`, issue de `main` à `e194c05`; PR à ouvrir après contrôle du diff.
 - **Risques ou points d'attention :** changement volontairement strict : les producteurs de contrats devront émettre UTC avec suffixe Z et secondes entières.
 - **Prochaine action :** contrôler le diff, ouvrir la PR et attendre la CI ; aucune extension transport avant revue MAIN-AUDIT.
+
+
+### 2026-12-18 — PHASE0-008 — DONE
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), opérations GitHub sur branche dédiée.
+- **Résumé :** horodatages HELLO/CAPABILITIES limités au format UTC canonique `YYYY-MM-DDTHH:MM:SSZ`.
+- **Fichiers livrés par PHASE0-008 :** `src/aladdino/protocol/handshake.py`, `tests/test_phase0_007_link_handshake.py`, spec PHASE0-006 §12.12, `TASKS.md`, `PROJECT_STATE.md`.
+- **Validation exécutée :** CI GitHub run `50312085848` — SUCCESS ; aucun test local revendiqué par MAIN-LEAD.
+- **Résultat / preuves :** PR #22 fusionnée ; commit `c185b74918cbd6f48f33bd1b1470c7c2ced2f2e0`.
+- **Commit / PR :** [PR #22](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/22).
+- **Risques ou points d'attention :** les producteurs doivent émettre UTC avec suffixe Z et secondes entières. Pas de TLS/socket/registre/ACL/transport connecté.
+- **Prochaine action :** reprendre PHASE0-001 ; obtenir les preuves locales indépendantes et la revue MAIN-AUDIT requises. PHASE0-006 demeure PROPOSED et bloquée pour tout développement connecté.
