@@ -1,6 +1,6 @@
 # ROADMAP_COVERAGE — ALADDINO 2.0
 
-> Etat au 2026-12-17, HEAD `9e34064`, DEV-001 -> DEV-034, 404 tests.
+> Etat au 2026-12-17, main @ `b81d7ef`, DEV-001 -> DEV-036, 421 tests.
 
 ## §1 Principes non negociables
 
@@ -75,8 +75,10 @@
 | 6 Moteurs quant | fait | DEV-023 |
 | 7 Board complet | partiel (Red/Fact/Risk modeles) | DEV-018->020 |
 | 8 Capacites/fallback | non fait | — |
-| 9 Adaptateurs | partiel (sans routage role) | DEV-034 |
+| 9 Adaptateurs | partiel (routage role fait) | DEV-034, 036 |
 | 10 GO + allowlist | fait | DEV-024, 025, 033 |
+
+DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation atomique, 409 ROLE_UNAVAILABLE sans fallback, 17 tests dedies (total 421).
 
 ## §10 Allowlist ORCHESTRATOR — DONE
 
@@ -88,6 +90,6 @@
 
 ## Synthese
 
-- 34 phases DEV, 404 tests, 0 regression.
-- Couvert : Board (sans UI Red/Fact/Risk), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit.
-- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, routage role 1M/2M, stress tests parametres, UI Operations/Audit, UI Red/Fact/Risk.
+- 36 phases DEV, 421 tests, 0 regression.
+- Couvert : Board (sans UI Red/Fact/Risk), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M.
+- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, stress tests parametres, UI Operations/Audit, UI Red/Fact/Risk.
