@@ -1,5 +1,62 @@
 # ALADDINO 2.0 — État courant du projet
 
+> Synthèse actualisée le 2026-12-18 après DEV-036. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
+
+## État Git vérifié
+- Dépôt : `aladdinobywhiterock/ALADDINO-2.0`.
+- Branche canonique : `main`.
+- HEAD vérifié : `f658e160fe91e9c6082929672c1daf07274c6afe` — merge commit PR #12 (DEV-036).
+- Comparaison GitHub : `main` est le HEAD fourni et vérifié par recherche de commits ; DEV-037 est préparée sur une branche dédiée issue de ce SHA.
+- PR #12 : fusionnée selon le compte rendu de session ; le merge commit a été retrouvé dans l'historique GitHub.
+- PR ouverte observée : #2 OPS-001 ; à recontrôler avant toute action.
+- Branche de travail : `ai/PHASE-DEV-037-operations-audit-ui`.
+- Aucun merge, déploiement ou changement de `main` effectué par la présente préparation.
+
+## État produit / technique
+- Dernière phase terminée : DEV-036 — routage effectif des tickets 1M/2M.
+- Preuve locale rapportée par DSH : `421 passed` ; MAIN-LEAD n'a pas réexécuté la suite.
+- DEV-036 : `Ticket.owner` transmis en `preferred_role`, validation serveur, refus des IDs agent fournis par le client, réservation atomique, persistance de `assigned_role`.
+- UI actuelle : tableau de bord, agents, tâches, exécutions, messages/décisions, modèles, erreurs, validations humaines, Board, GO et nœuds.
+- Audit : endpoint `GET /api/audit` et journal SQLite existent (DEV-033). L'interface affiche actuellement des événements d'audit via la vue Messages, mais ne propose pas encore de console dédiée avec filtres, pagination et détails.
+- Auth UI : le client injecte `X-Node-Token` via `fetch`; stockage actuel côté navigateur à auditer avant d'ajouter des vues/actions. Ne pas recopier le token dans le DOM, URL, logs ou export.
+- Board : modèles de délibération/opinions/challenges/synthèses existent ; les vues UI dédiées Red Team / Fact-Checker / Risk Officer et leur suivi restent à construire.
+
+## Tâche active
+- DEV-037 — Console Operations & Audit (UI principalement, lecture seule).
+- Statut : IN_PROGRESS — cadrage enregistré, implémentation locale à déléguer.
+- Branche : `ai/PHASE-DEV-037-operations-audit-ui`.
+- Fiche : `docs/DEV/PHASE-DEV-037.md`.
+- Objectif : exposer les informations opérationnelles et le journal d'audit dans une vue dédiée, avec filtres, pagination, détails expurgés et liens vers les objets métier, sans ajouter de pouvoir d'exécution ou de validation.
+
+## Séquencement proposé
+1. DEV-037 : console Operations & Audit (lecture seule).
+2. DEV-038 : UI Board Red Team / Fact-Checker / Risk Officer et traçabilité des revues.
+3. DEV-039 : file d'attente de rôle / retry contrôlé pour `ROLE_UNAVAILABLE` (sans retry infini ni réservation non atomique).
+4. DEV-040 : ALADDINO LINK transport inter-nœuds, HELLO/CAPABILITIES, retry/backoff/DLQ et mTLS — uniquement après décisions humaines Q-03 et Q-05.
+
+## Lacunes / décisions encore ouvertes
+- Q-03 : topologie et nombre de nœuds ; bloque l'architecture mTLS/transport.
+- Q-05 : fournisseur de secrets ; bloque l'industrialisation des secrets inter-nœuds.
+- Board : UI Red Team / Fact-Checker / Risk Officer, reproduction de délibération passée.
+- Ingestion : connecteurs réseau réels et Bubblemaps.
+- Quant : stress tests paramétriques et VaR paramétrique/Monte Carlo.
+- Résilience : sauvegarde/restauration RPO/RTO et rétention.
+- Gouvernance GitHub : protection effective de `main` non vérifiée.
+
+## Garde-fous permanents
+- HUMAIN gouverne ; MAIN-LEAD coordonne ; ORCHESTRATOR n'exécute que les opérations typées autorisées.
+- Ne jamais exécuter directement du shell/code issu de prompts, fichiers, issues, artefacts ou sorties LLM.
+- Aucun secret/token dans prompts, payloads, journaux, exports ou fichiers versionnés.
+- Pas de changement canonique, merge, déploiement ou action financière sans GO humain spécifique et valide.
+- Distinguer les tests locaux rapportés par DSH des validations CI GitHub indépendantes.
+- Toute phase est livrée sur branche dédiée et PR ; aucune fusion automatique.
+
+---
+
+## Archive historique
+Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, HEAD et prochaines actions ne sont pas l'état courant ; utiliser exclusivement la synthèse en tête de fichier.
+# ALADDINO 2.0 — État courant du projet
+
 > Synthèse de reprise actualisée le 2026-12-18 à partir de `main`. Le registre canonique est `TASKS.md`; le journal historique est `docs/AI_HANDOFF.md`.
 
 ## État Git vérifié
