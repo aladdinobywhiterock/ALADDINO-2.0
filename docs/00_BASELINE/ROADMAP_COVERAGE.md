@@ -92,7 +92,7 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 - 36 phases DEV, 421 tests, 0 regression.
 - Couvert : Board (sans UI Red/Fact/Risk), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M.
-- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, stress tests parametres, console Operations/Audit (DEV-037), UI Red/Fact/Risk (DEV-038).
+- Manquant : connecteurs reseau reels, mTLS, HELLO/CAPABILITIES, retry/DLQ, stress tests parametres, validation finale DEV-037 (CI), UI Red/Fact/Risk (DEV-038).
 
 
 ## §11 Console Operations & Audit — DEV-037 (IN_PROGRESS)
