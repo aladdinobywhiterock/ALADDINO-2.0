@@ -150,6 +150,24 @@ def test_expired_retry_lease_can_be_reclaimed_but_stale_worker_cannot_finish(app
     assert finished["attempts"] == 2
 
 
+def test_expired_lease_at_attempt_limit_becomes_exhausted(app):
+    task = _task(app)
+    app.store.enqueue_role_retry(task.task_id, "no role", max_attempts=1)
+    _make_due(app, task.task_id)
+    claimed = app.store.claim_due_role_retries(limit=1, lease_seconds=30)
+    assert len(claimed) == 1
+    with app.store._conn:
+        app.store._conn.execute(
+            "UPDATE role_retry_queue SET lease_until='2000-01-01T00:00:00Z' WHERE task_id=?",
+            (task.task_id,),
+        )
+    assert app.store.claim_due_role_retries(limit=1) == []
+    item = app.store.list_role_retries()[0]
+    assert item["status"] == "EXHAUSTED"
+    assert item["attempts"] == 1
+    assert item["lease_token"] is None
+
+
 def test_role_retry_queue_survives_store_reopen(tmp_path):
     config = Path(__file__).resolve().parents[1] / "config" / "aladdino.example.json"
     db = tmp_path / "durable.db"
