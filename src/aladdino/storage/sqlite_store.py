@@ -6,6 +6,7 @@ import functools
 import json
 import sqlite3
 import threading
+from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -321,31 +322,43 @@ class SqliteStore:
         return [dict(row) for row in rows]
 
     @_synchronized
-    def claim_due_role_retries(self, limit: int = 10) -> list[dict[str, Any]]:
+    def claim_due_role_retries(self, limit: int = 10, *, lease_seconds: int = 300) -> list[dict[str, Any]]:
         """Atomically claim due rows; concurrent workers cannot claim the same retry."""
         if not 1 <= limit <= 25:
             raise ValueError("limit doit être compris entre 1 et 25")
-        now_text = utc_now_iso()
+        if not 30 <= lease_seconds <= 900:
+            raise ValueError("lease_seconds doit être compris entre 30 et 900")
+        now = datetime.now(timezone.utc)
+        now_text = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        lease_until = (now + timedelta(seconds=lease_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
         claimed: list[dict[str, Any]] = []
         with self._conn:
             rows = self._conn.execute(
                 """
                 SELECT task_id FROM role_retry_queue
-                WHERE status='PENDING' AND next_attempt_at <= ?
+                WHERE (status='PENDING' AND next_attempt_at <= ?)
+                   OR (status='PROCESSING' AND lease_until IS NOT NULL AND lease_until <= ?
+                       AND attempts < max_attempts)
                 ORDER BY next_attempt_at ASC, created_at ASC, task_id ASC
                 LIMIT ?
                 """,
-                (now_text, limit),
+                (now_text, now_text, limit),
             ).fetchall()
             for row in rows:
                 task_id = str(row["task_id"])
+                lease_token = uuid4().hex
                 cur = self._conn.execute(
                     """
                     UPDATE role_retry_queue
-                    SET status='PROCESSING', attempts=attempts+1, updated_at=?
-                    WHERE task_id=? AND status='PENDING' AND next_attempt_at <= ?
+                    SET status='PROCESSING', attempts=attempts+1,
+                        lease_until=?, lease_token=?, updated_at=?
+                    WHERE task_id=? AND (
+                        (status='PENDING' AND next_attempt_at <= ?)
+                        OR (status='PROCESSING' AND lease_until IS NOT NULL
+                            AND lease_until <= ? AND attempts < max_attempts)
+                    )
                     """,
-                    (now_text, task_id, now_text),
+                    (lease_until, lease_token, now_text, task_id, now_text, now_text),
                 )
                 if cur.rowcount == 1:
                     claimed_row = self._conn.execute(
@@ -358,18 +371,20 @@ class SqliteStore:
     def finish_role_retry(
         self, task_id: str, *, succeeded: bool = False,
         error: str | None = None, terminal: bool = False,
+        lease_token: str | None = None,
         base_delay_seconds: int = 1, max_delay_seconds: int = 60,
     ) -> dict[str, Any]:
         """Complete, fail, exhaust, or exponentially reschedule a claimed retry."""
         if not 1 <= base_delay_seconds <= 60 or not 1 <= max_delay_seconds <= 300:
             raise ValueError("bornes de backoff invalides")
+        if not lease_token:
+            raise ValueError("lease_token requis pour finaliser un retry")
         row = self._conn.execute(
-            "SELECT * FROM role_retry_queue WHERE task_id=?", (task_id,)
+            "SELECT * FROM role_retry_queue WHERE task_id=? AND status='PROCESSING' AND lease_token=?",
+            (task_id, lease_token),
         ).fetchone()
         if row is None:
-            raise KeyError(f"Retry ROLE_UNAVAILABLE introuvable: {task_id}")
-        if row["status"] != "PROCESSING":
-            raise ValueError(f"Retry non réservé: {task_id}")
+            raise ValueError(f"Lease de retry expiré ou remplacé: {task_id}")
         now = datetime.now(timezone.utc)
         now_text = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         attempts = int(row["attempts"])
@@ -388,10 +403,11 @@ class SqliteStore:
             self._conn.execute(
                 """
                 UPDATE role_retry_queue
-                SET status=?, next_attempt_at=?, last_error=?, updated_at=?
-                WHERE task_id=? AND status='PROCESSING'
+                SET status=?, next_attempt_at=?, lease_until=NULL, lease_token=NULL,
+                    last_error=?, updated_at=?
+                WHERE task_id=? AND status='PROCESSING' AND lease_token=?
                 """,
-                (status, due, str(error)[:1000] if error else None, now_text, task_id),
+                (status, due, str(error)[:1000] if error else None, now_text, task_id, lease_token),
             )
         updated = self._conn.execute(
             "SELECT * FROM role_retry_queue WHERE task_id=?", (task_id,)
