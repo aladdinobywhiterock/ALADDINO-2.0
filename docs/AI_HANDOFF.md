@@ -739,3 +739,13 @@ Avant de céder la main, l'agent doit :
 - **Validation :** document uniquement ; aucun test execute.
 - **Commit / PR :** branche $branch ; PR a ouvrir.
 - **Prochaine action :** endossement MAIN-AUDIT du DRAFT (annexes A et B incluses) ; DeepSeekHarness matrice signee.
+
+### 2026-12-20 — PHASE-DEV-037 — DONE
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** integration du serveur DSH local (`127.0.0.1:18899`, plugin `our-free-model`, API OpenAI-compat) via `RemoteApiAdapter` avec opt-in explicite `allow_loopback`. Le provider `deepseek_harness` (DEV-003) attend `/v1/tasks/invoke` (inexistant) ; DSH expose `/v1/chat/completions` uniquement. Token = `forwardKey` dans `C:\Users\vronn\.dsh\our-free-model\settings.json` (exporte en `DSH_LOCAL_API_TOKEN`).
+- **Fichiers modifies :** `src/aladdino/adapters/providers.py`, `config/aladdino.example.json`, `docs/DEV/PHASE-DEV-037.md` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** 42 passed sur `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py` ; `/api/models` retourne `local-dsh-openai available=True detail=configured`.
+- **Resultat / preuves :** DSH `/v1/models` expose 37 modeles dont `deepseek-v4.1-flash-free` retenu ; `POST /v1/chat/completions` -> 200.
+- **Commit / PR :** `ai/PHASE-DEV-037-dsh-openai-adapter`, PR a ouvrir.
+- **Risques ou points d'attention :** `DSH_LOCAL_API_TOKEN` requis au lancement (non lu auto) ; `allow_loopback=true` opt-in strict ; `deepseek_harness` reste desactive ; pas de test de bout en bout `run` (depend d'un DSH up + token live).
+- **Prochaine action recommandee :** revue humaine du diff + ouverture PR ; ensuite DEV-036 (branche `ai/PHASE-DEV-036-role-routing` non mergee a reintégrer) ou decisions Q-03/Q-05.

@@ -134,7 +134,7 @@ Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, H
 
 ## État technique rapporté dans le dépôt
 
-- **Dernière phase enregistrée :** PHASE-DEV-036 — routage effectif 1M/2M (DONE, 421 tests).
+- **Dernière phase enregistrée :** PHASE-DEV-037 — adaptateur DSH OpenAI-compat (DONE ; 42 tests cibles)
 - **Dernière preuve de tests consignée :** `python -m pytest tests --tb=short -o addopts=""` → **421 passed** (404 + 17 DEV-036), exécutée le 2026-12-18.
 - **Socle :** API locale, orchestration, Board, ingestion offline, moteurs quantitatifs, GO/allowlist, identité de nœuds, middleware `X-Node-Token`, sandbox et audit, tickets structurés MAIN-LEAD vers 1M/2M.
 - **Limite majeure levée en DEV-036 :** `TicketDispatcher.dispatch()` transmet `Ticket.owner` comme `preferred_role`, le serveur valide le rôle et refuse tout `agent_id` client, la réservation est atomique et `assigned_role` est persisté/exposé.
