@@ -811,3 +811,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** nouvelle branche `ai/PHASE-DEV-042-post-merge-reconcile-34`, issue de `main` @ `de87ce4`, commit `9f834a7` pousse, PR #35 ouverte (base `main`) ; aucun push direct sur `main`, aucun merge.
 - **Risques ou points d'attention :** Q-02 reste **OPEN** — `main` non protegee (`protected=false`, protection GitHub 404 le 2026-12-21 19:14 UTC) ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022).
 - **Prochaine action recommandee :** configuration humaine de la protection de `main` dans GitHub, verification independante, puis mise a jour documentaire avec la preuve obtenue ; ne pas demarrer les missions 2 a 5 sans GO HUMAIN explicite.
+
+### 2026-12-21 — DEV-042 — fusion PR #35 et reconciliation post-fusion
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** PR #35 fusionnee par l'humain le 2026-12-21 19:23:48 UTC (merge `f3c4e2d9a7e059079f8972b6219d4a18b9273d52`, HEAD PR `f780bc7`, base `de87ce4`) ; branche distante `ai/PHASE-DEV-042-post-merge-reconcile-34` supprimee. Reconciliation documentaire post-fusion : `main` @ `f3c4e2d` et PR #35 marquee fusionnee dans `PROJECT_STATE.md`, `TASKS.md`, `ACCEPTANCE_CRITERIA.md`, `ROADMAP_COVERAGE.md` ; DEV-042 `DONE` inchange. Aucun changement de code applicatif.
+- **Fichiers modifies :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation executee :** aucun test applicatif relance (documentation uniquement) ; `git diff --check` execute ; CI GitHub a verifier sur la nouvelle branche/PR.
+- **Commit / PR :** nouvelle branche `ai/PHASE-DEV-042-post-merge-reconcile-35`, issue de `main` @ `f3c4e2d` ; aucun push direct sur `main`, aucun merge.
+- **Risques ou points d'attention :** Q-02 reste **OPEN** — `main` non protegee (`protected=false`, protection GitHub 404 le 2026-12-21 19:24 UTC) ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022).
+- **Prochaine action recommandee :** configuration humaine de la protection de `main` dans GitHub, verification independante, puis mise a jour documentaire avec la preuve obtenue ; ne pas demarrer les missions 2 a 5 sans GO HUMAIN explicite.
