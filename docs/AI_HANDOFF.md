@@ -766,3 +766,30 @@ Avant de céder la main, l'agent doit :
 - **Validation executee :** 54 passed cibles (`test_dev041_allow_loopback_strict.py` + `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py`) ; suite complete locale 490 passed en 79,76 s.
 - **Commit / PR :** commit de correctif pousse sur `ai/PHASE-DEV-037-dsh-openai-adapter` (PR #32) ; aucune fusion main.
 - **Prochaine action recommandee :** re-revue humaine de la PR #32.
+
+### 2026-12-21 — PHASE-DEV-041 — fusion PR #32 et reconciliation post-fusion
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** PR #32 fusionnee sur `main` par l'humain le 2026-12-21 11:04 UTC (merge `997e98fabf84443c8321c10c02fe23e15e5492ca`, HEAD PR `a93087f`, base `d5afd9d`) ; branche distante `ai/PHASE-DEV-037-dsh-openai-adapter` supprimee. Reconciliation documentaire post-fusion : `main` et PR #32 marques fusionnes dans `PROJECT_STATE.md`, `TASKS.md`, `docs/DEV/PHASE-DEV-041.md` ; description PR #32 mise a jour par l'utilisateur (54 cibles / 490 complets).
+- **Fichiers modifies :** `PROJECT_STATE.md`, `TASKS.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** suite complete locale sur `main` fusionnee : 490 passed en 96,77 s (2026-12-21, Windows, Python 3.12.10, pytest 9.1.1) ; aucun changement de code dans cette reconciliation.
+- **Commit / PR :** branche `ai/PHASE-DEV-041-post-merge-reconcile`, PR #33 ouverte (base `main` `997e98f`).
+- **Risques ou points d'attention :** la fusion a ete effectuee par l'humain (pas par l'agent) ; la PR #33 poursuit la reconciliation documentaire au-dela de cette premiere passe.
+- **Prochaine action recommandee :** fusion humaine de la PR #33 ; puis ne pas demarrer les missions suivantes (collecte Antigravity, contre-verification DSH, signature MAIN-AUDIT, cloture Phase 0) sans GO HUMAIN explicite.
+
+### 2026-12-21 — DEV-042 — reconciliation documentaire post-merge PR #32
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** reconciliation documentaire de `PROJECT_STATE.md`, `TASKS.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md` et `docs/00_BASELINE/DECISIONS.md` sur `main` @ `997e98fabf84443c8321c10c02fe23e15e5492ca` (fusion PR #32). Contradictions historiques annulees ou marquees archive : DEV-037/038/039/040/041 DONE et fusionnees (PR #13/#14/#15/#16/#32, merges `18dc7fa`, `f3d4f85`, `0060710`, `997e98f`) ; PHASE0-006/007/008 DONE (PR #20/#21/#22/#23) ; Q-03/Q-05 decidees (DEC-0012/0013/0014), Q-06 fermee (DEC-0022), threat model approuve par HUMAIN (DEC-0019) mais revue MAIN-AUDIT non signee ; WL-001..WL-005 `NOT_MEASURED` ; MAIN-AUDIT `DRAFT / NOT_SIGNED` ; criteres de sortie Phase 0 : 1/10 satisfaits en totalite. Aucun code applicatif modifie.
+- **Fichiers modifies (8) :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/DECISIONS.md`.
+- **Validation executee :** suite complete locale sur la branche de reconciliation : `python -m pytest tests --tb=short -o addopts=""` → **490 passed** en 95,35 s (2026-12-21, Windows, Python 3.12.10) ; aucun code applicatif modifie ; `git diff --check` et `git status` executes ; CI GitHub run `50797814050` SUCCESS sur `876c3db` (Verify task handoff files + Run pytest suite).
+- **Commit / PR :** branche `ai/PHASE-DEV-041-post-merge-reconcile`, PR #33 ouverte (base `main` `997e98f`), titre mis a jour en `docs(dev-042): reconciliation documentaire post-merge PR #32` ; commits `859cfbd` (reconciliation initiale post-fusion, 4 fichiers dont `docs/DEV/PHASE-DEV-041.md`), `876c3db` (DEV-042, 7 fichiers de baseline et handoff), `001ced5` (consignation CI) pousses ; aucune modification directe de `main`, aucun merge.
+- **Risques ou points d'attention :** Phase 0 reste `IN_PROGRESS` ; Phase 1 `BLOCKED` ; aucun GO LINK/socket/certificat/reseau/deploiement (DEC-0020/0021) ; les sources externes restent OFFLINE ONLY (DEC-0017/0022) ; Q-02 (protection de branche `main`) reste a verifier par HUMAIN.
+- **Prochaine action recommandee :** relecture humaine de la PR #33 puis suite du plan propose par HUMAIN (collecte PHASE0-001 en lecture seule, contre-verification DSH independante, finalisation MAIN-AUDIT, cloture Phase 0) sur autorisation explicite.
+
+### 2026-12-21 — DEV-042 — consignation du constat Q-02 (protection de `main`)
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** consignation documentaire du constat verifie par API GitHub : `main` non protegee (`protected=false`, `protection.enabled=false`) ; Q-02 **OPEN** — protection effective non configuree ; configuration humaine des regles de protection GitHub requise, puis verification independante ; critere de sortie Phase 0 non satisfait tant que cette verification n'est pas concluante. Aucune modification de parametres GitHub, aucun merge, `main` inchangee a `997e98f`.
+- **Fichiers modifies :** `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** aucun test relance (documentation uniquement) ; `git diff --check` execute ; CI GitHub a verifier sur la nouvelle tete.
+- **Commit / PR :** commit pousse sur `ai/PHASE-DEV-041-post-merge-reconcile` (PR #33) ; aucune modification directe de `main`.
+- **Risques ou points d'attention :** une modification documentaire ne clot pas Q-02 ; la configuration GitHub doit preceder la fusion de la PR #33 selon la recommandation humaine.
+- **Prochaine action recommandee :** configuration humaine de la protection de `main`, verification independante, puis mise a jour des documents avec la preuve obtenue.

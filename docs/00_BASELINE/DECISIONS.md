@@ -32,7 +32,7 @@ Les propositions de conception ne deviennent des décisions approuvées qu'aprè
 | D-21 | `data/` entierement ignore par git (SQLite WAL, sandbox, audit) | DEV-028 |
 
 
-## Propositions PHASE0-003 — non approuvées
+## Propositions PHASE0-003 — approuvées par HUMAIN le 2026-12-18 (historique du libellé « non approuvées » corrigé par DEV-042)
 
 | ID | Sujet | État | Proposition | Condition d'approbation |
 |---|---|---|---|---|

@@ -1,8 +1,8 @@
 # PHASE-DEV-041 — Adaptateur DSH OpenAI-compat (opt-in loopback)
 
-**Statut :** DONE (identifiant renuméroté DEV-041 après revue PR #32 ; DEV-037 reste réservé à Console Operations & Audit)
-**Branche :** `ai/PHASE-DEV-037-dsh-openai-adapter` (nom de branche historique conservé ; PR #32)
-**Base :** `origin/main` @ `d5afd9d`
+**Statut :** DONE — fusionnée sur `main` par la PR #32 (merge `997e98fabf84443c8321c10c02fe23e15e5492ca`, 2026-12-21 11:04 UTC ; HEAD PR `a93087f`). Identifiant renuméroté DEV-041 après revue ; DEV-037 reste la fiche Console Operations & Audit.
+**Branche :** `ai/PHASE-DEV-037-dsh-openai-adapter` (nom historique, branche supprimée après fusion)
+**Base :** `main` @ `997e98f` (base de la PR : `d5afd9d`)
 
 ## 1. Contexte
 
@@ -56,7 +56,8 @@ non annotee.
   -> **54 passed** (12 nouveaux tests `allow_loopback` : `true` autorise ;
   `false`, `"false"`, `"true"`, `1`, absence -> refuses).
 - Suite complete locale : **490 passed** (execution du 2026-12-21, Windows /
-  Python 3.12.10 / pytest 9.1.1).
+  Python 3.12.10 / pytest 9.1.1) ; re-executee sur `main` fusionnee
+  (`997e98f`) : **490 passed** en 96,77 s.
 - `/api/models` -> `local-dsh-openai => available=True detail=configured`.
 - Aucune regression SSRF : `allow_loopback=False` par defaut, seules les configs
   opt-in (ex. `local-dsh-openai`) passent en loopback.
@@ -80,6 +81,9 @@ non annotee.
 - **Fichiers :** `src/aladdino/adapters/providers.py`, `config/aladdino.example.json`,
   `tests/test_dev041_allow_loopback_strict.py`, `docs/DEV/PHASE-DEV-041.md`,
   `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
-- **Tests :** 54 passed (cibles) ; 490 passed (suite complete locale).
+- **Tests :** 54 passed (cibles) ; 490 passed (suite complete locale, dont une
+  execution sur `main` fusionnee).
 - **Working tree :** propre apres commit.
-- **Aucune fusion main, aucun deploiement, aucun port reseau nouveau.**
+- **Fusion :** PR #32 fusionnee sur `main` le 2026-12-21 11:04 UTC (merge
+  `997e98f`) ; aucune fusion effectuee par l'agent ; aucun deploiement, aucun
+  port reseau nouveau.

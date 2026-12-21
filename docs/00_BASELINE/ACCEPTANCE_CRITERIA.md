@@ -1,40 +1,63 @@
 # ACCEPTANCE_CRITERIA — Phase 0
 
-> Etat au 2026-12-17 (HEAD `9e34064`, 404 tests).
+> Etat au 2026-12-21 (main `997e98f`, fusion PR #32 ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub : `main` non protegee).
+> Aucune case n'est cochée sans preuve enregistrée. PHASE0-001 reste `IN_PROGRESS`.
 
 ## Documents produits
 
 - [x] `ENVIRONMENT_INVENTORY.md`
 - [x] `REPOSITORY_AUDIT.md`
 - [x] `WORKLOADS.json`
+- [x] `WORKLOADS_PROTOCOL.md` (APPROVED_BY_HUMAN, DEC-0018)
 - [x] `METRICS_BASELINE.csv`
-- [x] `THREAT_MODEL.md`
+- [x] `THREAT_MODEL.md` (revu PR #29 ; approuvé par HUMAIN, DEC-0019)
 - [x] `DATA_INVENTORY.md`
 - [x] `NETWORK_MAP.md`
 - [x] `DECISIONS.md`
 - [x] `OPEN_QUESTIONS.md`
 - [x] `ACCEPTANCE_CRITERIA.md`
-- [x] `ROADMAP_COVERAGE.md` (DEV-035)
+- [x] `ROADMAP_COVERAGE.md` (DEV-035 ; reconcilié DEV-042)
+- [x] `PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md`
+- [x] `PHASE0-001_MAIN_AUDIT_DRAFT.md` (DRAFT / NOT_SIGNED — non endossé)
+- [x] `PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md`
 
-## Criteres de sortie Phase 0 (roadmap §9)
+## Criteres de sortie Phase 0 — etat 2026-12-21
 
-- [x] Noeuds, interfaces, modeles, runtimes, droits effectifs identifies
-- [ ] Route reseau autorisee connue et approuvee -> Q-03 ouverte
+| # | Critere de sortie | Etat | Preuve / blocage |
+|---|---|---|---|
+| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` |
+| 2 | Inventaire local reproduit independamment | [ ] non satisfait | PHASE0-002 = meme agent Antigravity ; contre-verification DeepSeekHarness et revue MAIN-AUDIT attendues |
+| 3 | Permissions, zones et reseau qualifies | [ ] non satisfait | droits effectifs, firewall, TEMP/TMP et `.git` restent `REPORTED`/`UNKNOWN` |
+| 4 | Divergences resolues | [ ] partiel | `.git` (CreationTime 16/12 16:55:02) resolue documentairement ; py launcher `INSUFFICIENT_DATA` |
+| 5 | Matrice fournisseurs / DSH contre-verifiee | [ ] non satisfait | rapport independant DeepSeekHarness attendu |
+| 6 | WL-001 a WL-005 mesures ou declares non mesurables | [ ] non satisfait | `NOT_MEASURED` ; protocole approuve (DEC-0018), aucune execution |
+| 7 | Rapport MAIN-AUDIT signe | [ ] non satisfait | brouillon `DRAFT / NOT_SIGNED` |
+| 8 | Threat model et risques residuels | [ ] partiel | approuve par HUMAIN comme reference (DEC-0019, 8 risques residuels acceptes) ; revue MAIN-AUDIT non signee |
+| 9 | Questions bloquantes traitees | [ ] partiel | Q-03/Q-05 decidees (DEC-0012/0013, precisees DEC-0014) ; Q-06 fermee (DEC-0022) ; Q-01, Q-04, Q-07, Q-08, Q-09, Q-10, Q-11, Q-12 restent ouvertes ; **Q-02 OPEN** — `main` non protegee (`protected=false`, `protection.enabled=false`, verifie par API GitHub le 2026-12-21) ; action requise : configuration humaine des regles de protection GitHub puis verification independante |
+| 10 | Criteres de sortie approuves | [ ] non satisfait | approbation HUMAIN explicite attendue |
+
+Bilan : **1/10 critere satisfait en totalite** (critere 1, documentation) ; 2 partiels (divergences, threat model) ; les 7 autres restent non satisfaits. La cloture de PHASE0-001 n'est pas prononcee.
+
+## Criteres roadmap §9 (libelle historique)
+
+- [x] Noeuds, interfaces, modeles, runtimes, droits effectifs identifies — `REPORTED`, pas verifies independamment
+- [ ] Route reseau autorisee connue et approuvee — Q-03 decidee (mono-hote logique, DEC-0012/0014) ; aucune route inter-noeuds approuvee ; aucun GO reseau (DEC-0021)
 - [x] Etat du depot cible documente
-- [x] Au moins 5 workloads representatifs definis
-- [x] Baseline mesurable
-- [ ] Threat model revu par MAIN-AUDIT (non operationnel)
-- [ ] Threat model approuve par HUMAIN
+- [x] Au moins 5 workloads representatifs definis — WL-001 a WL-005, `NOT_MEASURED`
+- [x] Baseline mesurable — `METRICS_BASELINE.csv` (mesures historiques 2026-12-17) ; WL non mesures
+- [ ] Threat model revu par MAIN-AUDIT — approuve par HUMAIN (DEC-0019) ; revue MAIN-AUDIT non signee
+- [x] Threat model approuve par HUMAIN — DEC-0019 (2026-12-18), 8 risques residuels acceptes
 - [x] Aucun changement de canonique, depot, infrastructure ou modele de production
 
 ## Ce qui reste bloquant
 
-- Q-01 (licence), Q-03 (topologie), Q-05 (secrets) : ouvertes
-- Q-12 (signature GO) : ouverte
-- mTLS, HELLO/CAPABILITIES, connecteurs reseau : non implementes
+- Q-02 (protection de branche `main`) : **OPEN — protection effective non configurée** ; constat vérifié par API GitHub le 2026-12-21 (`protected=false`, `protection.enabled=false`) ; configuration humaine des règles de protection GitHub requise, puis vérification indépendante ; critère de sortie non satisfait tant que cette vérification n'est pas concluante.
+- Q-01 (licence), Q-04 (lieu du Board), Q-07 (methode de calibration), Q-08 (gouvernance GO), Q-09 (RPO/RTO), Q-10 (retention), Q-11 (seuil 0.60 provisoire), Q-12 (signature GO) : ouvertes ou provisoires
+- Rapport MAIN-AUDIT non signe ; contre-verification independante absente
+- WL-001 a WL-005 non mesures
+- mTLS, HELLO/CAPABILITIES connectes, connecteurs reseau : non autorises et non livres (DEC-0021)
 
-## Apres DEV-017 -> DEV-034
+## Apres DEV-017 -> DEV-041
 
-- 404 tests, 0 regression
-- 11 modules ajoutes (domain/board, disagreement, calibration, protocol, ingestion, engines, governance, adapters/tickets, orchestration/sandbox, audit_journal, operations)
-- Voir `ROADMAP_COVERAGE.md` pour le detail § par §
+- 490 tests, 0 regression (derniere execution locale sur `main` fusionnee, 2026-12-21, 96,77 s)
+- Voir `ROADMAP_COVERAGE.md` pour le detail § par § ; DEV-041 (adaptateur DSH OpenAI-compat) fusionne par PR #32 (`997e98f`)
