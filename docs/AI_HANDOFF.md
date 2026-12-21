@@ -740,12 +740,21 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche $branch ; PR a ouvrir.
 - **Prochaine action :** endossement MAIN-AUDIT du DRAFT (annexes A et B incluses) ; DeepSeekHarness matrice signee.
 
-### 2026-12-20 — PHASE-DEV-037 — DONE
+### 2026-12-20 — PHASE-DEV-041 — DONE (renumérotee depuis DEV-037 après revue PR #32)
 - **Agent / modele :** DeepSeek Harness + utilisateur.
-- **Resume :** integration du serveur DSH local (`127.0.0.1:18899`, plugin `our-free-model`, API OpenAI-compat) via `RemoteApiAdapter` avec opt-in explicite `allow_loopback`. Le provider `deepseek_harness` (DEV-003) attend `/v1/tasks/invoke` (inexistant) ; DSH expose `/v1/chat/completions` uniquement. Token = `forwardKey` dans `C:\Users\vronn\.dsh\our-free-model\settings.json` (exporte en `DSH_LOCAL_API_TOKEN`).
-- **Fichiers modifies :** `src/aladdino/adapters/providers.py`, `config/aladdino.example.json`, `docs/DEV/PHASE-DEV-037.md` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
-- **Validation executee :** 42 passed sur `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py` ; `/api/models` retourne `local-dsh-openai available=True detail=configured`.
+- **Resume :** integration du serveur DSH local (`127.0.0.1:18899`, plugin `our-free-model`, API OpenAI-compat) via `RemoteApiAdapter` avec opt-in explicite `allow_loopback`. Le provider `deepseek_harness` (DEV-003) attend `/v1/tasks/invoke` (inexistant) ; DSH expose `/v1/chat/completions` uniquement. Token = `forwardKey` de la configuration locale du plugin `our-free-model` (hors dépôt, exportee en `DSH_LOCAL_API_TOKEN`).
+- **Fichiers modifies :** `src/aladdino/adapters/providers.py`, `config/aladdino.example.json`, `docs/DEV/PHASE-DEV-041.md` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** 42 passed sur `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py` ; suite complete locale 478 passed ; `/api/models` retourne `local-dsh-openai available=True detail=configured`.
 - **Resultat / preuves :** DSH `/v1/models` expose 37 modeles dont `deepseek-v4.1-flash-free` retenu ; `POST /v1/chat/completions` -> 200.
-- **Commit / PR :** `ai/PHASE-DEV-037-dsh-openai-adapter`, PR a ouvrir.
+- **Commit / PR :** branche `ai/PHASE-DEV-037-dsh-openai-adapter`, PR #32 ouverte (revue humaine : changements demandes, non fusionnée).
 - **Risques ou points d'attention :** `DSH_LOCAL_API_TOKEN` requis au lancement (non lu auto) ; `allow_loopback=true` opt-in strict ; `deepseek_harness` reste desactive ; pas de test de bout en bout `run` (depend d'un DSH up + token live).
-- **Prochaine action recommandee :** revue humaine du diff + ouverture PR ; ensuite DEV-036 (branche `ai/PHASE-DEV-036-role-routing` non mergee a reintégrer) ou decisions Q-03/Q-05.
+- **Prochaine action recommandee :** revue humaine du diff de correction et fusion eventuelle de la PR #32 ; puis DEV-037 Console Operations & Audit (PR #13) ou décisions Q-03/Q-05.
+
+### 2026-12-21 — PHASE-DEV-041 — correction revue PR #32
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** corrections demandees en revue de la PR #32 : renumerotation du dossier DSH en DEV-041 (`docs/DEV/PHASE-DEV-041.md`), restauration de `docs/DEV/PHASE-DEV-037.md` (Console Operations & Audit, contenu d'origine), `PROJECT_STATE.md` aligne sur 478 tests, suppression du chemin local personnel du journal de transmission.
+- **Fichiers modifies :** `docs/DEV/PHASE-DEV-037.md` (restaure), `docs/DEV/PHASE-DEV-041.md` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** suite complete locale 478 passed (2026-12-21, Windows, Python 3.12.10, pytest 9.1.1) ; diff verifie (aucun secret, aucun chemin local).
+- **Commit / PR :** commit de correction pousse sur `ai/PHASE-DEV-037-dsh-openai-adapter` (PR #32) ; aucune fusion main.
+- **Risques ou points d'attention :** le nom de branche conserve `DEV-037` pour la PR #32 alors que la fiche est DEV-041 ; ne pas confondre avec la branche `ai/PHASE-DEV-037-operations-audit-ui` (PR #13).
+- **Prochaine action recommandee :** re-revue humaine de la PR #32.

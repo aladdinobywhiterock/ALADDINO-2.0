@@ -1,9 +1,8 @@
-# État courant — 2026-12-18 — après fusion PR #27
+# État courant — 2026-12-21 — PR #32 (DEV-041) en revue, corrections appliquées
 
-- `main` : merge commit `aaa90033deb79361c675874cb9ab7d6282528f47` (PR #27 fusionnée après PR #26).
-- PR #27 : réconciliation des décisions DEC-0014 à DEC-0021 ; CI « AI handoff checklist » SUCCESS sur le HEAD de PR `76eb4301e6a6516247b812400a5c4c0f2f52f0ac`. Le commit de merge est identique à `main`.
-- État Git local communiqué par HUMAIN : `main` synchronisée avec `origin/main` à `aaa9003`, working tree propre ; fast-forward depuis `bdc5d6a`. Cette observation locale est FACT_REPORTED par HUMAIN, non vérifiée indépendamment par MAIN-LEAD.
-- Tests locaux communiqués par HUMAIN : `478 passed, 0 failed` en 79,38 s sous Windows / Python 3.12.10 / pytest 9.1.1. Résultat FACT_REPORTED ; MAIN-LEAD n'a pas exécuté cette suite et ne le qualifie pas FACT_VERIFIED.
+- `main` : `d5afd9dd95a8201c99d780cfc8266ccf0864bb0c` (fusion PR #31, `docs(phase0-001): record DEC-0019, Q-06 closure, WL protocol, audit annexes`).
+- Branche active : `ai/PHASE-DEV-037-dsh-openai-adapter` (nom historique conservé, PR #32 ouverte, non fusionnée). Travail DSH renuméroté **PHASE-DEV-041** après demande de changements en revue ; `docs/DEV/PHASE-DEV-037.md` restauré à l'identique (Console Operations & Audit, PR #13).
+- Tests locaux exécutés le 2026-12-21 sous Windows / Python 3.12.10 / pytest 9.1.1 : `python -m pytest tests --tb=short -o addopts=""` → **478 passed, 0 failed** en 78,96 s (FACT_VERIFIED local). Suite ciblée DEV-037/DEV-041 : 42 passed.
 - Fichiers locaux déclarés synchronisés : `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/DECISIONS.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `TASKS.md`, `AGENTS.md`.
 - PHASE0-001 : IN_PROGRESS. Collectes locales toujours FACT_REPORTED ; reproduction indépendante et revue MAIN-AUDIT encore requises.
 - Q-03/Q-05 approuvées (DEC-0012/0013), précisées par DEC-0014 ; aucune vérification indépendante de l'inventaire n'en découle.
@@ -134,8 +133,8 @@ Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, H
 
 ## État technique rapporté dans le dépôt
 
-- **Dernière phase enregistrée :** PHASE-DEV-037 — adaptateur DSH OpenAI-compat (DONE ; 42 tests cibles)
-- **Dernière preuve de tests consignée :** `python -m pytest tests --tb=short -o addopts=""` → **421 passed** (404 + 17 DEV-036), exécutée le 2026-12-18.
+- **Dernière phase enregistrée :** PHASE-DEV-041 — adaptateur DSH OpenAI-compat (DONE ; 42 tests cibles ; renumérotée depuis DEV-037 après revue PR #32)
+- **Dernière preuve de tests consignée :** `python -m pytest tests --tb=short -o addopts=""` → **478 passed** (suite complète locale), exécutée le 2026-12-21.
 - **Socle :** API locale, orchestration, Board, ingestion offline, moteurs quantitatifs, GO/allowlist, identité de nœuds, middleware `X-Node-Token`, sandbox et audit, tickets structurés MAIN-LEAD vers 1M/2M.
 - **Limite majeure levée en DEV-036 :** `TicketDispatcher.dispatch()` transmet `Ticket.owner` comme `preferred_role`, le serveur valide le rôle et refuse tout `agent_id` client, la réservation est atomique et `assigned_role` est persisté/exposé.
 - **Roadmap coverage :** fichier `docs/00_BASELINE/ROADMAP_COVERAGE.md` actualisé le 2026-12-18 pour DEV-036 (421 tests).
@@ -147,7 +146,7 @@ Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, H
 - **Branche :** `ai/PHASE-DEV-036-role-routing`.
 - **Point d'entrée :** `docs/DEV/PHASE-DEV-036.md`.
 - **Preuve :** 421 passed (404 + 17 DEV-036) ; migration v3 (`tasks.assigned_role`).
-- **Prochaine tâche recommandée :** DEV-037 UI Operations/Audit + rôles Board Red Team/Fact-Checker/Risk Officer, ou décisions humaines Q-03/Q-05.
+- **Prochaine tâche recommandée :** reprise DEV-037 Console Operations & Audit (PR #13 ouverte) et DEV-038 rôles Board, puis DEV-040 persistance formelle (PR #16), ou décisions humaines Q-03/Q-05. La fiche DEV-037 `docs/DEV/PHASE-DEV-037.md` est conservée intacte.
 
 ## Lacunes connues — ne pas les déclarer résolues
 
