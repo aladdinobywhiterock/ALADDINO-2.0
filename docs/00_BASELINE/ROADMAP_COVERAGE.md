@@ -156,7 +156,7 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 Mise à jour de référence après fusion PR #32 (`main` @ `997e98f`), PR #33 (`main` @ `9dadc5c` le 2026-12-21 18:50:32 UTC) puis PR #34 (`main` @ `de87ce4` le 2026-12-21 19:13:52 UTC) :
 - DEV-037 à DEV-041 : DONE et intégrées dans `main` (merges `18dc7fa`, `f3d4f85`, `0060710`, `997e98f`).
-- DEV-042 (réconciliation documentaire post-merge) : DONE, PR #33 fusionnée (`9dadc5c`, HEAD PR `3d9a7f5`), réconciliation post-fusion PR #34 fusionnée (`de87ce4`, HEAD PR `fe4e454`) ; aucun code applicatif modifié.
+- DEV-042 (réconciliation documentaire post-merge) : DONE, PR #33 fusionnée (`9dadc5c`, HEAD PR `3d9a7f5`), réconciliation post-fusion PR #34 fusionnée (`de87ce4`, HEAD PR `fe4e454`), réconciliation post-fusion PR #35 ouverte (`ai/PHASE-DEV-042-post-merge-reconcile-34`, `9f834a7`) ; aucun code applicatif modifié.
 - PHASE0-001 : IN_PROGRESS. Baseline : Q-03/Q-05 décidées (DEC-0012/0013/0014), Q-06 fermée (DEC-0022), threat model approuvé par HUMAIN (DEC-0019) mais revue MAIN-AUDIT non signée ; WL-001..WL-005 `NOT_MEASURED`.
 - Décisions documentaires historiques (Q-03/Q-05 ouvertes, PR #13 ouverte, DEV-039/040 en cours) : périmées, conservées comme trace uniquement.
 - Aucun GO réseau, transport LINK connecté, socket, certificat réel ou déploiement (DEC-0020/0021) ; sources externes OFFLINE ONLY (DEC-0017/0022).
