@@ -757,9 +757,9 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Limites :** `DSH_LOCAL_API_TOKEN` non lu automatiquement (env process) ; `deepseek_harness` reste placeholder `/v1/tasks/invoke` ; un seul modele mappe.
 
 
-## PHASE-DEV-042 — Réconciliation documentaire post-merge PR #32 (IN_PROGRESS, PR #33)
+## PHASE-DEV-042 — Réconciliation documentaire post-merge PR #32 (DONE, PR #33, merge `9dadc5c`)
 
-- **Statut :** IN_PROGRESS — PR #33 ouverte, en attente de relecture et fusion humaines.
+- **Statut :** DONE — PR #33 fusionnée par l'humain le 2026-12-21 18:50:32 UTC (merge `9dadc5c2024406f46bda8d2df267094b080d60b3`, HEAD PR `3d9a7f5`, base `997e98f`) ; branche distante supprimée.
 - **Pilote :** MAIN-LEAD (DeepSeek Harness).
 - **Branche :** `ai/PHASE-DEV-041-post-merge-reconcile`, issue de `main` @ `997e98f` (fusion PR #32).
 - **Périmètre :** documentation uniquement ; aucun code applicatif modifié.
@@ -774,7 +774,7 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - [x] Suite complete executee : 490 passed (95,35 s, 2026-12-21) ; aucun code modifie.
   - [x] CI GitHub sur la tete poussee de la PR #33 verifiee — run `50797814050` SUCCESS sur `876c3db` (Verify task handoff files + Run pytest suite).
   - [x] Constat Q-02 consigne (2026-12-21) : `main` non protegee (`protected=false`, `protection.enabled=false`, verifie par API GitHub) ; statut OPEN, action humaine requise, critere de sortie non satisfait.
-  - [ ] Relecture et fusion humaines.
+  - [x] Relecture et fusion humaines — PR #33 fusionnée le 2026-12-21 18:50:32 UTC (merge `9dadc5c`, HEAD PR `3d9a7f5`) ; CI verte sur `3d9a7f5` (Verify task handoff files + Run pytest suite).
 - **Documents :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/DECISIONS.md`.
 - **Garde-fous :** aucun merge, aucun deploiement, aucun port nouveau, aucune action sur `main` ; Phase 1 reste `BLOCKED`.
 

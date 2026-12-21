@@ -1,6 +1,6 @@
 # ACCEPTANCE_CRITERIA — Phase 0
 
-> Etat au 2026-12-21 (main `997e98f`, fusion PR #32 ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub : `main` non protegee).
+> Etat au 2026-12-21 (main `9dadc5c`, fusion PR #33 (DEV-042) le 2026-12-21 18:50:32 UTC ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub : `main` non protegee).
 > Aucune case n'est cochée sans preuve enregistrée. PHASE0-001 reste `IN_PROGRESS`.
 
 ## Documents produits
@@ -25,7 +25,7 @@
 
 | # | Critere de sortie | Etat | Preuve / blocage |
 |---|---|---|---|
-| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` |
+| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) |
 | 2 | Inventaire local reproduit independamment | [ ] non satisfait | PHASE0-002 = meme agent Antigravity ; contre-verification DeepSeekHarness et revue MAIN-AUDIT attendues |
 | 3 | Permissions, zones et reseau qualifies | [ ] non satisfait | droits effectifs, firewall, TEMP/TMP et `.git` restent `REPORTED`/`UNKNOWN` |
 | 4 | Divergences resolues | [ ] partiel | `.git` (CreationTime 16/12 16:55:02) resolue documentairement ; py launcher `INSUFFICIENT_DATA` |

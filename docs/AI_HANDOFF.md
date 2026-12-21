@@ -793,3 +793,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** commit pousse sur `ai/PHASE-DEV-041-post-merge-reconcile` (PR #33) ; aucune modification directe de `main`.
 - **Risques ou points d'attention :** une modification documentaire ne clot pas Q-02 ; la configuration GitHub doit preceder la fusion de la PR #33 selon la recommandation humaine.
 - **Prochaine action recommandee :** configuration humaine de la protection de `main`, verification independante, puis mise a jour des documents avec la preuve obtenue.
+
+### 2026-12-21 — DEV-042 — fusion PR #33 et reconciliation post-fusion
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** PR #33 fusionnee par l'humain le 2026-12-21 18:50:32 UTC (merge `9dadc5c2024406f46bda8d2df267094b080d60b3`, HEAD PR `3d9a7f5`, base `997e98f`) ; branche distante `ai/PHASE-DEV-041-post-merge-reconcile` supprimee. Reconciliation documentaire post-fusion : `main` et PR #33 marques fusionnes, DEV-042 passe `DONE` dans `PROJECT_STATE.md`, `TASKS.md`, `ACCEPTANCE_CRITERIA.md`, `ROADMAP_COVERAGE.md` ; `docs/DEV/PHASE-DEV-041.md` inchange. Aucun changement de code applicatif.
+- **Fichiers modifies :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation executee :** aucun test applicatif relance (documentation uniquement) ; `git diff --check` execute ; CI GitHub a verifier sur la nouvelle branche/PR.
+- **Commit / PR :** nouvelle branche `ai/PHASE-DEV-042-post-merge-reconcile`, issue de `main` @ `9dadc5c` ; aucun push direct sur `main`, aucun merge.
+- **Risques ou points d'attention :** Q-02 reste **OPEN** — `main` non protegee (`protected=false`, protection GitHub 404 le 2026-12-21 18:50 UTC) ; la fusion PR #33 n'a pas ete conditionnee a la protection de branche ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022).
+- **Prochaine action recommandee :** configuration humaine de la protection de `main` dans GitHub, verification independante, puis mise a jour documentaire avec la preuve obtenue ; ne pas demarrer les missions 2 a 5 sans GO HUMAIN explicite.
