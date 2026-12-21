@@ -758,3 +758,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** commit de correction pousse sur `ai/PHASE-DEV-037-dsh-openai-adapter` (PR #32) ; aucune fusion main.
 - **Risques ou points d'attention :** le nom de branche conserve `DEV-037` pour la PR #32 alors que la fiche est DEV-041 ; ne pas confondre avec la branche `ai/PHASE-DEV-037-operations-audit-ui` (PR #13).
 - **Prochaine action recommandee :** re-revue humaine de la PR #32.
+
+### 2026-12-21 — PHASE-DEV-041 — correctif opt-in strict allow_loopback
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** point technique de revue PR #32 corrige : `allow_loopback` n'est actif que si la valeur est litteralement `True` (`config.get("allow_loopback") is True`) dans `probe_capabilities` et `invoke` ; `"false"`, `"true"`, `1`, `False` et l'absence du champ n'autorisent plus le loopback (`bool("false") == True` supprime).
+- **Fichiers modifies :** `src/aladdino/adapters/providers.py`, `tests/test_dev041_allow_loopback_strict.py` (nouveau, 12 tests), `docs/DEV/PHASE-DEV-041.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** 54 passed cibles (`test_dev041_allow_loopback_strict.py` + `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py`) ; suite complete locale 490 passed en 79,76 s.
+- **Commit / PR :** commit de correctif pousse sur `ai/PHASE-DEV-037-dsh-openai-adapter` (PR #32) ; aucune fusion main.
+- **Prochaine action recommandee :** re-revue humaine de la PR #32.

@@ -232,7 +232,7 @@ class RemoteApiAdapter(ModelAdapter):
         model_name = str(config["model_name"])
         endpoint = str(config.get("endpoint") or "").strip()
         if endpoint:
-            _allow_lb = bool(config.get("allow_loopback", False))
+            _allow_lb = config.get("allow_loopback") is True
             ok, reason, _ = validate_endpoint_and_resolve(endpoint, allow_loopback=_allow_lb, resolve_dns=True)
             if not ok:
                 return ModelCapability(
@@ -274,7 +274,7 @@ class RemoteApiAdapter(ModelAdapter):
         endpoint = str(config.get("endpoint") or "").strip()
         if not endpoint:
             raise AdapterUnavailableError("Endpoint distant manquant")
-        _allow_lb = bool(config.get("allow_loopback", False))
+        _allow_lb = config.get("allow_loopback") is True
         ok, reason, ips = validate_endpoint_and_resolve(endpoint, allow_loopback=_allow_lb, resolve_dns=True)
         if not ok:
             raise AdapterUnavailableError(f"Endpoint refusé ({reason})")

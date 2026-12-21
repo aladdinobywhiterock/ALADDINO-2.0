@@ -22,8 +22,10 @@ ALADDINO n'acceptait un endpoint loopback en `remote_api` (politique SSRF
 
 ### `src/aladdino/adapters/providers.py`
 `RemoteApiAdapter.probe_capabilities` et `RemoteApiAdapter.invoke` honorent
-`config["allow_loopback"]` (bool, opt-in explicite). Defaut `False` inchange :
-politique SSRF (PR-004) intacte pour toute config non annotee.
+`config["allow_loopback"]` avec opt-in **strict** : `config.get("allow_loopback") is True`
+(les valeurs `False`, `"false"`, `"true"`, `1` ou l'absence du champ n'autorisent pas le
+loopback). Defaut `False` inchange : politique SSRF (PR-004) intacte pour toute config
+non annotee.
 
 ### `config/aladdino.example.json`
 - `local-deepseek-harness` : `enabled=false` (protocole `/v1/tasks/invoke`
@@ -48,10 +50,12 @@ politique SSRF (PR-004) intacte pour toute config non annotee.
 
 ## 4. Validation
 
-- Suite ciblee : `python -m pytest tests/test_model_adapters.py
-  tests/test_pr004_post_ci_ssrf.py tests/test_pr004_ssrf_and_api_security.py
-  --tb=short -o addopts=""` -> **42 passed**.
-- Suite complete locale : **478 passed** (execution du 2026-12-21, Windows /
+- Suite ciblee : `python -m pytest tests/test_dev041_allow_loopback_strict.py
+  tests/test_model_adapters.py tests/test_pr004_post_ci_ssrf.py
+  tests/test_pr004_ssrf_and_api_security.py --tb=short -o addopts=""`
+  -> **54 passed** (12 nouveaux tests `allow_loopback` : `true` autorise ;
+  `false`, `"false"`, `"true"`, `1`, absence -> refuses).
+- Suite complete locale : **490 passed** (execution du 2026-12-21, Windows /
   Python 3.12.10 / pytest 9.1.1).
 - `/api/models` -> `local-dsh-openai => available=True detail=configured`.
 - Aucune regression SSRF : `allow_loopback=False` par defaut, seules les configs
@@ -65,8 +69,8 @@ politique SSRF (PR-004) intacte pour toute config non annotee.
   conforme devra etre fourni avant reactivation, ou le provider sera supprime.
 - Un seul modele DSH est mappe (`deepseek-v4.1-flash-free`) ; les 36 autres
   necessiteraient une entree `models[]` par variante.
-- `allow_loopback=true` est un opt-in local a ne jamais activer pour un endpoint
-  distant.
+- `allow_loopback=true` est un opt-in local strict (`True` litteral uniquement)
+  a ne jamais activer pour un endpoint distant ; toute autre valeur est refusee.
 - Pas de test de bout en bout `POST /api/tasks/<id>/run` sur DSH (depend d'un
   DSH up + token live) : verifie manuellement via `/api/models` + appel HTTP
   direct a DSH `/v1/chat/completions`.
@@ -74,7 +78,8 @@ politique SSRF (PR-004) intacte pour toute config non annotee.
 ## 6. Rapport final
 
 - **Fichiers :** `src/aladdino/adapters/providers.py`, `config/aladdino.example.json`,
-  `docs/DEV/PHASE-DEV-041.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
-- **Tests :** 42 passed (cibles) ; 478 passed (suite complete locale).
+  `tests/test_dev041_allow_loopback_strict.py`, `docs/DEV/PHASE-DEV-041.md`,
+  `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Tests :** 54 passed (cibles) ; 490 passed (suite complete locale).
 - **Working tree :** propre apres commit.
 - **Aucune fusion main, aucun deploiement, aucun port reseau nouveau.**

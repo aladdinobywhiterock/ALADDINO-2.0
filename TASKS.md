@@ -736,9 +736,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Renumerotation :** travail initialement etiquete DEV-037 dans la PR #32 ; renumero DEV-041 apres revue humaine (demande de changements), DEV-037 restant la fiche Console Operations & Audit (`docs/DEV/PHASE-DEV-037.md`, PR #13). Le nom de branche `ai/PHASE-DEV-037-dsh-openai-adapter` est conserve pour la PR #32.
 - **Branche :** `ai/PHASE-DEV-037-dsh-openai-adapter` (base `origin/main` @ `d5afd9d`).
 - **Fiche :** `docs/DEV/PHASE-DEV-041.md`.
+- **Revue PR #32 (2026-12-21) :** documentaire validee ; point technique `bool("false") == True` corrige (`is True`), 12 tests ajoutes (`tests/test_dev041_allow_loopback_strict.py`).
 - **Implementation :**
-  - `adapters/providers.py` : `RemoteApiAdapter` honore `config["allow_loopback"]` (opt-in explicite, defaut False inchange).
+  - `adapters/providers.py` : `RemoteApiAdapter` honore `config["allow_loopback"]` si et seulement si `config.get("allow_loopback") is True` (opt-in strict ; `False`, `"false"`, `"true"`, `1`, absence -> refuses).
   - `config/aladdino.example.json` : desactive `local-deepseek-harness` (protocole `/v1/tasks/invoke` inexistant sur DSH) ; ajoute `local-dsh-openai` (`provider=remote_api`, `endpoint=http://127.0.0.1:18899/v1/chat/completions`, `model_name=deepseek-v4.1-flash-free`, `secret_env_var=DSH_LOCAL_API_TOKEN`, `allow_loopback=true`).
 - **Comportement :** `/api/models` expose `local-dsh-openai` `available=True detail=configured` ; invocation via `remote_api` -> OpenAI-compat DSH.
-- **Validation :** 42 passed sur `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py` ; suite complete locale 478 passed ; `/api/models` verifie.
+- **Validation :** 54 passed sur `test_dev041_allow_loopback_strict.py` + `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py` ; suite complete locale 490 passed ; `/api/models` verifie.
 - **Limites :** `DSH_LOCAL_API_TOKEN` non lu automatiquement (env process) ; `deepseek_harness` reste placeholder `/v1/tasks/invoke` ; un seul modele mappe ; suite complete a re-valider post-merge.
