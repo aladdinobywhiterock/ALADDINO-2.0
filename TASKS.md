@@ -759,7 +759,7 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 
 ## PHASE-DEV-042 — Réconciliation documentaire post-merge PR #32 (DONE, PR #33, merge `9dadc5c`)
 
-- **Statut :** DONE — PR #33 fusionnée par l'humain le 2026-12-21 18:50:32 UTC (merge `9dadc5c2024406f46bda8d2df267094b080d60b3`, HEAD PR `3d9a7f5`, base `997e98f`) ; branche distante supprimée.
+- **Statut :** DONE — PR #33 fusionnée par l'humain le 2026-12-21 18:50:32 UTC (merge `9dadc5c2024406f46bda8d2df267094b080d60b3`, HEAD PR `3d9a7f5`, base `997e98f`) ; branche distante supprimée. Réconciliation post-fusion : PR #34 fusionnée par l'humain le 2026-12-21 19:13:52 UTC (merge `de87ce4`, HEAD PR `fe4e454`, base `9dadc5c`) ; branche distante `ai/PHASE-DEV-042-post-merge-reconcile` supprimée. Réconciliation post-fusion PR #34 : PR #35 ouverte (`ai/PHASE-DEV-042-post-merge-reconcile-34`, commit `9f834a7`, base `de87ce4`), en attente de fusion humaine.
 - **Pilote :** MAIN-LEAD (DeepSeek Harness).
 - **Branche :** `ai/PHASE-DEV-041-post-merge-reconcile`, issue de `main` @ `997e98f` (fusion PR #32).
 - **Périmètre :** documentation uniquement ; aucun code applicatif modifié.
