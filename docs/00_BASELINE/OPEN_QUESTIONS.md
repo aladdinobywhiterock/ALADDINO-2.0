@@ -28,9 +28,9 @@ Les options, critères de choix, contrats de sécurité et informations attendue
 - Q-03 et Q-05 restent closes par DEC-0012 et DEC-0013 ; la décision de périmètre mono-hôte est précisée par DEC-0014 sans prétendre vérifier la topologie.
 - L'attribution canonique/legacy/hors périmètre et l'absence de staging attribué sont consignées en DEC-0015. Les constats de chemins et de présence de `.git` restent à vérifier par MAIN-AUDIT.
 - La séparation TEMP/TMP est décidée pour l'avenir (DEC-0016), mais aucun changement local n'est autorisé ; la redirection observée reste à reproduire.
-- Les sources externes restent OFFLINE ONLY en Phase 0 (DEC-0017) ; Q-06 reste ouverte pour les conditions contractuelles et toute ingestion réelle.
+- Les sources externes restent OFFLINE ONLY en Phase 0 (DEC-0017) ; Q-06 a été fermée par DEC-0022 (vérification contractuelle reportée à une phase ultérieure, décision HUMAIN distincte requise).
 - Les workloads synthétiques figés seulement sont autorisés (DEC-0018).
-- La validation du threat model est différée à la revue MAIN-AUDIT (DEC-0019).
+- Le threat model est approuvé par HUMAIN comme référence pour Phase 0 (DEC-0019, 8 risques résiduels acceptés) ; la revue MAIN-AUDIT n'est pas signée.
 - Phase 1 reste bloquée jusqu'à clôture formelle de Phase 0 (DEC-0020). LINK/transport connecté reste sans GO (DEC-0021).
 
 ## Fermeture Q-06 — 2026-12-18

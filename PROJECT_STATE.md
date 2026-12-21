@@ -1,16 +1,22 @@
 # État courant — 2026-12-21 — PR #32 (DEV-041) fusionnée sur `main`
 
 - `main` : `997e98fabf84443c8321c10c02fe23e15e5492ca` (fusion PR #32 le 2026-12-21 11:04 UTC ; HEAD PR `a93087f` ; base `d5afd9d`).
-- PR #32 : fermée, fusionnée ; branche distante `ai/PHASE-DEV-037-dsh-openai-adapter` supprimée. Travail DSH = **PHASE-DEV-041** (renuméroté après revue) ; `docs/DEV/PHASE-DEV-037.md` intact (Console Operations & Audit, PR #13, non fusionnée).
-- Tests locaux exécutés le 2026-12-21 sur `main` fusionnée sous Windows / Python 3.12.10 / pytest 9.1.1 : `python -m pytest tests --tb=short -o addopts=""` → **490 passed, 0 failed** en 96,77 s (FACT_VERIFIED local). Suite ciblée DEV-041 : 54 passed.
-- Fichiers locaux déclarés synchronisés : `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/DECISIONS.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `TASKS.md`, `AGENTS.md`.
-- PHASE0-001 : IN_PROGRESS. Collectes locales toujours FACT_REPORTED ; reproduction indépendante et revue MAIN-AUDIT encore requises.
+- PR #32 : fermée, fusionnée ; branche distante `ai/PHASE-DEV-037-dsh-openai-adapter` supprimée. Travail DSH = **PHASE-DEV-041** (renuméroté après revue) ; `docs/DEV/PHASE-DEV-037.md` intact (Console Operations & Audit, DONE, PR #13, merge `18dc7fa`).
+- Tests locaux exécutés le 2026-12-21 : sur `main` fusionnée (`997e98f`) `python -m pytest tests --tb=short -o addopts=""` → **490 passed, 0 failed** en 96,77 s ; ré-exécutés sur la branche de réconciliation DEV-042 → **490 passed** en 95,35 s (Windows, Python 3.12.10, pytest 9.1.1). Suite ciblée DEV-041 : 54 passed.
+- DEV-037 à DEV-041 : DONE et intégrées dans `main` (PR #13/#14/#15/#16/#32 ; merges `18dc7fa`, `f3d4f85`, `0060710`, `997e98f`). PHASE0-006/007/008 : PR #20/#21/#22/#23 fusionnées (`145ead4`, `e194c05`, `c185b74`, `6193c41`).
+- DEV-042 (réconciliation documentaire post-merge) : PR #33, en attente de fusion humaine ; aucun changement de code applicatif.
+- Fichiers locaux déclarés synchronisés : `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `TASKS.md`, `AGENTS.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/DECISIONS.md`.
+- PHASE0-001 : IN_PROGRESS. Collectes locales toujours FACT_REPORTED ; reproduction indépendante et revue MAIN-AUDIT encore requises. Brouillon MAIN-AUDIT `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_DRAFT.md` : DRAFT / NOT_SIGNED.
 - Q-03/Q-05 approuvées (DEC-0012/0013), précisées par DEC-0014 ; aucune vérification indépendante de l'inventaire n'en découle.
-- Q-06 reste ouverte ; Polymarket/RPC/Bubblemaps OFFLINE ONLY, aucun appel réseau réel autorisé en Phase 0.
-- WL-001 à WL-005 : mesures autorisées uniquement sur entrées synthétiques figées.
-- Threat model : validation différée après revue MAIN-AUDIT (DEC-0019).
+- Q-06 fermée par DEC-0022 ; Polymarket/RPC/Bubblemaps OFFLINE ONLY (DEC-0017), aucun appel réseau réel autorisé en Phase 0.
+- WL-001 à WL-005 : `NOT_MEASURED` ; mesures autorisées uniquement sur entrées synthétiques figées (DEC-0018, protocole approuvé).
+- Threat model : approuvé par HUMAIN comme référence pour Phase 0 (DEC-0019, 8 risques résiduels acceptés) ; revue MAIN-AUDIT non signée.
 - Phase 1 bloquée jusqu'à clôture et approbation formelles de Phase 0. Aucun GO LINK, socket, certificat réel ou déploiement (DEC-0020/0021).
 - MAIN-LEAD ne peut pas exécuter les agents installés sur le poste local ; HUMAIN doit transmettre leurs rapports et celui de MAIN-AUDIT pour qualification.
+
+---
+
+> **Archive historique.** Tout le contenu ci-dessous est conservé comme trace ; les statuts, HEAD et actions qu'il décrit sont périmés et ne doivent pas être utilisés comme état courant. L'état canonique est le résumé en tête de fichier.
 
 ---
 
@@ -137,26 +143,22 @@ Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, H
 - **Dernière preuve de tests consignée :** `python -m pytest tests --tb=short -o addopts=""` → **490 passed** (suite complète locale), exécutée le 2026-12-21.
 - **Socle :** API locale, orchestration, Board, ingestion offline, moteurs quantitatifs, GO/allowlist, identité de nœuds, middleware `X-Node-Token`, sandbox et audit, tickets structurés MAIN-LEAD vers 1M/2M.
 - **Limite majeure levée en DEV-036 :** `TicketDispatcher.dispatch()` transmet `Ticket.owner` comme `preferred_role`, le serveur valide le rôle et refuse tout `agent_id` client, la réservation est atomique et `assigned_role` est persisté/exposé.
-- **Roadmap coverage :** fichier `docs/00_BASELINE/ROADMAP_COVERAGE.md` actualisé le 2026-12-18 pour DEV-036 (421 tests).
-
-## Tâche active
-
-- **PHASE-DEV-041 — Adaptateur DSH OpenAI-compat (opt-in loopback strict).** — DONE, fusionnée par PR #32 (commit de fusion `997e98f`).
-- **Statut :** DONE — PR #32 fusionnée sur `main` le 2026-12-21 11:04 UTC (HEAD `a93087f`).
-- **Fiche :** `docs/DEV/PHASE-DEV-041.md` (DEV-037 restauré à l'identique, Console Operations & Audit, PR #13).
-- **Preuve :** 490 passed sur `main` fusionnée (2026-12-21, 96,77 s) ; 54 ciblés ; 12 tests `allow_loopback` strict.
-- **Prochaine tâche recommandée :** reprise du travail DEV restant (PR #13 DEV-037, PR #14/#16 DEV-038/DEV-040) ou décisions humaines Q-03/Q-05 ; aucune nouvelle phase ouverte sans arbitrage humain.
+- **Roadmap coverage :** fichier `docs/00_BASELINE/ROADMAP_COVERAGE.md` réconcilié par DEV-042 sur `main` @ `997e98f` (490 tests).
+- **Tâche de réconciliation :** DEV-042 — PR #33, en attente de fusion humaine ; aucun code applicatif modifié.
+- **Prochaine tâche recommandée :** aucune nouvelle phase ouverte sans arbitrage humain ; PHASE0-001 reste IN_PROGRESS et la clôture de Phase 0 n'est pas autorisée.
+- **Fiches DEV :** DEV-037 Console Operations & Audit (DONE, PR #13 `18dc7fa`), DEV-038 Board specialist views (DONE, PR #14/#13 `18dc7fa`), DEV-039 ROLE_UNAVAILABLE retry (DONE, PR #15 `f3d4f85`), DEV-040 persistance FactCheck/RiskReview (DONE, PR #16 `0060710`), DEV-041 adaptateur DSH (DONE, PR #32 `997e98f`). Toutes sont dans `docs/DEV/`.
 
 ## Lacunes connues — ne pas les déclarer résolues
 
-- Phase 0 : critères d'approbation humaine encore incomplets ; voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`.
-- Identité inter-nœuds : mTLS/certificats non vérifiés ; Q-03 (topologie) et Q-05 (fournisseur de secrets) ouvertes.
-- ALADDINO LINK : HELLO/CAPABILITIES, transport HTTPS inter-nœuds, retry/backoff/DLQ non livrés.
-- Board : UI Red Team / Fact-Checker / Risk Officer et reproduction de délibération passée manquantes.
-- Données : connecteurs réseau réels et Bubblemaps non livrés ; ingestion actuelle offline.
+- Phase 0 : critères d'approbation humaine encore incomplets ; voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md` (Q-01, Q-02, Q-04, Q-07, Q-08, Q-09, Q-10, Q-11, Q-12 ouvertes ou provisoires).
+- Identité inter-nœuds : mTLS/certificats non vérifiés ; Q-03 (topologie mono-hôte logique, DEC-0012/0014) et Q-05 (variables d'environnement, DEC-0013) décidées mais inventaire non vérifié indépendamment.
+- ALADDINO LINK : connecteurs HELLO/CAPABILITIES non connectés au transport, transport HTTPS inter-nœuds, retry/backoff/DLQ non livrés ; aucun GO réseau (DEC-0021).
+- Board : UI Red Team / Fact-Checker / Risk Officer et persistance formelle livrées (DEV-038/DEV-040) ; reproduction de délibération passée manquante.
+- Données : connecteurs réseau réels et Bubblemaps non livrés ; ingestion actuelle offline OFFLINE ONLY (DEC-0017/0022).
 - Quant : stress tests paramétriques et VaR paramétrique/Monte Carlo non livrés.
 - Résilience : sauvegarde/restauration RPO/RTO et rétention restent à décider/tester.
-- Gouvernance GitHub : protection effective de `main` non vérifiée.
+- Gouvernance GitHub : protection effective de `main` non vérifiée (Q-02).
+- Baseline : WL-001..WL-005 `NOT_MEASURED` ; rapport MAIN-AUDIT `DRAFT / NOT_SIGNED`.
 
 ## Garde-fous permanents
 

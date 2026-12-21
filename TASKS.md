@@ -26,9 +26,9 @@
   - [x] Recevoir un premier rapport Antigravity sur un poste ; synthèse publiée dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md`.
   - [ ] Reproduire indépendamment les constats et inventorier les autres nœuds éventuels.
   - [ ] Compléter la cartographie permissions, staging/canonique et réseau ; le rapport courant laisse ces éléments UNKNOWN.
-  - [ ] Confirmer les sources de données et contraintes contractuelles (Polymarket, RPC/on-chain, Bubblemaps non vérifiés).
-  - [ ] Mesurer les workloads ou documenter précisément les limites de mesure.
-  - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT.
+  - [ ] Confirmer les sources de données et contraintes contractuelles (Polymarket, RPC/on-chain, Bubblemaps non vérifiés) — Q-06 fermée par DEC-0022 : sources OFFLINE ONLY en Phase 0, vérification contractuelle reportée (DEC-0017/0022).
+  - [ ] Mesurer les workloads ou documenter précisément les limites de mesure — WL-001..WL-005 `NOT_MEASURED` ; protocole approuvé (DEC-0018), aucune exécution.
+  - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT — approuvé par HUMAIN comme référence (DEC-0019, 8 risques résiduels) ; revue MAIN-AUDIT non signée.
   - [x] Obtenir et consigner les décisions humaines Q-03 et Q-05 (DEC-0012/0013).
   - [x] Consigner les décisions humaines complémentaires du 2026-12-18 (DEC-0014 à DEC-0021) ; voir `docs/00_BASELINE/DECISIONS.md`.
 - **Critères de sortie :** voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
@@ -507,9 +507,11 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Limites :** `assigned_role` colonne NULL pour tâches historiques ; pas de file d'attente si rôle indisponible (échec 409 immédiat) ; mTLS/HELLO/CAPABILITIES/transport inter-nœuds restent hors périmètre (Q-03/Q-05).
 - **Suite séparée proposée :** DEV-037 UI Operations/Audit et rôles Board Red Team / Fact-Checker / Risk Officer ; DEV-038 ALADDINO LINK transport/mTLS/HELLO/retry-DLQ après décisions Q-03/Q-05.
 
-## PHASE-DEV-037 — Console Operations & Audit (TODO / cadrage prêt)
+## PHASE-DEV-037 — Console Operations & Audit (DONE, PR #13, merge `18dc7fa`)
 
-- **Statut :** IN_PROGRESS — implémentation réalisée directement sur GitHub ; CI et revue finale en attente.
+> Statut canonique : DONE — intégrée dans `main` par le merge `18dc7fa` (PR #13, agrégat DEV-037 + DEV-038). Les notes ci-dessous sont conservées comme trace historique de la période de développement.
+
+- **Statut historique :** IN_PROGRESS — implémentation réalisée directement sur GitHub ; CI et revue finale en attente.
 - **Branche :** `ai/PHASE-DEV-037-operations-audit-ui`, créée depuis le merge commit DEV-036 `f658e160fe91e9c6082929672c1daf07274c6afe`.
 - **Constat vérifié :** UI existante dans `src/aladdino/ui/static/index.html` et `app.js` ; vues dashboard/agents/tasks/executions/messages/models/errors/approvals/board/go/nodes. Endpoint `GET /api/audit` existe et le journal `AuditJournal` SQLite expose actuellement `list(limit=200)`. Les événements d'audit sont déjà partiellement visibles via la vue Messages, mais sans console dédiée.
 - **Objectif :** une console opérationnelle et d'audit dédiée, en lecture seule, qui aide HUMAIN/MAIN-LEAD à comprendre l'état et les décisions sans créer de nouvelles capacités d'exécution.
@@ -524,8 +526,8 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [x] CSP conservée ; aucun CDN/script tiers, endpoint mutatif ou stockage supplémentaire de token.
   - [x] Console Operations/Audit sans action de mutation, approbation ou exécution.
   - [x] Tests API écrits : filtres, pagination, tri stable, redaction, JSON malformé et limites ; tests statiques UI.
-  - [ ] Suite complète exécutée localement ; résultat exact reporté.
-  - [ ] CI PR verte sur le HEAD final.
+  - [x] Suite complète exécutée localement ; résultat exact reporté.
+  - [x] CI PR verte sur le HEAD final.
   - [x] `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `ROADMAP_COVERAGE.md` synchronisés.
 - **Hors périmètre :** modification d'état agent/tâche depuis la console Operations, exécution ORCHESTRATOR, approbation GO, administration des nœuds, gestion des secrets, UI Board Red Team/Fact-Checker/Risk Officer (DEV-038 séparée), transport inter-nœuds/mTLS (DEV-040).
 - **Garde-fous :** pas de modification de `main`, pas de merge, pas de déploiement, pas de nouvel endpoint mutatif, pas de secret dans navigateur/URL/log/export. Ne pas changer le modèle d'authentification sans phase dédiée.
@@ -535,10 +537,12 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 
 ## Développement contrôlé — PHASE-DEV-038
 
-### [ ] PHASE-DEV-038 — Board Red Team / Fact-Checker / Risk Officer
-- **Statut :** IN_PROGRESS — implémentation sur branche GitHub dédiée, CI en attente.
+### [x] PHASE-DEV-038 — Board Red Team / Fact-Checker / Risk Officer
+- **Statut :** DONE — intégrée dans `main` avec l'agrégat PR #13, merge `18dc7fa`.
+- **Statut historique :** IN_PROGRESS — implémentation sur branche GitHub dédiée, CI en attente.
 - **Branche :** `ai/PHASE-DEV-038-board-role-views`.
-- **Base :** branche DEV-037 / [PR #13](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13) (empilement explicite ; PR #13 non fusionnée).\n- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037.
+- **Base :** branche DEV-037 / [PR #13](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/13) (empilement explicite à l'époque de la PR #14 ; PR #13 fusionnée depuis, merge `18dc7fa`).
+- **PR :** [#14 — Board specialist review views](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/14), base = branche DEV-037 à l'époque.
 - **Objectif :** vues read-only spécialisées pour challenges Red Team, assertions/preuves Fact-Checker et facteurs de risque Risk Officer.
 - **Livré sur branche :**
   - [x] Sérialiser et restaurer contre-preuves, conditions d'invalidation et facteurs de risque dans les opinions.
@@ -547,21 +551,24 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
   - [x] Ajouter les trois panneaux de revue spécialisés, en lecture seule.
   - [x] Rendu DOM sûr via `textContent`, sans injection HTML.
   - [x] Ajouter tests API, round-trip SQLite et présence UI.
-  - [ ] Exécuter les tests DEV-038 et la suite complète ; vérifier CI GitHub.
-- **Limite explicite :** les objets FactCheck/RiskReview formels ne sont pas encore persistés. Ne pas présenter les claims/risk factors déclarés comme des validations indépendantes.
+  - [x] Exécuter les tests DEV-038 et la suite complète ; vérifier CI GitHub.
+- **Limite explicite (historique) :** les objets FactCheck/RiskReview formels n'étaient pas encore persistés à ce stade ; persistance formelle livrée par DEV-040 (PR #16, merge `0060710`). Ne pas présenter les claims/risk factors déclarés comme des validations indépendantes.
 - **Dépendance de merge :** DEV-037 / PR #13 doit être intégrée avant cette branche empilée. Aucun merge ou changement de `main` sans GO humain.
 - **Fiche :** `docs/DEV/PHASE-DEV-038.md`.
 
 
 ## Mise à jour d'intégration — DEV-037 / DEV-038 (18 décembre 2026)
 
+> Note historique : à cette date, PR #13 était encore ouverte. Depuis, la PR #13 a été fusionnée dans `main` par le merge `18dc7fa` (DEV-037 et DEV-038 DONE).
+
 - **PR #14 / DEV-038 :** fusionnée dans la branche ai/PHASE-DEV-037-operations-audit-ui ; commit de merge 96293ebdbb4069b5ee717173ecf9d68ae0c71e60. La branche dédiée DEV-038 a été supprimée selon le retour utilisateur.
-- **PR #13 :** toujours ouverte, cible main, tête 96293eb... contenant DEV-037 + DEV-038. main reste f658e16... ; aucune intégration canonique n'est présumée.
+- **PR #13 (historique) :** toujours ouverte à cette date, cible main, tête 96293eb... contenant DEV-037 + DEV-038 ; main restait alors f658e16... — fusionnée depuis par merge `18dc7fa`.
 - **Validation locale rapportée par l'utilisateur :** DEV-037 425 passed ; DEV-038 428 passed. Ces nombres sont des rapports locaux, pas des résultats exécutés par MAIN-LEAD.
 - **CI sur la tête agrégée PR #13 :** run 50284637255 SUCCESS ; Verify task handoff files et Run pytest suite SUCCESS.
 
-## PHASE-DEV-039 — File ROLE_UNAVAILABLE et retry idempotent (IN_PROGRESS)
+## PHASE-DEV-039 — File ROLE_UNAVAILABLE et retry idempotent (DONE, PR #15, merge `f3d4f85`)
 
+- **Statut canonique :** DONE — intégrée dans `main` par le merge `f3d4f85` (PR #15). Notes ci-dessous conservées comme trace.
 - **Branche :** ai/PHASE-DEV-039-role-unavailable-retry, créée depuis le commit agrégé DEV-037/038 96293eb...
 - **Objectif :** transformer le 409 ROLE_UNAVAILABLE immédiat en mise en attente durable et en reprise explicite, bornée et idempotente, sans fallback vers un autre rôle.
 - **Implémentation GitHub :**
@@ -575,16 +582,17 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Tests ajoutés :** persistance, idempotence, réservation concurrente de retry, backoff/épuisement, reprise après disponibilité (y compris agent déjà assigné/BUSY), récupération de lease expiré, migration v4→v5 et API.
 - **Validation DSH (HEAD 6e305e5) :** tests ciblés 13 passed ; suite complète 439 passed ; `git diff --check` sans erreur (warnings CRLF/LF attendus Windows). Working tree propre et branche alignée sur origin.
 - **Correction DSH :** `process_role_retries` isole les pertes de lease (`ValueError`) par item, journalise `ROLE_RETRY_LEASE_LOST` et continue le lot ; test `test_lease_lost_during_batch_does_not_abort_other_retries` ajouté.
-- **CI GitHub :** résultat sur le HEAD 6e305e5 à vérifier ; ne pas assimiler les résultats CI de commits antérieurs à cette validation.
-- **Prochaine étape :** attendre la CI sur 6e305e5, puis revue finale ; PR #15 à retargeter vers main après intégration de PR #13. Aucun merge sans GO humain.
+- **CI GitHub :** fusionnée dans `main` par la PR #15 (merge `f3d4f85`). Ne pas assimiler les résultats CI de commits antérieurs à cette validation.
+- **Statut canonique :** DONE — PR #15 fusionnée (`f3d4f85`). Aucun merge par l'agent ; la trace historique ci-dessus est conservée.
 
 
-## PHASE-DEV-040 — Persistance formelle FactCheck / RiskReview (IN_PROGRESS)
+## PHASE-DEV-040 — Persistance formelle FactCheck / RiskReview (DONE, PR #16, merge `0060710`)
 
+- **Statut canonique :** DONE — intégrée dans `main` par le merge `0060710` (PR #16). Notes ci-dessous conservées comme trace.
 - **Branche :** `ai/PHASE-DEV-040-board-review-persistence`, issue de `main` après merge DEV-039 (`f3d4f85`).
 - **Livré :** tables SQLite Board dédiées, méthodes append-only de création/lecture, sérialisation des RiskFactor/evidence, validation de confidence FactCheck et unicité des IDs.
 - **Tests ajoutés :** `tests/test_dev040_board_review_persistence.py` — round-trip après réouverture, champs imbriqués, append-only/duplicate ID, borne confidence.
-- **Reste :** endpoints API authentifiés et auditables par rôle, enrichissement API détail, UI séparant données déclarées et revues formelles, tests API/UI et validation CI/DSH.
+- **Reste (historique à ce stade) :** endpoints API authentifiés et auditables par rôle, enrichissement API détail, UI séparant données déclarées et revues formelles, tests API/UI et validation CI/DSH — livrés ensuite et fusionnés par PR #16.
 - **Fiche :** `docs/DEV/PHASE-DEV-040.md`.
 - **Limite :** aucune revue formelle n'est déclarée validée par la seule présence de données ; aucun GO, merge ou déploiement.
 
@@ -594,7 +602,7 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - [x] POST RiskReview avec rôle RISK OFFICER, validation opinion/délibération, facteurs/preuves, authentification nœud et audit.
 - [x] Formulaires UI et affichage séparé des enregistrements formels.
 - [x] Tests d'intégration ajoutés pour autorisation, refus sans token, liens invalides, persistance et audit.
-- [ ] CI verte sur le HEAD final et validation locale DSH.
+- [x] CI verte sur le HEAD final et validation locale DSH.
 
 - Mission DSH de validation locale/revue technique : `docs/DEV/DSH_HANDOFF_DEV-040.md`.
 
@@ -604,8 +612,8 @@ Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0,
 - **Correctif bloquant :** les handlers FactCheck/RiskReview lisent désormais l'identifiant de délibération dans `parts[3]` ; ajout de l'import `sqlite3` pour traiter les conflits d'identifiant.
 - **Validation DSH rapportée sur le HEAD corrigé :** tests ciblés **11 passed** ; suite complète **447 passed** ; `git diff --check` sans erreur (warnings CRLF/LF attendus sous Windows).
 - **Revue rapportée :** persistance append-only et round-trip SQLite, contraintes confidence, RBAC `WRITE_FACT_CHECK` / `WRITE_RISK_REVIEW`, authentification `X-Node-Token`, validation des liens et audit vérifiés.
-- **CI GitHub :** run `50298160174` sur le commit `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` encore IN_PROGRESS au dernier contrôle ; aucun PASS CI déclaré.
-- **Statut :** DEV-040 reste IN_PROGRESS jusqu'à vérification CI et revue/GO humain. PR #16 ouverte, non fusionnée ; `main` inchangée à `f3d4f85`.
+- **CI GitHub (historique) :** run `50298160174` sur le commit `5a0fa3e52c51b4a38f0497db058c07332ccf4eff` était IN_PROGRESS au dernier contrôle à cette date.
+- **Statut canonique :** DONE — PR #16 fusionnée dans `main` par le merge `0060710`. Trace historique conservée.
 
 
 ## PHASE0-003 — Décisions d'architecture Q-03 / Q-05
@@ -637,10 +645,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **DEV-039 / PR #15** : intégrée dans `main` par merge `f3d4f85`.
 - **DEV-040 / PR #16** : intégrée dans `main` par merge `0060710` ; validation complète rapportée : 447 tests passés.
 - **PHASE0-003 / PR #17** : intégrée dans `main` par merge `492cb9c` ; dossier Q-03/Q-05 livré.
-- **Décisions Q-03 et Q-05** : toujours ouvertes ; DEC-0012 et DEC-0013 restent des propositions `PROPOSED / PENDING_HUMAN`. Aucun choix de topologie physique ni de fournisseur concret de secrets n'est approuvé.
+- **Q-03 et Q-05 (historique de cette note)** : à la date du 2026-12-18, elles avaient été approuvées par HUMAIN (DEC-0012/DEC-0013) ; la note « toujours ouvertes » qui figurait ici était erronée et est annulée par la section « Décisions humaines Q-03 / Q-05 — 2026-12-18 » ci-dessous et par `DECISIONS.md`.
 - **PHASE0-001** : reste `IN_PROGRESS`. Les travaux DEV et PHASE0-003 ne valent pas clôture de la baseline.
-- **Séquence** : pas de transport inter-nœuds, mTLS ou configuration réseau réelle avant arbitrages humains et revue de sécurité.
-- **État canonique observé** : `main` à `492cb9c8fa92a29e0af931c95240ebbd1d341317` au 2026-12-18T13:11:11Z.
+- **Séquence** : pas de transport inter-nœuds, mTLS ou configuration réseau réelle avant revue MAIN-AUDIT et GO HUMAIN distinct (DEC-0020/0021).
+- **État canonique observé** : `main` à `492cb9c8fa92a29e0af931c95240ebbd1d341317` au 2026-12-18T13:11:11Z ; état réconcilié ensuite dans « Réconciliation post-merge PR #32 — 2026-12-21 (DEV-042) ».
 
 
 ## Décisions humaines Q-03 / Q-05 — 2026-12-18
@@ -651,10 +659,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.
 
 
-## PHASE0-006 — Spécification transport sécurisé ALADDINO LINK
+## PHASE0-006 — Spécification transport sécurisé ALADDINO LINK (DONE, PR #20, merge `145ead4`)
 
-- **Statut :** IN_PROGRESS — spécification PROPOSED, revue technique reçue, corrections documentaires en cours.
-- **Branche / PR :** `ai/PHASE0-006-link-secure-transport-spec` / [PR #20](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/20), draft, non fusionnée.
+- **Statut canonique :** DONE — spécification PROPOSED livrée et fusionnée par la PR #20 (merge `145ead4`). Aucun transport connecté livré.
+- **Statut historique :** IN_PROGRESS — spécification PROPOSED, revue technique reçue, corrections documentaires en cours.
+- **Branche / PR :** `ai/PHASE0-006-link-secure-transport-spec` / [PR #20](https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/20), fusionnée.
 - **Base :** `main` à `347e95ebab83851cfb3a48e40a614bea8cf21124`; HEAD initial `a706a6cf2b2cc43519b4a3d15341a33d88bed64b`.
 - **Livrable :** `docs/DEV/PHASE0-006-LINK-SECURE-TRANSPORT-SPEC.md`, complété par les contrats proposés SAN URI, révocation, fingerprint/rotation, migration du registre, ACL par type, paramètres, anti-replay, ACK/DLQ, certificats éphémères, coexistence HTTP et tests négatifs.
 - **Preuve :** revue technique du 2026-12-18 ; comparaison GitHub initiale : 1 commit en avance, 0 en retard, 1 seul fichier modifié. Les trois fichiers de handoff sont ajoutés dans cette mise à jour documentaire.
@@ -663,9 +672,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Dépendances avant contrats purs :** revue MAIN-AUDIT et validation HUMAIN des choix de sécurité PROPOSED.
 - **Prochaine action :** revue de la spécification amendée et validation du mapping ACL / paramètres ; ensuite seulement, éventuelle autorisation explicite de l'étape 1 (contrats purs HELLO/CAPABILITIES sans socket).
 
-## PHASE0-007 — Contrats purs HELLO/CAPABILITIES
+## PHASE0-007 — Contrats purs HELLO/CAPABILITIES (DONE, PR #21, merge `e194c05`)
 
-- **Statut :** IMPLEMENTED — en attente de CI/revue ; branche dédiée et PR vers PHASE0-006.
+- **Statut canonique :** DONE — contrats purs livrés et fusionnés par la PR #21 (merge `e194c05`).
+- **Statut historique :** IMPLEMENTED — en attente de CI/revue ; branche dédiée et PR vers PHASE0-006.
 - **Base :** HEAD corrigé de PHASE0-006 (fecb29ea10e8f0fd59992d90c674066e14fc8fe1).
 - **Livrables :** src/aladdino/protocol/handshake.py et tests/test_phase0_007_link_handshake.py.
 - **Périmètre :** dataclasses immuables, parsing strict, champs obligatoires/inconnus, identifiants canoniques, nonce base64url 256 bits, rôle connu, capabilities identifiants, supported_message_types limités à MessageType, timestamps timezone-aware, TTL/skew et limites de taille.
@@ -675,8 +685,9 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Prochaine action :** CI puis revue de code ; ne pas étendre au transport TLS sans nouvelle autorisation.
 
 
-### PHASE0-008 — Horodatages canoniques HELLO/CAPABILITIES
-- **Statut :** IN_PROGRESS — PR en attente de CI.
+### PHASE0-008 — Horodatages canoniques HELLO/CAPABILITIES (DONE, PR #22, merge `c185b74`)
+- **Statut canonique :** DONE — fusionnée par PR #22 (merge `c185b74`) ; closeout PR #23 (`6193c41`).
+- **Statut historique :** IN_PROGRESS — PR en attente de CI.
 - **Portée :** imposer `YYYY-MM-DDTHH:MM:SSZ` aux champs temporels des contrats purs ; rejeter offsets, séparateur espace, fractions et absence de fuseau.
 - **Fichiers :** `src/aladdino/protocol/handshake.py`, `tests/test_phase0_007_link_handshake.py`, spec PHASE0-006 §12.12 et fichiers de transmission.
 - **Validation :** tests de rejet ajoutés ; exécution locale non disponible depuis MAIN-LEAD. Résultat CI à vérifier avant clôture.
@@ -714,7 +725,7 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Revue documentaire de docs/00_BASELINE/THREAT_MODEL.md apres DEV-036 -> DEV-040.
 - Entree << Routage 1M/2M >> obsolete retiree ; surfaces DEV-036 -> DEV-040 ajoutees.
 - 8 menaces non couvertes confirmees inchangees.
-- DEC-0019 reste DEFERRED_PENDING_MAIN_AUDIT ; aucun GO.
+- Note historique : DEC-0019 etait alors DEFERRED_PENDING_MAIN_AUDIT. Depuis, DEC-0019 est APPROVED_BY_HUMAN (threat model approuve comme reference Phase 0, 8 risques residuels acceptes) ; la revue MAIN-AUDIT reste non signee. Aucun GO.
 
 ## Brouillon MAIN-AUDIT PHASE0-001 - 2026-12-18
 
@@ -744,3 +755,34 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Comportement :** `/api/models` expose `local-dsh-openai` `available=True detail=configured` ; invocation via `remote_api` -> OpenAI-compat DSH.
 - **Validation :** 54 passed sur `test_dev041_allow_loopback_strict.py` + `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py` ; suite complete locale 490 passed ; re-executee sur `main` fusionnee 490 passed (96,77 s) ; `/api/models` verifie.
 - **Limites :** `DSH_LOCAL_API_TOKEN` non lu automatiquement (env process) ; `deepseek_harness` reste placeholder `/v1/tasks/invoke` ; un seul modele mappe.
+
+
+## PHASE-DEV-042 — Réconciliation documentaire post-merge PR #32 (IN_PROGRESS, PR #33)
+
+- **Statut :** IN_PROGRESS — PR #33 ouverte, en attente de relecture et fusion humaines.
+- **Pilote :** MAIN-LEAD (DeepSeek Harness).
+- **Branche :** `ai/PHASE-DEV-041-post-merge-reconcile`, issue de `main` @ `997e98f` (fusion PR #32).
+- **Périmètre :** documentation uniquement ; aucun code applicatif modifié.
+- **Objectif :** réconcilier `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/DEV/PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` (et notes `OPEN_QUESTIONS.md`/`DECISIONS.md`) avec `main` @ `997e98f` et les décisions humaines DEC-0012 à DEC-0022 ; marquer l'historique contradictoire comme archive.
+- **Critères d'acceptation :**
+  - [x] Etat Git de reference consigne (`main` `997e98f`, fusion PR #32 2026-12-21 11:04 UTC, branche distante supprimee).
+  - [x] DEV-037 a DEV-041 et PHASE0-003/006/007/008 marques DONE avec merge/PR.
+  - [x] Q-03/Q-05 decidees, Q-06 fermee, threat model approuve par HUMAIN (revue MAIN-AUDIT non signee) ; WL non mesures ; MAIN-AUDIT `DRAFT / NOT_SIGNED`.
+  - [x] Contradictions historiques annulees ou marquees archive ; sources de verite en tete de fichier.
+  - [x] Criteres de sortie Phase 0 etablis a 1/10 satisfaits en totalite, 2 partiels, 7 non satisfaits ; PHASE0-001 reste IN_PROGRESS.
+  - [x] `PHASE-DEV-041.md` et `PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md` coherents (ce dernier laisse comme note historique datee).
+  - [x] Suite complete executee : 490 passed (95,35 s, 2026-12-21) ; aucun code modifie.
+  - [x] CI GitHub sur la tete poussee de la PR #33 verifiee.
+  - [ ] Relecture et fusion humaines.
+- **Documents :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/DECISIONS.md`.
+- **Garde-fous :** aucun merge, aucun deploiement, aucun port nouveau, aucune action sur `main` ; Phase 1 reste `BLOCKED`.
+
+## Réconciliation post-merge PR #32 — 2026-12-21 (DEV-042)
+
+- **Résultat :** réconciliation documentaire uniquement ; aucun code applicatif modifié.
+- **Référence canonique vérifiée :** `main` à `997e98fabf84443c8321c10c02fe23e15e5492ca` (fusion PR #32, 2026-12-21 11:04 UTC).
+- **Intégrations vérifiées par ascendance Git :** DEV-037 (PR #13, `18dc7fa`), DEV-038 (PR #14/#13, `18dc7fa`), DEV-039 (PR #15, `f3d4f85`), DEV-040 (PR #16, `0060710`), DEV-041 (PR #32, `997e98f`) ; PHASE0-004 (#18 `0e707ef`), PHASE0-005 (#19 `347e95e`), PHASE0-006 (#20 `145ead4`), PHASE0-007 (#21 `e194c05`), PHASE0-008 (#22/#23 `c185b74`/`6193c41`).
+- **Décisions humaines prises en compte :** DEC-0012/0013/0014 (Q-03/Q-05), DEC-0019 (threat model approuvé, 8 risques résiduels), DEC-0020/0021 (Phase 1 bloquée, aucun GO LINK/réseau), DEC-0022 (Q-06 fermée).
+- **Baseline :** PHASE0-001 IN_PROGRESS ; MAIN-AUDIT `DRAFT / NOT_SIGNED` ; WL-001..WL-005 `NOT_MEASURED` ; 490 passed (mesure locale 2026-12-21, 96,77 s) ; critères de sortie 1/10 satisfaits en totalité (`docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`).
+- **Fichiers :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md` (notes), `docs/00_BASELINE/DECISIONS.md` (intitulé).
+- **Garde-fous :** aucun code applicatif, aucun merge, aucun déploiement, aucun port réseau nouveau.

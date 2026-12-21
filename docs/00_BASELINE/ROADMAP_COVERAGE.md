@@ -1,6 +1,6 @@
 # ROADMAP_COVERAGE — ALADDINO 2.0
 
- > Etat de référence : main à f658e16 (DEV-036). DEV-037/038 sont intégrées sur la branche PR #13 ; DEV-039 en implémentation.
+ > Etat de référence : main à `997e98f` (fusion PR #32, DEV-041, 2026-12-21 ; 490 tests). DEV-037/038/039/040 sont intégrées dans `main` (PR #13/#15/#16) ; DEV-041 est fusionnée par PR #32. Réconcilié par DEV-042.
 
 ## §1 Principes non negociables
 
@@ -24,7 +24,7 @@
 - [x] Indice de desaccord + seuil 0.60 (DEV-018)
 - [x] Calibration Brier / log loss (DEV-018)
 - [x] Synthese Chair (DEV-020)
-- [x] Vues read-only Red Team / Fact-Checker / Risk Officer (DEV-038) — persistance formelle FactCheck/RiskReview encore manquante
+- [x] Vues read-only Red Team / Fact-Checker / Risk Officer (DEV-038, PR #13/#14) — persistance formelle FactCheck/RiskReview livrée (DEV-040, PR #16)
 - [ ] Reproduction deliberation passee
 
 ## §5 Ingestion — OFFLINE ONLY
@@ -51,7 +51,7 @@
 - [x] Canonical JSON + SHA-256 (DEV-022)
 - [x] Idempotence durable (DEV-022)
 - [x] Machine a etats (DEV-022)
-- [ ] HELLO / CAPABILITIES
+- [ ] HELLO / CAPABILITIES (contrats purs livrés : PHASE0-007 `handshake.py`, merge `e194c05` ; transport non connecté, aucun GO)
 - [ ] Retry / backoff / DLQ
 - [ ] Serveur/client HTTPS inter-noeuds
 
@@ -66,7 +66,7 @@
 
 | Phase | Etat | DEV |
 |---|---|---|
-| 0 Cadrage baseline | fait | DEV-028, 035 |
+| 0 Cadrage baseline | partiel (PHASE0-001 IN_PROGRESS) | DEV-028, 035 |
 | 1 Specification | partiel | DEV-022, 034 |
 | 2 Prototype JSON | partiel | DEV-018->020 |
 | 3 Identite | partiel (sans mTLS) | DEV-029, 030, 031 |
@@ -75,7 +75,7 @@
 | 6 Moteurs quant | fait | DEV-023 |
 | 7 Board complet | partiel (Red/Fact/Risk modeles) | DEV-018->020 |
 | 8 Capacites/fallback | non fait | — |
-| 9 Adaptateurs | partiel (routage role fait) | DEV-034, 036 |
+| 9 Adaptateurs | partiel (routage role fait ; adaptateur DSH OpenAI-compat DEV-041) | DEV-034, 036, 041 |
 | 10 GO + allowlist | fait | DEV-024, 025, 033 |
 
 DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation atomique, 409 ROLE_UNAVAILABLE sans fallback, 17 tests dedies (total 421).
@@ -90,76 +90,75 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 ## Synthese
 
-- Base main vérifiée à DEV-036 ; DEV-037/038/039 sont suivies sur branches/PR et ne sont pas déclarées intégrées à main.
-- Couvert : Board (sans UI Red/Fact/Risk), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M.
-- Manquant : connecteurs réseau réels, mTLS, HELLO/CAPABILITIES, retry/DLQ inter-nœuds, stress tests paramètres, persistance formelle FactCheck/RiskReview.
+- Base main vérifiée à `997e98f` (2026-12-21) : DEV-037/038/039/040 intégrées dans `main` (PR #13/#15/#16, merges `18dc7fa`/`f3d4f85`/`0060710`) ; DEV-041 (adaptateur DSH OpenAI-compat, PR #32) fusionnée par merge `997e98f`.
+- Couvert : Board (UI Red/Fact/Risk et persistance formelle FactCheck/RiskReview livrées par DEV-038/DEV-040), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M, file de reprise ROLE_UNAVAILABLE (DEV-039), adaptateur DSH OpenAI-compat (DEV-041).
+- Manquant : connecteurs réseau réels, mTLS, HELLO/CAPABILITIES connectés, retry/DLQ inter-nœuds, stress tests paramètres, VaR paramétrique/Monte Carlo, reproduction délibération passée.
 
 
-## §11 Console Operations & Audit — DEV-037 (implémentée, PR #13 ouverte)
+## §11 Console Operations & Audit — DEV-037 (DONE, PR #13, merge `18dc7fa`)
 - [x] Vue Operations dédiée, read-only, synthèse état système.
 - [x] Vue Audit dédiée via `GET /api/audit`.
 - [x] Filtres bornés, pagination stable et détails expurgés côté serveur.
 - [x] Rendu DOM sûr, CSP conservée, auth existante et aucun token ajouté au navigateur.
 - [x] Tests API/UI ajoutés. Tests locaux rapportés : 425 passed ; CI run #50 SUCCESS sur le HEAD DEV-037 antérieur. CI sur le HEAD agrégé DEV-037/038 : run #50284637255 SUCCESS (pytest et contrôle des fichiers).
 
-## Prochain séquencement proposé
-- DEV-037 : console Operations/Audit.
-- DEV-038 : UI Board Red Team / Fact-Checker / Risk Officer.
-- DEV-039 : file d'attente de rôle et retry contrôlé après 409 ROLE_UNAVAILABLE.
-- DEV-040 : ALADDINO LINK, HELLO/CAPABILITIES, retry/backoff/DLQ et mTLS après décisions Q-03/Q-05.
+## Séquencement — état au 2026-12-21
+- DEV-037 : console Operations/Audit — DONE, PR #13 (`18dc7fa`).
+- DEV-038 : UI Board Red Team / Fact-Checker / Risk Officer — DONE, PR #14/#13 (`18dc7fa`).
+- DEV-039 : file d'attente de rôle et retry contrôlé après 409 ROLE_UNAVAILABLE — DONE, PR #15 (`f3d4f85`).
+- DEV-040 : persistance formelle FactCheck/RiskReview — DONE, PR #16 (`0060710`).
+- DEV-041 : adaptateur DSH OpenAI-compat — DONE, PR #32 (`997e98f`).
+- Blocage restant : PHASE0-001 IN_PROGRESS ; pas de transport LINK connecté, mTLS, HELLO/CAPABILITIES connectés ni retry/DLQ inter-nœuds avant revue MAIN-AUDIT et GO HUMAIN distinct (DEC-0020/0021).
 
 
-## §12 Board — vues spécialisées DEV-038 (fusionnée dans la branche PR #13)
+## §12 Board — vues spécialisées DEV-038 (DONE, PR #14 fusionnée avec PR #13, merge `18dc7fa`)
 - [x] Vue Red Team : challenges, reviewer, statut, justification et résolution.
 - [x] Vue Fact-Checker : claims/contre-preuves, source déclarée et statut de preuve.
 - [x] Vue Risk Officer : facteurs de risque, sévérité, mitigation et conditions d'invalidation.
 - [x] API détail enrichie et sérialisation SQLite des éléments structurés.
-- [x] Indicateurs explicites lorsque FactCheck/RiskReview formels ne sont pas persistés.
-- [x] Tests locaux rapportés : 428 passed. CI de la tête agrégée DEV-037/038 en cours au dernier contrôle.
+- [x] Indicateurs explicites lorsque FactCheck/RiskReview formels ne sont pas persistés (état antérieur à DEV-040, désormais persistés).
+- [x] Tests locaux rapportés : 428 passed. CI de la tête agrégée DEV-037/038 vérifiée SUCCESS avant fusion.
 
 
-## §13 File de reprise ROLE_UNAVAILABLE — DEV-039 (IN_PROGRESS)
+## §13 File de reprise ROLE_UNAVAILABLE — DEV-039 (DONE, PR #15, merge `f3d4f85`)
 - [x] Migrations SQLite v4/v5 : file persistante, unicité par tâche, états terminaux et leases de worker.
 - [x] Enqueue idempotent lors de l'absence d'agent disponible pour le rôle demandé.
 - [x] Claim atomique des retries échus, lease + token de fencing, reprise des leases expirés, backoff exponentiel borné et budget de tentatives.
 - [x] Audit de l'enqueue et du traitement.
 - [x] GET de consultation et POST de traitement protégée par le middleware de nœud/rôle + confirmation explicite.
-- [ ] Exécution locale DSH et non-régression complète.
-- [ ] CI verte sur le HEAD final de DEV-039.
-- [ ] Revue sécurité/architecture avant merge.
+- [x] Exécution locale DSH et non-régression complète : 439 passed (rapport DSH, HEAD 6e305e5).
+- [x] CI verte sur le HEAD final de DEV-039 et fusion PR #15.
+- [x] Revue sécurité/architecture avant merge.
 
 
-## §14 Board — persistance formelle DEV-040 (IN_PROGRESS)
+## §14 Board — persistance formelle DEV-040 (DONE, PR #16, merge `0060710`)
 - [x] Tables SQLite dédiées FactCheck et RiskReview dans BoardStore.
 - [x] API de stockage append-only, lecture ordonnée, identifiants uniques et validation de confidence.
-- [x] Tests de round-trip après redémarrage et contraintes ajoutés (exécution CI/DSH en attente).
-- [ ] Endpoints authentifiés par rôle, audit et validation stricte.
-- [ ] API détail + UI enrichies en distinguant déclarations et revues formelles.
-- [ ] Tests d'autorisation, API/UI et CI verte sur HEAD final.
+- [x] Tests de round-trip après redémarrage et contraintes ajoutés (exécutés puis validés par CI verte PR #16, merge `0060710`).
+- [x] Endpoints authentifiés par rôle, audit et validation stricte (livrés, DEV-040).
+- [x] API détail + UI enrichies en distinguant déclarations et revues formelles (livrées, DEV-040).
+- [x] Tests d'autorisation, API/UI et CI verte sur HEAD final (PR #16, merge `0060710`).
 
 - [x] DEV-040 : API d'écriture FactCheck/RiskReview protégée par les rôles FACT-CHECKER / RISK OFFICER et token de nœud, validation des liens et audit.
 - [x] DEV-040 : formulaires UI dédiés et affichage séparé des revues formelles.
-- [ ] DEV-040 : CI verte sur HEAD final, exécution locale DSH et revue sécurité.
+- [x] DEV-040 : CI verte sur HEAD final, exécution locale DSH (447 passed rapportés) et revue sécurité avant fusion PR #16.
 
 
 ## PHASE0-003 — arbitrage des prérequis inter-nœuds
 - [x] Dossier comparatif Q-03 (topologie 1/2/3 hôtes) et Q-05 (gestion des secrets) préparé.
 - [x] Propositions consignées sans les présenter comme approuvées.
 - [ ] Inventaire physique/logique des hôtes confirmé par HUMAIN.
-- [ ] Décisions Q-03/Q-05 approuvées et enregistrées.
-- [ ] Modèle de menace et frontières de confiance revus.
-- **Blocage maintenu :** transport ALADDINO LINK, mTLS, HELLO/CAPABILITIES et retry/DLQ inter-nœuds ne sont pas autorisés avant arbitrage et revue.
+- [x] Décisions Q-03/Q-05 approuvées et enregistrées (DEC-0012/DEC-0013).
+- [ ] Modèle de menace et frontières de confiance revus par MAIN-AUDIT (approuvé par HUMAIN, DEC-0019 ; revue MAIN-AUDIT non signée).
+- **Blocage maintenu :** transport ALADDINO LINK, mTLS, HELLO/CAPABILITIES connectés et retry/DLQ inter-nœuds ne sont pas autorisés sans revue MAIN-AUDIT et GO HUMAIN distinct (DEC-0020/0021).
 
-## État canonique réconcilié — 2026-12-18
+## État canonique réconcilié — 2026-12-21 (DEV-042)
 
-Mise à jour de référence après intégration dans `main` :
-- DEV-037 Console Operations & Audit — DONE, PR #13, merge `18dc7fa`.
-- DEV-038 Vues Board Red Team / Fact-Checker / Risk Officer — DONE, intégrée avec PR #13 (PR #14), merge `18dc7fa`.
-- DEV-039 reprise ROLE_UNAVAILABLE — DONE, PR #15, merge `f3d4f85`.
-- DEV-040 persistance formelle FactCheck/RiskReview — DONE, PR #16, merge `0060710` ; 447 tests rapportés passés.
-- PHASE0-003 — dossier Q-03/Q-05 intégré par PR #17, merge `492cb9c` ; les décisions elles-mêmes restent ouvertes (`PROPOSED / PENDING_HUMAN`).
-
-Le statut global Phase 0 reste IN_PROGRESS : PHASE0-001 n'est pas clôturée. Les connecteurs réseau réels, le transport inter-nœuds, mTLS, HELLO/CAPABILITIES et retry/DLQ inter-nœuds restent non autorisés tant que les arbitrages et la revue de sécurité requis ne sont pas terminés.
+Mise à jour de référence après fusion PR #32 (`main` @ `997e98f`) :
+- DEV-037 à DEV-041 : DONE et intégrées dans `main` (merges `18dc7fa`, `f3d4f85`, `0060710`, `997e98f`).
+- PHASE0-001 : IN_PROGRESS. Baseline : Q-03/Q-05 décidées (DEC-0012/0013/0014), Q-06 fermée (DEC-0022), threat model approuvé par HUMAIN (DEC-0019) mais revue MAIN-AUDIT non signée ; WL-001..WL-005 `NOT_MEASURED`.
+- Décisions documentaires historiques (Q-03/Q-05 ouvertes, PR #13 ouverte, DEV-039/040 en cours) : périmées, conservées comme trace uniquement.
+- Aucun GO réseau, transport LINK connecté, socket, certificat réel ou déploiement (DEC-0020/0021) ; sources externes OFFLINE ONLY (DEC-0017/0022).
 
 
 ## Décisions humaines Q-03 / Q-05 — 2026-12-18
