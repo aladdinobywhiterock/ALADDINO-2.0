@@ -784,3 +784,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-041-post-merge-reconcile`, PR #33 ouverte (base `main` `997e98f`), titre mis a jour en `docs(dev-042): reconciliation documentaire post-merge PR #32` ; commits `859cfbd` (reconciliation initiale post-fusion, 4 fichiers dont `docs/DEV/PHASE-DEV-041.md`), `876c3db` (DEV-042, 7 fichiers de baseline et handoff), `001ced5` (consignation CI) pousses ; aucune modification directe de `main`, aucun merge.
 - **Risques ou points d'attention :** Phase 0 reste `IN_PROGRESS` ; Phase 1 `BLOCKED` ; aucun GO LINK/socket/certificat/reseau/deploiement (DEC-0020/0021) ; les sources externes restent OFFLINE ONLY (DEC-0017/0022) ; Q-02 (protection de branche `main`) reste a verifier par HUMAIN.
 - **Prochaine action recommandee :** relecture humaine de la PR #33 puis suite du plan propose par HUMAIN (collecte PHASE0-001 en lecture seule, contre-verification DSH independante, finalisation MAIN-AUDIT, cloture Phase 0) sur autorisation explicite.
+
+### 2026-12-21 — DEV-042 — consignation du constat Q-02 (protection de `main`)
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** consignation documentaire du constat verifie par API GitHub : `main` non protegee (`protected=false`, `protection.enabled=false`) ; Q-02 **OPEN** — protection effective non configuree ; configuration humaine des regles de protection GitHub requise, puis verification independante ; critere de sortie Phase 0 non satisfait tant que cette verification n'est pas concluante. Aucune modification de parametres GitHub, aucun merge, `main` inchangee a `997e98f`.
+- **Fichiers modifies :** `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** aucun test relance (documentation uniquement) ; `git diff --check` execute ; CI GitHub a verifier sur la nouvelle tete.
+- **Commit / PR :** commit pousse sur `ai/PHASE-DEV-041-post-merge-reconcile` (PR #33) ; aucune modification directe de `main`.
+- **Risques ou points d'attention :** une modification documentaire ne clot pas Q-02 ; la configuration GitHub doit preceder la fusion de la PR #33 selon la recommandation humaine.
+- **Prochaine action recommandee :** configuration humaine de la protection de `main`, verification independante, puis mise a jour des documents avec la preuve obtenue.

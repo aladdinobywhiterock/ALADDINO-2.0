@@ -1,6 +1,6 @@
 # ACCEPTANCE_CRITERIA — Phase 0
 
-> Etat au 2026-12-21 (main `997e98f`, fusion PR #32 ; 490 tests passed ; reconcilié par DEV-042).
+> Etat au 2026-12-21 (main `997e98f`, fusion PR #32 ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub : `main` non protegee).
 > Aucune case n'est cochée sans preuve enregistrée. PHASE0-001 reste `IN_PROGRESS`.
 
 ## Documents produits
@@ -33,7 +33,7 @@
 | 6 | WL-001 a WL-005 mesures ou declares non mesurables | [ ] non satisfait | `NOT_MEASURED` ; protocole approuve (DEC-0018), aucune execution |
 | 7 | Rapport MAIN-AUDIT signe | [ ] non satisfait | brouillon `DRAFT / NOT_SIGNED` |
 | 8 | Threat model et risques residuels | [ ] partiel | approuve par HUMAIN comme reference (DEC-0019, 8 risques residuels acceptes) ; revue MAIN-AUDIT non signee |
-| 9 | Questions bloquantes traitees | [ ] partiel | Q-03/Q-05 decidees (DEC-0012/0013, precisees DEC-0014) ; Q-06 fermee (DEC-0022) ; Q-01, Q-02, Q-04, Q-07, Q-08, Q-09, Q-10, Q-11, Q-12 restent ouvertes |
+| 9 | Questions bloquantes traitees | [ ] partiel | Q-03/Q-05 decidees (DEC-0012/0013, precisees DEC-0014) ; Q-06 fermee (DEC-0022) ; Q-01, Q-04, Q-07, Q-08, Q-09, Q-10, Q-11, Q-12 restent ouvertes ; **Q-02 OPEN** — `main` non protegee (`protected=false`, `protection.enabled=false`, verifie par API GitHub le 2026-12-21) ; action requise : configuration humaine des regles de protection GitHub puis verification independante |
 | 10 | Criteres de sortie approuves | [ ] non satisfait | approbation HUMAIN explicite attendue |
 
 Bilan : **1/10 critere satisfait en totalite** (critere 1, documentation) ; 2 partiels (divergences, threat model) ; les 7 autres restent non satisfaits. La cloture de PHASE0-001 n'est pas prononcee.
@@ -51,7 +51,8 @@ Bilan : **1/10 critere satisfait en totalite** (critere 1, documentation) ; 2 pa
 
 ## Ce qui reste bloquant
 
-- Q-01 (licence), Q-02 (protection de branche `main`), Q-04 (lieu du Board), Q-07 (methode de calibration), Q-08 (gouvernance GO), Q-09 (RPO/RTO), Q-10 (retention), Q-11 (seuil 0.60 provisoire), Q-12 (signature GO) : ouvertes ou provisoires
+- Q-02 (protection de branche `main`) : **OPEN — protection effective non configurée** ; constat vérifié par API GitHub le 2026-12-21 (`protected=false`, `protection.enabled=false`) ; configuration humaine des règles de protection GitHub requise, puis vérification indépendante ; critère de sortie non satisfait tant que cette vérification n'est pas concluante.
+- Q-01 (licence), Q-04 (lieu du Board), Q-07 (methode de calibration), Q-08 (gouvernance GO), Q-09 (RPO/RTO), Q-10 (retention), Q-11 (seuil 0.60 provisoire), Q-12 (signature GO) : ouvertes ou provisoires
 - Rapport MAIN-AUDIT non signe ; contre-verification independante absente
 - WL-001 a WL-005 non mesures
 - mTLS, HELLO/CAPABILITIES connectes, connecteurs reseau : non autorises et non livres (DEC-0021)

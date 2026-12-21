@@ -773,6 +773,7 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - [x] `PHASE-DEV-041.md` et `PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md` coherents (ce dernier laisse comme note historique datee).
   - [x] Suite complete executee : 490 passed (95,35 s, 2026-12-21) ; aucun code modifie.
   - [x] CI GitHub sur la tete poussee de la PR #33 verifiee — run `50797814050` SUCCESS sur `876c3db` (Verify task handoff files + Run pytest suite).
+  - [x] Constat Q-02 consigne (2026-12-21) : `main` non protegee (`protected=false`, `protection.enabled=false`, verifie par API GitHub) ; statut OPEN, action humaine requise, critere de sortie non satisfait.
   - [ ] Relecture et fusion humaines.
 - **Documents :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/DECISIONS.md`.
 - **Garde-fous :** aucun merge, aucun deploiement, aucun port nouveau, aucune action sur `main` ; Phase 1 reste `BLOCKED`.

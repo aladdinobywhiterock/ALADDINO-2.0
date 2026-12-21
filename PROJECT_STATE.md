@@ -157,7 +157,7 @@ Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, H
 - Données : connecteurs réseau réels et Bubblemaps non livrés ; ingestion actuelle offline OFFLINE ONLY (DEC-0017/0022).
 - Quant : stress tests paramétriques et VaR paramétrique/Monte Carlo non livrés.
 - Résilience : sauvegarde/restauration RPO/RTO et rétention restent à décider/tester.
-- Gouvernance GitHub : protection effective de `main` non vérifiée (Q-02).
+- Gouvernance GitHub : **Q-02 OPEN** — `main` non protégée (`protected=false`, `protection.enabled=false`), constat vérifié par API GitHub le 2026-12-21 ; configuration humaine des règles de protection requise puis vérification indépendante.
 - Baseline : WL-001..WL-005 `NOT_MEASURED` ; rapport MAIN-AUDIT `DRAFT / NOT_SIGNED`.
 
 ## Garde-fous permanents
