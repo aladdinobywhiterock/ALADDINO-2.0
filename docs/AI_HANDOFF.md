@@ -766,3 +766,12 @@ Avant de céder la main, l'agent doit :
 - **Validation executee :** 54 passed cibles (`test_dev041_allow_loopback_strict.py` + `test_model_adapters.py` + `test_pr004_post_ci_ssrf.py` + `test_pr004_ssrf_and_api_security.py`) ; suite complete locale 490 passed en 79,76 s.
 - **Commit / PR :** commit de correctif pousse sur `ai/PHASE-DEV-037-dsh-openai-adapter` (PR #32) ; aucune fusion main.
 - **Prochaine action recommandee :** re-revue humaine de la PR #32.
+
+### 2026-12-21 — PHASE-DEV-041 — fusion PR #32 et reconciliation post-fusion
+- **Agent / modele :** DeepSeek Harness + utilisateur.
+- **Resume :** PR #32 fusionnee sur `main` par l'humain le 2026-12-21 11:04 UTC (merge `997e98fabf84443c8321c10c02fe23e15e5492ca`, HEAD PR `a93087f`, base `d5afd9d`) ; branche distante `ai/PHASE-DEV-037-dsh-openai-adapter` supprimee. Reconciliation documentaire post-fusion : `main` et PR #32 marques fusionnes dans `PROJECT_STATE.md`, `TASKS.md`, `docs/DEV/PHASE-DEV-041.md` ; description PR #32 mise a jour par l'utilisateur (54 cibles / 490 complets).
+- **Fichiers modifies :** `PROJECT_STATE.md`, `TASKS.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/AI_HANDOFF.md`.
+- **Validation executee :** suite complete locale sur `main` fusionnee : 490 passed en 96,77 s (2026-12-21, Windows, Python 3.12.10, pytest 9.1.1) ; aucun changement de code dans cette reconciliation.
+- **Commit / PR :** branche `ai/PHASE-DEV-041-post-merge-reconcile`, PR a ouvrir ; aucune modification directe de `main`.
+- **Risques ou points d'attention :** la fusion a ete effectuee par l'humain (pas par l'agent) ; `main` porte encore le texte « PR #32 ouverte » tant que la PR de reconciliation n'est pas fusionnee.
+- **Prochaine action recommandee :** fusion humaine de la PR de reconciliation ; puis reprise DEV-037 Console Operations & Audit (PR #13) ou decisions Q-03/Q-05.

@@ -1,8 +1,8 @@
-# État courant — 2026-12-21 — PR #32 (DEV-041) en revue, corrections appliquées
+# État courant — 2026-12-21 — PR #32 (DEV-041) fusionnée sur `main`
 
-- `main` : `d5afd9dd95a8201c99d780cfc8266ccf0864bb0c` (fusion PR #31, `docs(phase0-001): record DEC-0019, Q-06 closure, WL protocol, audit annexes`).
-- Branche active : `ai/PHASE-DEV-037-dsh-openai-adapter` (nom historique conservé, PR #32 ouverte, non fusionnée). Travail DSH renuméroté **PHASE-DEV-041** après demande de changements en revue ; `docs/DEV/PHASE-DEV-037.md` restauré à l'identique (Console Operations & Audit, PR #13).
-- Tests locaux exécutés le 2026-12-21 sous Windows / Python 3.12.10 / pytest 9.1.1 : `python -m pytest tests --tb=short -o addopts=""` → **490 passed, 0 failed** en 79,76 s (FACT_VERIFIED local). Suite ciblée DEV-037/DEV-041 : 54 passed (dont 12 tests `allow_loopback` strict).
+- `main` : `997e98fabf84443c8321c10c02fe23e15e5492ca` (fusion PR #32 le 2026-12-21 11:04 UTC ; HEAD PR `a93087f` ; base `d5afd9d`).
+- PR #32 : fermée, fusionnée ; branche distante `ai/PHASE-DEV-037-dsh-openai-adapter` supprimée. Travail DSH = **PHASE-DEV-041** (renuméroté après revue) ; `docs/DEV/PHASE-DEV-037.md` intact (Console Operations & Audit, PR #13, non fusionnée).
+- Tests locaux exécutés le 2026-12-21 sur `main` fusionnée sous Windows / Python 3.12.10 / pytest 9.1.1 : `python -m pytest tests --tb=short -o addopts=""` → **490 passed, 0 failed** en 96,77 s (FACT_VERIFIED local). Suite ciblée DEV-041 : 54 passed.
 - Fichiers locaux déclarés synchronisés : `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/DECISIONS.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `TASKS.md`, `AGENTS.md`.
 - PHASE0-001 : IN_PROGRESS. Collectes locales toujours FACT_REPORTED ; reproduction indépendante et revue MAIN-AUDIT encore requises.
 - Q-03/Q-05 approuvées (DEC-0012/0013), précisées par DEC-0014 ; aucune vérification indépendante de l'inventaire n'en découle.
@@ -141,12 +141,11 @@ Le contenu antérieur est conservé ci-dessous à titre de trace. Ses statuts, H
 
 ## Tâche active
 
-- **PHASE-DEV-036 — Routage réel des tickets selon owner 1M/2M.** — DONE
-- **Statut :** DONE — implémentation + tests livrés sur `ai/PHASE-DEV-036-role-routing` (PR à ouvrir).
-- **Branche :** `ai/PHASE-DEV-036-role-routing`.
-- **Point d'entrée :** `docs/DEV/PHASE-DEV-036.md`.
-- **Preuve :** 421 passed (404 + 17 DEV-036) ; migration v3 (`tasks.assigned_role`).
-- **Prochaine tâche recommandée :** reprise DEV-037 Console Operations & Audit (PR #13 ouverte) et DEV-038 rôles Board, puis DEV-040 persistance formelle (PR #16), ou décisions humaines Q-03/Q-05. La fiche DEV-037 `docs/DEV/PHASE-DEV-037.md` est conservée intacte.
+- **PHASE-DEV-041 — Adaptateur DSH OpenAI-compat (opt-in loopback strict).** — DONE, fusionnée par PR #32 (commit de fusion `997e98f`).
+- **Statut :** DONE — PR #32 fusionnée sur `main` le 2026-12-21 11:04 UTC (HEAD `a93087f`).
+- **Fiche :** `docs/DEV/PHASE-DEV-041.md` (DEV-037 restauré à l'identique, Console Operations & Audit, PR #13).
+- **Preuve :** 490 passed sur `main` fusionnée (2026-12-21, 96,77 s) ; 54 ciblés ; 12 tests `allow_loopback` strict.
+- **Prochaine tâche recommandée :** reprise du travail DEV restant (PR #13 DEV-037, PR #14/#16 DEV-038/DEV-040) ou décisions humaines Q-03/Q-05 ; aucune nouvelle phase ouverte sans arbitrage humain.
 
 ## Lacunes connues — ne pas les déclarer résolues
 
