@@ -22,8 +22,17 @@ Résumé des résultats CSV de `scripts/measure_workloads.py`, communiqué par H
 
 - `tests/test_phase0_wl_fixtures.py` : 5 passed.
 - `tests/test_dev043_risk.py` : 6 passed.
-- `tests/test_dev023_engines.py` : 44 passed.
-- Suite complète : 501 passed.
+- `tests/test_dev023_engines.py` : 29 passed *(corrigé : 44 → 29 ; total ciblé : 5 + 6 + 29 = 40 passed en 0,93 s)*.
+- Suite complète : 501 passed (reproduite en 84,58 s sur `main` @ `210dc94`).
+
+### 2.1 Valeurs détaillées reproduites en mode aperçu (Antigravity, sans `--append`)
+
+Exécution locale hors modification de `scripts/measure_workloads.py` (mode aperçu CSV ; `docs/00_BASELINE/METRICS_BASELINE.csv` non actualisé) :
+- **WL-001 :** `10` records, `completeness="COMPLETE"`, `missing_fields=0`, `source_freshness="NOT_MEASURABLE"`, `payload_size_bytes=2041`.
+- **WL-002 :** `10` records, `completeness="COMPLETE"`, `normalized_amount_total="55"`, `source_freshness="NOT_MEASURABLE"`, `payload_size_bytes=4602`.
+- **WL-003 :** `252` observations, `backtest_total_return="-0.3442682153747541066030653780"` (~`-0.344`), `backtest_trades=232`, `historical_var="0.006"`, `historical_cvar="0.006"`, `parametric_var="0.006212"`, `parametric_cvar="0.007778"`, `monte_carlo_var="0.006179016985518399"`, `monte_carlo_cvar="0.007733174935281448606772908367"`, `monte_carlo_simulations=5000`, `monte_carlo_seed=42`, `monte_carlo_reproducible=true`, `max_drawdown="0.0136757792731942055032020985"` (~`0.0137`), `stress_tests`: `market_down_5pct` (`var="0.056"`, `cvar="0.056"`) et `market_up_5pct` (`var="0"`, `cvar="0"`).
+
+Note : le dossier `MAIN-AUDIT` (`docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_DRAFT.md`) reste `DRAFT / NOT_SIGNED`, `PHASE0-001` reste `IN_PROGRESS` et `Q-02` reste `OPEN`.
 
 Ces résultats sont rapportés par HUMAIN. Ils ne constituent pas une exécution indépendante de MAIN-AUDIT. Le total de la suite complète est rapporté séparément des résultats ciblés.
 

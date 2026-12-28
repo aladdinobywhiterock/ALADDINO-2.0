@@ -955,3 +955,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-main-audit-transfer-2026-12-28` ; PR #47 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/47.
 - **Risques ou points d'attention :** ne pas confondre MEASURED sur fixtures synthétiques avec performances sur données réelles ; Q-02 OPEN ; Phase 1 BLOCKED ; aucun GO réseau/LINK/déploiement.
 - **Prochaine action recommandée :** MAIN-AUDIT examine le CSV source, reproduit les contrôles possibles et qualifie les preuves indépendamment.
+
+### 2026-12-28 — PHASE0-001 — correction décompte & consignation valeurs reproduites
+- **Agent / modèle :** Antigravity IDE (reproduction locale sur `main` @ `210dc94`).
+- **Résumé :** correction du décompte ciblé (`test_dev023_engines.py` : `44` → `29`, total ciblé `5 + 6 + 29 = 40`) et consignation des valeurs détaillées reproduites par `scripts/measure_workloads.py` en mode aperçu (sans `--append`).
+- **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_phase0_wl_fixtures.py tests/test_dev043_risk.py tests/test_dev023_engines.py -v -o addopts=""` (`40 passed in 0.93s`) ; `python -m pytest tests --tb=short -o addopts=""` (`501 passed in 84.58s`) ; `python scripts/measure_workloads.py` (mode aperçu, sans `--append`).
+- **Résultat / preuves :** `METRICS_BASELINE.csv` non actualisé ; modifications locales non committées sur `main` (`PROJECT_STATE.md`, `TASKS.md`) préservées ; `PHASE0-001` reste `IN_PROGRESS`, `Q-02` reste `OPEN`, `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
+- **Commit / PR :** branche `ai/PHASE0-001-audit-recount-2026-12-28` (issue de `ai/PHASE0-001-main-audit-transfer-2026-12-28`).
+- **Prochaine action recommandée :** revue humaine de la PR documentaire (et mise à jour dédiée de `METRICS_BASELINE.csv` sur branche séparée si souhaitée), puis signature `MAIN-AUDIT`.

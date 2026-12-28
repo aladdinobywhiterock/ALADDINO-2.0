@@ -676,7 +676,7 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 
 - **Référence Git :** base de la transmission `main` @ `210dc9483afee41bd4a0ad9c1eb75d0b5a941f8c` ; dossier ajouté sur branche dédiée ; PR #47 ouverte vers main, en attente de CI et revue humaine.
 - **WL-001..WL-003 :** MEASURED sur fixtures synthétiques/offline selon le rapport HUMAIN ; valeurs WL-001 (10 records COMPLETE), WL-002 (10 records, total normalisé 55), WL-003 (252 records, retour backtest -0.344, VaR/CVaR 0.006, drawdown 0.0137, Monte Carlo seed 42 / 5 000 simulations reproductibles, stress ±5 %).
-- **Tests rapportés :** 5 + 6 + 44 tests ciblés ; suite complète 501 passed. Qualification FACT_REPORTED jusqu'à reproduction indépendante.
+- **Tests reproduits :** 5 + 6 + 29 = 40 tests ciblés (corrigé de 44 → 29 pour `test_dev023_engines.py`) en 0,93 s ; suite complète 501 passed en 84,58 s. `METRICS_BASELINE.csv` non actualisé (`--append` non exécuté). `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
 - **Code :** moteurs quant DEV-043 et runner/fixtures WL présents sur main ; §6 de ROADMAP_COVERAGE entièrement coché.
 - **Qualification :** MAIN-AUDIT doit contrôler les résultats bruts/CSV et décider FACT_VERIFIED ou consigner les écarts. MAIN-LEAD n'a pas exécuté le runner localement.
 - **Gouvernance :** PHASE0-001 IN_PROGRESS ; Q-02 OPEN ; Phase 1 BLOCKED ; LINK OFFLINE/non activé. Aucun GO réseau, transport connecté, secret, certificat réel ou déploiement.
