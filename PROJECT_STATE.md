@@ -674,7 +674,7 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 
 ## État courant — transmission mesures PHASE0-001 (2026-12-28)
 
-- **Référence Git :** base de la transmission `main` @ `210dc9483afee41bd4a0ad9c1eb75d0b5a941f8c` ; dossier ajouté sur branche dédiée, PR proposée séparément.
+- **Référence Git :** base de la transmission `main` @ `210dc9483afee41bd4a0ad9c1eb75d0b5a941f8c` ; dossier ajouté sur branche dédiée ; PR #47 ouverte vers main, en attente de CI et revue humaine.
 - **WL-001..WL-003 :** MEASURED sur fixtures synthétiques/offline selon le rapport HUMAIN ; valeurs WL-001 (10 records COMPLETE), WL-002 (10 records, total normalisé 55), WL-003 (252 records, retour backtest -0.344, VaR/CVaR 0.006, drawdown 0.0137, Monte Carlo seed 42 / 5 000 simulations reproductibles, stress ±5 %).
 - **Tests rapportés :** 5 + 6 + 44 tests ciblés ; suite complète 501 passed. Qualification FACT_REPORTED jusqu'à reproduction indépendante.
 - **Code :** moteurs quant DEV-043 et runner/fixtures WL présents sur main ; §6 de ROADMAP_COVERAGE entièrement coché.
