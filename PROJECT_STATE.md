@@ -1,14 +1,12 @@
-# État courant — 2026-12-28 — PHASE0-001 : WL-003 étendu aux moteurs de risque
+# État courant — 2026-12-28 — PHASE0-001 : réconciliation post-PR #48
 
-- `main` vérifiée par API GitHub : `a1694d93b313ceb17580dd162bcecd22ace23ace` (merge PR #44).
-- PR #44 : fusionnée ; merge `a1694d9`, HEAD PR `2c1b001`. CI sur le HEAD PR : `Verify task handoff files` et `Run pytest suite` SUCCESS.
-- PR #45 : ouverte, branche `ai/PHASE0-001-wl003-risk-engine-coverage-2026-12-28`, HEAD `3b18cfe`, base `main` @ `a1694d9`. CI pas encore démarrée au dernier contrôle.
-- PR #45 étend WL-003 aux VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown et backtest. Tests dédiés renforcés.
-- PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED. Les mesures locales réelles WL-001..WL-003 restent NOT_MEASURED ; aucune donnée n'a été ajoutée à `METRICS_BASELINE.csv`.
-- WL-004/WL-005 restent non mesurables sous DEC-0018 sans décision distincte autorisant un modèle.
-- Q-02 reste OPEN : ruleset `Protection main - DEV` actif, ciblant la branche par défaut, checks CI stricts ; mais 0 approbation requise, résolution des conversations désactivée et contournement du rôle RepositoryRole (administrateurs) en mode `always`. Ruleset historique `MAIN` reste actif avec `include=[]`.
+- `origin/main` vérifiée : `e69a0b8b67f0a46b43479fa100ad8dba8b787f24` (merge PR #48).
+- PR #44 (`a1694d9`), PR #45 (`6a3da94`), PR #46 (`210dc94`), PR #47 (`26a144c`) et PR #48 (`e69a0b8`) : fusionnées sur `main`.
+- WL-001..WL-003 : `MEASURED` sur fixtures synthétiques/offline (DEC-0018, `FACT_REPORTED`, non indépendamment vérifiés par MAIN-AUDIT) ; `WL-004..WL-005` `NOT_MEASURED` ; `METRICS_BASELINE.csv` non modifié.
+- Tests rapportés (PR #48) : `40 passed` (ciblé WL/risque) et `501 passed` (suite complète).
+- `PHASE0-001` reste `IN_PROGRESS` ; `Phase 1` reste `BLOCKED` ; `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED` ; `Q-02` reste `OPEN`.
 - Garde-fous : aucun appel réseau, endpoint modèle, secret, donnée de production, socket, déploiement, merge ou modification directe de `main` par MAIN-LEAD.
-- Prochaine action : vérifier la CI de PR #45 ; après fusion humaine, exécuter le runner sur poste local explicitement hors réseau puis soumettre les résultats et preuves à MAIN-AUDIT.
+- Prochaine action : revue et signature indépendante `MAIN-AUDIT` sur le dossier `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`.
 
 # État courant — 2026-12-28 — DEV-043 livrée (risque quantitatif §6 complet)
 

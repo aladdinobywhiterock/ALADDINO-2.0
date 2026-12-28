@@ -797,9 +797,9 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Référence canonique vérifiée :** `main` à `997e98fabf84443c8321c10c02fe23e15e5492ca` (fusion PR #32, 2026-12-21 11:04 UTC).
 - **Intégrations vérifiées par ascendance Git :** DEV-037 (PR #13, `18dc7fa`), DEV-038 (PR #14/#13, `18dc7fa`), DEV-039 (PR #15, `f3d4f85`), DEV-040 (PR #16, `0060710`), DEV-041 (PR #32, `997e98f`) ; PHASE0-004 (#18 `0e707ef`), PHASE0-005 (#19 `347e95e`), PHASE0-006 (#20 `145ead4`), PHASE0-007 (#21 `e194c05`), PHASE0-008 (#22/#23 `c185b74`/`6193c41`).
 - **Décisions humaines prises en compte :** DEC-0012/0013/0014 (Q-03/Q-05), DEC-0019 (threat model approuvé, 8 risques résiduels), DEC-0020/0021 (Phase 1 bloquée, aucun GO LINK/réseau), DEC-0022 (Q-06 fermée).
-- **Baseline :** PHASE0-001 IN_PROGRESS ; MAIN-AUDIT `DRAFT / NOT_SIGNED` ; WL-001..WL-005 `NOT_MEASURED` ; 490 passed (mesure locale 2026-12-21, 96,77 s) ; critères de sortie 1/10 satisfaits en totalité (`docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`).
-- **Fichiers :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md` (notes), `docs/00_BASELINE/DECISIONS.md` (intitulé).
-- **Garde-fous :** aucun code applicatif, aucun merge, aucun déploiement, aucun port réseau nouveau.
+- **Baseline :** PHASE0-001 IN_PROGRESS ; MAIN-AUDIT `DRAFT / NOT_SIGNED` ; WL-001..WL-003 `MEASURED` (offline synthetic fixtures, DEC-0018, `FACT_REPORTED`, non indépendamment vérifiés) ; WL-004..WL-005 `NOT_MEASURED` ; 501 passed (rapport PR #48) ; critères de sortie 1/10 satisfaits en totalité (`docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`).
+- **Fichiers :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md` (notes), `docs/00_BASELINE/DECISIONS.md` (intitulé), `docs/00_BASELINE/WORKLOADS_FIXTURES.md`, `scripts/measure_workloads.py`, `tests/test_phase0_wl_fixtures.py`, `tests/fixtures_workloads.json`.
+- **Garde-fous :** exécution offline, aucune donnée de production, `source_freshness=NOT_MEASURABLE` par design (fixtures synthétiques).
 
 
 ## Actualisation — 2026-12-28 — PHASE0-001 / PR #44 et PR #45
