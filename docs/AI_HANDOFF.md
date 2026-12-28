@@ -952,6 +952,6 @@ Avant de céder la main, l'agent doit :
 - **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
 - **Validation exécutée :** présence des chemins code/tests/fixtures contrôlée via GitHub sur la base `210dc9483afee41bd4a0ad9c1eb75d0b5a941f8c` ; §6 de la roadmap déjà entièrement coché. Aucune exécution locale ni rerun de tests par MAIN-LEAD.
 - **Résultat / preuves :** valeurs WL et décomptes de tests consignés FACT_REPORTED conformément au rapport HUMAIN ; WL-001..WL-003 notés MEASURED sur fixtures synthétiques/offline, validation indépendante en attente.
-- **Commit / PR :** branche `ai/PHASE0-001-main-audit-transfer-2026-12-28` ; PR à créer après préparation du dossier.
+- **Commit / PR :** branche `ai/PHASE0-001-main-audit-transfer-2026-12-28` ; PR #47 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/47.
 - **Risques ou points d'attention :** ne pas confondre MEASURED sur fixtures synthétiques avec performances sur données réelles ; Q-02 OPEN ; Phase 1 BLOCKED ; aucun GO réseau/LINK/déploiement.
 - **Prochaine action recommandée :** MAIN-AUDIT examine le CSV source, reproduit les contrôles possibles et qualifie les preuves indépendamment.
