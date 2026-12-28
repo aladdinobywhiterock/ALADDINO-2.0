@@ -1,7 +1,7 @@
 # État courant — 2026-12-28 — PHASE0-001 : fixtures et runner WL préparés
 
 - main vérifiée par API GitHub : 35d53545b02f341a4c8742b579b4eefc4821ae30 ; aucun changement direct sur main.
-- Travail en cours sur ai/PHASE0-001-wl-fixtures-runner-2026-12-28, créée depuis ce HEAD.
+- PR #44 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/44 ; branche ai/PHASE0-001-wl-fixtures-runner-2026-12-28, issue de ce HEAD.
 - PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED. Les fixtures et le runner sont des outils de mesure uniquement : aucune mesure locale n'a été exécutée par MAIN-LEAD et aucune valeur n'est ajoutée à METRICS_BASELINE.csv.
 - WL-001 à WL-003 : fixtures synthétiques déterministes et runner offline préparés ; exécution locale et revue MAIN-AUDIT encore requises. WL-004/WL-005 : non mesurables sous le protocole actuel car ils nécessitent un modèle, interdit par DEC-0018.
 - Garde-fous : aucun appel réseau, endpoint modèle, secret, donnée de production, socket, déploiement, merge ou modification de main.
