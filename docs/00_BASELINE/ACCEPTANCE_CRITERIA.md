@@ -1,6 +1,6 @@
 # ACCEPTANCE_CRITERIA — Phase 0
 
-> Etat au 2026-12-28 (main `bec5e95`, fusion PR #40 (réconciliation DEV-042) le 2026-12-28 12:21:48 UTC, HEAD PR `f783bfa`, base `5fc31e9` ; PR #39 fusionnée `5fc31e9` le 2026-12-28 11:47:35 UTC ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub le 2026-12-28 : ruleset `Protection main - DEV` (30700178) effectif sur `main` (checks CI requis stricts) mais protection partielle — résolution des conversations désactivée, 0 approbation requise).
+> Etat au 2026-12-28 (main `2528370`, fusion PR #41 (réconciliation DEV-042) le 2026-12-28 12:30:21 UTC, HEAD PR `b9ec79a`, base `bec5e95` ; PR #40 fusionnée `bec5e95` le 2026-12-28 12:21:48 UTC ; PR #39 fusionnée `5fc31e9` le 2026-12-28 11:47:35 UTC ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub le 2026-12-28 : ruleset `Protection main - DEV` (30700178) effectif sur `main` (checks CI requis stricts) mais protection partielle — résolution des conversations désactivée, 0 approbation requise).
 > Aucune case n'est cochée sans preuve enregistrée. PHASE0-001 reste `IN_PROGRESS`.
 
 ## Documents produits
@@ -25,7 +25,7 @@
 
 | # | Critere de sortie | Etat | Preuve / blocage |
 |---|---|---|---|
-| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) ; réconciliation post-fusion PR #34 fusionnée (`de87ce4`) ; PR #35 fusionnée (`f3c4e2d`) ; PR #36 fusionnée (`729280d`) ; PR #37 fusionnée (`0684bdd`) ; PR #38 fusionnée (`c904584`) ; PR #39 fusionnée (`5fc31e9`) ; PR #40 fusionnée (`bec5e95`, HEAD PR `f783bfa`) |
+| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) ; réconciliation post-fusion PR #34 fusionnée (`de87ce4`) ; PR #35 fusionnée (`f3c4e2d`) ; PR #36 fusionnée (`729280d`) ; PR #37 fusionnée (`0684bdd`) ; PR #38 fusionnée (`c904584`) ; PR #39 fusionnée (`5fc31e9`) ; PR #40 fusionnée (`bec5e95`, HEAD PR `f783bfa`) ; PR #41 fusionnée (`2528370`, HEAD PR `b9ec79a`) |
 | 2 | Inventaire local reproduit independamment | [ ] non satisfait | PHASE0-002 = meme agent Antigravity ; contre-verification DeepSeekHarness et revue MAIN-AUDIT attendues |
 | 3 | Permissions, zones et reseau qualifies | [ ] non satisfait | droits effectifs, firewall, TEMP/TMP et `.git` restent `REPORTED`/`UNKNOWN` |
 | 4 | Divergences resolues | [ ] partiel | `.git` (CreationTime 16/12 16:55:02) resolue documentairement ; py launcher `INSUFFICIENT_DATA` |
