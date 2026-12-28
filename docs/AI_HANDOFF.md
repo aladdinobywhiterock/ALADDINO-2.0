@@ -923,6 +923,6 @@ Avant de céder la main, l'agent doit :
 - Fichiers modifiés : tests/fixtures_workloads.json, scripts/measure_workloads.py, tests/test_phase0_wl_fixtures.py, docs/00_BASELINE/WORKLOADS_FIXTURES.md, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
 - Validation exécutée : aucune suite pytest ni mesure locale exécutée par MAIN-LEAD ; validation CI attendue sur la PR. Aucun résultat de performance fabriqué ni ajouté au CSV.
 - Résultat / preuves : fixtures WL-001 (10 marchés synthétiques), WL-002 (10 transferts synthétiques), WL-003 (252 rendements générés par formule figée). Runner en aperçu par défaut ; écriture CSV uniquement avec --append.
-- Commit / PR : branche ai/PHASE0-001-wl-fixtures-runner-2026-12-28, HEAD initial 35d53545b02f341a4c8742b579b4eefc4821ae30 ; PR à ouvrir après création du commit.
+- Commit / PR : PR #44 ouverte (https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/44), branche ai/PHASE0-001-wl-fixtures-runner-2026-12-28, base 35d53545b02f341a4c8742b579b4eefc4821ae30.
 - Risques : mesures locales toujours NOT_MEASURED ; fraîcheur source et mémoire/VRAM non observables avec les fixtures ; WL-004/WL-005 exigent une décision distincte avant tout appel modèle.
 - Prochaine action : CI sur la PR, puis exécution humaine locale du runner hors réseau et revue indépendante MAIN-AUDIT.
