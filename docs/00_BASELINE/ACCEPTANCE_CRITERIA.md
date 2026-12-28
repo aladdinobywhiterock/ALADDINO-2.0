@@ -25,7 +25,7 @@
 
 | # | Critere de sortie | Etat | Preuve / blocage |
 |---|---|---|---|
-| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) ; réconciliation post-fusion PR #34 fusionnée (`de87ce4`) ; PR #35 fusionnée (`f3c4e2d`) ; PR #36 fusionnée (`729280d`) ; PR #37 fusionnée (`0684bdd`) |
+| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) ; réconciliation post-fusion PR #34 fusionnée (`de87ce4`) ; PR #35 fusionnée (`f3c4e2d`) ; PR #36 fusionnée (`729280d`) ; PR #37 fusionnée (`0684bdd`) ; PR #38 ouverte (`016a703`) |
 | 2 | Inventaire local reproduit independamment | [ ] non satisfait | PHASE0-002 = meme agent Antigravity ; contre-verification DeepSeekHarness et revue MAIN-AUDIT attendues |
 | 3 | Permissions, zones et reseau qualifies | [ ] non satisfait | droits effectifs, firewall, TEMP/TMP et `.git` restent `REPORTED`/`UNKNOWN` |
 | 4 | Divergences resolues | [ ] partiel | `.git` (CreationTime 16/12 16:55:02) resolue documentairement ; py launcher `INSUFFICIENT_DATA` |

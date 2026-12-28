@@ -1,6 +1,6 @@
 # ROADMAP_COVERAGE — ALADDINO 2.0
 
- > Etat de référence : main à `0684bdd` (fusion PR #37 (réconciliation post-fusion DEV-042) le 2026-12-28 11:30:47 UTC ; PR #36 `729280d` ; PR #35 `f3c4e2d` ; PR #34 `de87ce4` ; PR #33 `9dadc5c` ; DEV-041 fusionnée par PR #32 `997e98f` ; 490 tests). DEV-037/038/039/040 sont intégrées dans `main` (PR #13/#15/#16) ; DEV-041 est fusionnée par PR #32 ; DEV-042 (réconciliation documentaire) fusionnée par PR #33, réconciliée post-fusion par PR #34, PR #35, PR #36 puis PR #37. Réconcilié par DEV-042.
+ > Etat de référence : main à `0684bdd` (fusion PR #37 (réconciliation post-fusion DEV-042) le 2026-12-28 11:30:47 UTC ; PR #36 `729280d` ; PR #35 `f3c4e2d` ; PR #34 `de87ce4` ; PR #33 `9dadc5c` ; DEV-041 fusionnée par PR #32 `997e98f` ; 490 tests) ; PR #38 ouverte (`016a703`) pour clôturer la chaîne. DEV-037/038/039/040 sont intégrées dans `main` (PR #13/#15/#16) ; DEV-041 est fusionnée par PR #32 ; DEV-042 (réconciliation documentaire) fusionnée par PR #33, réconciliée post-fusion par PR #34, PR #35, PR #36 puis PR #37. Réconcilié par DEV-042.
 
 ## §1 Principes non negociables
 
