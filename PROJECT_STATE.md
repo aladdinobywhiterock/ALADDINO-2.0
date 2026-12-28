@@ -662,3 +662,11 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - WL-001..005 : protocole de mesure approuve (docs/00_BASELINE/WORKLOADS_PROTOCOL.md).
 - Audits preliminaires (secrets, bind serveur) : REPORTED, annexes du DRAFT MAIN-AUDIT.
 - PHASE0-001 reste IN_PROGRESS ; Phase 1 bloquee ; LINK non active.
+
+
+## État vérifié — fusion PR #45 (2026-12-28)
+- `main` = `6a3da948a317d76ccd48d72b2b8a4819338dbb36` (fusion PR #45 par HUMAIN).
+- PR #45 : HEAD `616db96139f3d2dba36b25860faf96b5af5f79f8`, base `a1694d93b313ceb17580dd162bcecd22ace23ace` ; CI sur HEAD : `Run pytest suite` SUCCESS et `Verify task handoff files` SUCCESS.
+- WL-003 étendu aux moteurs de risque DEV-043 : VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress ±5 %, drawdown et walk-forward backtest.
+- Aucun benchmark local exécuté par MAIN-LEAD ; résultats de performance réels WL-001..WL-003 restent NOT_MEASURED.
+- PHASE0-001 demeure IN_PROGRESS ; Phase 1 BLOCKED ; Q-02 OPEN ; LINK OFFLINE/non activé. La fusion n'autorise aucun accès réseau, secret, déploiement ni modification locale.

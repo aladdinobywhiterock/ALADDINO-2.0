@@ -936,3 +936,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE0-001-wl003-risk-engine-coverage-2026-12-28`, PR #45, HEAD initial observé `3b18cfe`.
 - **Risques ou points d'attention :** mesures locales WL-001..WL-003 NOT_MEASURED ; fraîcheur source, RAM/VRAM et tokens non mesurés ; aucun modèle autorisé pour WL-004/WL-005. Q-02 demeure OPEN.
 - **Prochaine action recommandée :** laisser la CI de PR #45 fournir les preuves ; après fusion humaine, exécution locale hors réseau puis revue MAIN-AUDIT.
+
+
+### 2026-12-28 — PHASE0-001 — réconciliation après fusion PR #45
+- PR #45 fusionnée par HUMAIN : merge `6a3da948a317d76ccd48d72b2b8a4819338dbb36`, HEAD PR `616db96139f3d2dba36b25860faf96b5af5f79f8`, base `a1694d93b313ceb17580dd162bcecd22ace23ace`.
+- CI sur le HEAD PR : `Run pytest suite` et `Verify task handoff files` completed/success.
+- WL-003 comprend désormais VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown maximal et walk-forward backtest.
+- Les fixtures sont synthétiques et offline. Aucune mesure locale réelle n'a été exécutée par MAIN-LEAD ; WL-001..WL-003 restent NOT_MEASURED jusqu'à exécution humaine locale hors réseau et revue MAIN-AUDIT.
+- État inchangé : PHASE0-001 IN_PROGRESS, Phase 1 BLOCKED, Q-02 OPEN, LINK non activé. Aucun réseau, secret, déploiement ou changement local autorisé.
