@@ -838,3 +838,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** nouvelle branche `ai/PHASE-DEV-042-post-merge-reconcile-36`, issue de `main` @ `729280d` ; aucun push direct sur `main`, aucun merge.
 - **Risques ou points d'attention :** Q-02 reste **OPEN** ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022).
 - **Prochaine action recommandee :** modification humaine du ruleset `MAIN` (cibler `refs/heads/main`, resolution des conversations, checks CI requis), verification independante, puis mise a jour documentaire avec la preuve obtenue ; ne pas demarrer les missions 2 a 5 sans GO HUMAIN explicite.
+
+### 2026-12-28 — DEV-042 — reconciliation post-fusion PR #36 (PR #37)
+- **Agent / modele :** DeepSeek Harness.
+- **Resume :** PR #36 fusionnee par l'humain le 2026-12-28 11:19:15 UTC (merge `729280d32dc68913d8444c7e78842523b4115e2e`, HEAD PR `b18ed25`, base `f3c4e2d`) ; branche distante `ai/PHASE-DEV-042-post-merge-reconcile-35` supprimee. Reconciliation documentaire post-fusion : `main` @ `729280d` et PR #36 marquee fusionnee dans `PROJECT_STATE.md`, `TASKS.md`, `ACCEPTANCE_CRITERIA.md`, `ROADMAP_COVERAGE.md` ; DEV-042 `DONE` inchange ; Q-02 **OPEN** inchange (ruleset `MAIN` id 30158423 toujours `include=[]`, `/rules/branches/main`=`[]`, `protected=false`). Aucun changement de code applicatif.
+- **Fichiers modifies :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation executee :** aucun test applicatif relance (documentation uniquement) ; `git diff --check` execute ; CI GitHub a verifier sur la nouvelle branche/PR.
+- **Commit / PR :** nouvelle branche `ai/PHASE-DEV-042-post-merge-reconcile-36`, issue de `main` @ `729280d`, commit `863c40e` pousse, PR #37 ouverte (base `main`) ; aucun push direct sur `main`, aucun merge.
+- **Risques ou points d'attention :** Q-02 reste **OPEN** ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022).
+- **Prochaine action recommandee :** modification humaine du ruleset `MAIN` (cibler `refs/heads/main`, resolution des conversations, checks CI requis), verification independante, puis mise a jour documentaire avec la preuve obtenue ; ne pas demarrer les missions 2 a 5 sans GO HUMAIN explicite.
