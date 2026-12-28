@@ -670,3 +670,14 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - WL-003 étendu aux moteurs de risque DEV-043 : VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress ±5 %, drawdown et walk-forward backtest.
 - Aucun benchmark local exécuté par MAIN-LEAD ; résultats de performance réels WL-001..WL-003 restent NOT_MEASURED.
 - PHASE0-001 demeure IN_PROGRESS ; Phase 1 BLOCKED ; Q-02 OPEN ; LINK OFFLINE/non activé. La fusion n'autorise aucun accès réseau, secret, déploiement ni modification locale.
+
+
+## État courant — transmission mesures PHASE0-001 (2026-12-28)
+
+- **Référence Git :** base de la transmission `main` @ `210dc9483afee41bd4a0ad9c1eb75d0b5a941f8c` ; dossier ajouté sur branche dédiée ; PR #47 ouverte vers main, en attente de CI et revue humaine.
+- **WL-001..WL-003 :** MEASURED sur fixtures synthétiques/offline selon le rapport HUMAIN ; valeurs WL-001 (10 records COMPLETE), WL-002 (10 records, total normalisé 55), WL-003 (252 records, retour backtest -0.344, VaR/CVaR 0.006, drawdown 0.0137, Monte Carlo seed 42 / 5 000 simulations reproductibles, stress ±5 %).
+- **Tests reproduits :** 5 + 6 + 29 = 40 tests ciblés (corrigé de 44 → 29 pour `test_dev023_engines.py`) en 0,93 s ; suite complète 501 passed en 84,58 s. `METRICS_BASELINE.csv` non actualisé (`--append` non exécuté). `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
+- **Code :** moteurs quant DEV-043 et runner/fixtures WL présents sur main ; §6 de ROADMAP_COVERAGE entièrement coché.
+- **Qualification :** MAIN-AUDIT doit contrôler les résultats bruts/CSV et décider FACT_VERIFIED ou consigner les écarts. MAIN-LEAD n'a pas exécuté le runner localement.
+- **Gouvernance :** PHASE0-001 IN_PROGRESS ; Q-02 OPEN ; Phase 1 BLOCKED ; LINK OFFLINE/non activé. Aucun GO réseau, transport connecté, secret, certificat réel ou déploiement.
+- **Prochaine action unique :** revue indépendante MAIN-AUDIT du dossier `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`.

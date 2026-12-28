@@ -816,3 +816,17 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - WL-003 couvre désormais VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown maximal et walk-forward backtest.
 - Fixtures synthétiques uniquement ; aucune mesure locale réelle n'a été exécutée par MAIN-LEAD. WL-001..WL-003 restent NOT_MEASURED jusqu'à exécution locale hors réseau et revue indépendante MAIN-AUDIT.
 - PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED ; Q-02 reste OPEN. Aucun accès réseau, LINK, secret, déploiement ou action locale n'est autorisé par cette fusion.
+
+
+## PHASE0-001 — mesures WL-001..WL-003 transmises à MAIN-AUDIT (2026-12-28)
+
+- **Statut des workloads :** WL-001, WL-002 et WL-003 = MEASURED sur fixtures synthétiques/offline, selon le rapport HUMAIN ; qualification indépendante MAIN-AUDIT en attente (FACT_REPORTED, non FACT_VERIFIED).
+- **WL-001 :** 10 records, COMPLETE.
+- **WL-002 :** 10 records, COMPLETE ; normalized_amount_total=55.
+- **WL-003 :** 252 records ; backtest_total_return=-0.344 ; VaR=0.006 ; CVaR=0.006 ; max_drawdown=0.0137 ; Monte Carlo reproductible (seed 42, 5 000 simulations) ; stress tests ±5 %.
+- **Tests rapportés / reproduits :** test_phase0_wl_fixtures.py 5 passed ; test_dev043_risk.py 6 passed ; test_dev023_engines.py 29 passed (total ciblé : 40 passed en 0,93 s, corrigé de 44 → 29) ; suite complète 501 passed (reproduite en 84,58 s). `METRICS_BASELINE.csv` non actualisé (`--append` non exécuté). `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
+- **Code/artefacts :** portfolio.py (parametric_var_cvar, monte_carlo_var_cvar, stress_test), scripts/measure_workloads.py, tests/fixtures_workloads.json, docs/00_BASELINE/WORKLOADS_FIXTURES.md.
+- **Roadmap :** §6 entièrement coché ; couverture VaR paramétrique/Monte Carlo et stress tests paramétrés DEV-043.
+- **Dossier de transmission :** docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md.
+- **État global inchangé :** PHASE0-001 IN_PROGRESS ; Q-02 OPEN ; Phase 1 BLOCKED ; aucun GO réseau/LINK/déploiement.
+- **Prochaine action unique :** MAIN-AUDIT examine le CSV source, reproduit les contrôles possibles et qualifie indépendamment les preuves.

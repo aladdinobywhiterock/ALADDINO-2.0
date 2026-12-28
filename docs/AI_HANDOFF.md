@@ -944,3 +944,23 @@ Avant de céder la main, l'agent doit :
 - WL-003 comprend désormais VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown maximal et walk-forward backtest.
 - Les fixtures sont synthétiques et offline. Aucune mesure locale réelle n'a été exécutée par MAIN-LEAD ; WL-001..WL-003 restent NOT_MEASURED jusqu'à exécution humaine locale hors réseau et revue MAIN-AUDIT.
 - État inchangé : PHASE0-001 IN_PROGRESS, Phase 1 BLOCKED, Q-02 OPEN, LINK non activé. Aucun réseau, secret, déploiement ou changement local autorisé.
+
+
+### 2026-12-28 — PHASE0-001 — TRANSFER_READY (MAIN-AUDIT)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), à partir du rapport HUMAIN.
+- **Résumé :** dossier de transmission des résultats WL-001..WL-003, tests rapportés, artefacts DEV-043 et couverture roadmap §6 à MAIN-AUDIT.
+- **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation exécutée :** présence des chemins code/tests/fixtures contrôlée via GitHub sur la base `210dc9483afee41bd4a0ad9c1eb75d0b5a941f8c` ; §6 de la roadmap déjà entièrement coché. Aucune exécution locale ni rerun de tests par MAIN-LEAD.
+- **Résultat / preuves :** valeurs WL et décomptes de tests consignés FACT_REPORTED conformément au rapport HUMAIN ; WL-001..WL-003 notés MEASURED sur fixtures synthétiques/offline, validation indépendante en attente.
+- **Commit / PR :** branche `ai/PHASE0-001-main-audit-transfer-2026-12-28` ; PR #47 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/47.
+- **Risques ou points d'attention :** ne pas confondre MEASURED sur fixtures synthétiques avec performances sur données réelles ; Q-02 OPEN ; Phase 1 BLOCKED ; aucun GO réseau/LINK/déploiement.
+- **Prochaine action recommandée :** MAIN-AUDIT examine le CSV source, reproduit les contrôles possibles et qualifie les preuves indépendamment.
+
+### 2026-12-28 — PHASE0-001 — correction décompte & consignation valeurs reproduites
+- **Agent / modèle :** Antigravity IDE (reproduction locale sur `main` @ `210dc94`).
+- **Résumé :** correction du décompte ciblé (`test_dev023_engines.py` : `44` → `29`, total ciblé `5 + 6 + 29 = 40`) et consignation des valeurs détaillées reproduites par `scripts/measure_workloads.py` en mode aperçu (sans `--append`).
+- **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_phase0_wl_fixtures.py tests/test_dev043_risk.py tests/test_dev023_engines.py -v -o addopts=""` (`40 passed in 0.93s`) ; `python -m pytest tests --tb=short -o addopts=""` (`501 passed in 84.58s`) ; `python scripts/measure_workloads.py` (mode aperçu, sans `--append`).
+- **Résultat / preuves :** `METRICS_BASELINE.csv` non actualisé ; modifications locales non committées sur `main` (`PROJECT_STATE.md`, `TASKS.md`) préservées ; `PHASE0-001` reste `IN_PROGRESS`, `Q-02` reste `OPEN`, `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
+- **Commit / PR :** branche `ai/PHASE0-001-audit-recount-2026-12-28` (issue de `ai/PHASE0-001-main-audit-transfer-2026-12-28`).
+- **Prochaine action recommandée :** revue humaine de la PR documentaire (et mise à jour dédiée de `METRICS_BASELINE.csv` sur branche séparée si souhaitée), puis signature `MAIN-AUDIT`.
