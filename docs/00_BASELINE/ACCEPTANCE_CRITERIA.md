@@ -1,6 +1,6 @@
 # ACCEPTANCE_CRITERIA — Phase 0
 
-> Etat au 2026-12-21 (main `de87ce4`, fusion PR #34 (réconciliation DEV-042) le 2026-12-21 19:13:52 UTC ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub : `main` non protegee).
+> Etat au 2026-12-28 (main `f3c4e2d`, fusion PR #35 (réconciliation DEV-042) le 2026-12-21 19:23:48 UTC ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub le 2026-12-28 : ruleset `MAIN` actif mais non ciblé, aucune regle effective sur `main`).
 > Aucune case n'est cochée sans preuve enregistrée. PHASE0-001 reste `IN_PROGRESS`.
 
 ## Documents produits
@@ -25,7 +25,7 @@
 
 | # | Critere de sortie | Etat | Preuve / blocage |
 |---|---|---|---|
-| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) ; réconciliation post-fusion PR #34 fusionnée (`de87ce4`) ; réconciliation post-fusion PR #35 ouverte (`9f834a7`) |
+| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) ; réconciliation post-fusion PR #34 fusionnée (`de87ce4`) ; PR #35 fusionnée (`f3c4e2d`) |
 | 2 | Inventaire local reproduit independamment | [ ] non satisfait | PHASE0-002 = meme agent Antigravity ; contre-verification DeepSeekHarness et revue MAIN-AUDIT attendues |
 | 3 | Permissions, zones et reseau qualifies | [ ] non satisfait | droits effectifs, firewall, TEMP/TMP et `.git` restent `REPORTED`/`UNKNOWN` |
 | 4 | Divergences resolues | [ ] partiel | `.git` (CreationTime 16/12 16:55:02) resolue documentairement ; py launcher `INSUFFICIENT_DATA` |
@@ -33,7 +33,7 @@
 | 6 | WL-001 a WL-005 mesures ou declares non mesurables | [ ] non satisfait | `NOT_MEASURED` ; protocole approuve (DEC-0018), aucune execution |
 | 7 | Rapport MAIN-AUDIT signe | [ ] non satisfait | brouillon `DRAFT / NOT_SIGNED` |
 | 8 | Threat model et risques residuels | [ ] partiel | approuve par HUMAIN comme reference (DEC-0019, 8 risques residuels acceptes) ; revue MAIN-AUDIT non signee |
-| 9 | Questions bloquantes traitees | [ ] partiel | Q-03/Q-05 decidees (DEC-0012/0013, precisees DEC-0014) ; Q-06 fermee (DEC-0022) ; Q-01, Q-04, Q-07, Q-08, Q-09, Q-10, Q-11, Q-12 restent ouvertes ; **Q-02 OPEN** — `main` non protegee (`protected=false`, `protection.enabled=false`, verifie par API GitHub le 2026-12-21) ; action requise : configuration humaine des regles de protection GitHub puis verification independante |
+| 9 | Questions bloquantes traitees | [ ] partiel | Q-03/Q-05 decidees (DEC-0012/0013, precisees DEC-0014) ; Q-06 fermee (DEC-0022) ; Q-01, Q-04, Q-07, Q-08, Q-09, Q-10, Q-11, Q-12 restent ouvertes ; **Q-02 OPEN** — constat verifie par API GitHub le 2026-12-28 : ruleset `MAIN` actif mais `conditions.ref_name.include=[]` et `/rules/branches/main` = `[]` (aucune regle appliquee a `main`) ; action requise : cibler `refs/heads/main`, activer resolution des conversations, configurer checks CI requis, puis verification independante |
 | 10 | Criteres de sortie approuves | [ ] non satisfait | approbation HUMAIN explicite attendue |
 
 Bilan : **1/10 critere satisfait en totalite** (critere 1, documentation) ; 2 partiels (divergences, threat model) ; les 7 autres restent non satisfaits. La cloture de PHASE0-001 n'est pas prononcee.
@@ -51,7 +51,7 @@ Bilan : **1/10 critere satisfait en totalite** (critere 1, documentation) ; 2 pa
 
 ## Ce qui reste bloquant
 
-- Q-02 (protection de branche `main`) : **OPEN — protection effective non configurée** ; constat vérifié par API GitHub le 2026-12-21 (`protected=false`, `protection.enabled=false`) ; configuration humaine des règles de protection GitHub requise, puis vérification indépendante ; critère de sortie non satisfait tant que cette vérification n'est pas concluante.
+- Q-02 (protection de branche `main`) : **OPEN — protection effective non configurée** ; constat verifie par API GitHub le 2026-12-28 : ruleset `MAIN` actif (id 30158423) mais `conditions.ref_name.include=[]` et `GET /rules/branches/main` = `[]` ; action requise : cibler `refs/heads/main`, activer resolution des conversations, configurer checks CI requis, puis verification independante ; critere de sortie non satisfait tant que cette verification n'est pas concluante.
 - Q-01 (licence), Q-04 (lieu du Board), Q-07 (methode de calibration), Q-08 (gouvernance GO), Q-09 (RPO/RTO), Q-10 (retention), Q-11 (seuil 0.60 provisoire), Q-12 (signature GO) : ouvertes ou provisoires
 - Rapport MAIN-AUDIT non signe ; contre-verification independante absente
 - WL-001 a WL-005 non mesures
