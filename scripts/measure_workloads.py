@@ -186,7 +186,7 @@ def build_rows(fx):
 
 def render_csv(rows):
     stream = io.StringIO(newline="")
-    writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\\n")
+    writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
     return stream.getvalue()
@@ -201,7 +201,7 @@ def append_rows(rows):
     if header != FIELDS:
         raise ValueError(f"Unexpected CSV header: {header!r}")
     with path.open("a", encoding="utf-8", newline="") as stream:
-        csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\\n").writerows(rows)
+        csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n").writerows(rows)
     return path
 
 
