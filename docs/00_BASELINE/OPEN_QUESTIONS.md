@@ -1,11 +1,11 @@
 # OPEN_QUESTIONS — Phase 0
 
- > Questions à trancher par HUMAIN. État au 2026-12-28 (constat Q-02 consigné par DEV-042).
+ > Questions à trancher par HUMAIN. État au 2026-12-28 (constat Q-02 actualisé par DEV-042 : ruleset `Protection main - DEV` effectif sur `main`, protection partielle).
 
 | # | Question | Statut | Note |
 |---|---|---|---|
 | Q-01 | Licence du depot | ouverte | a verifier par HUMAIN |
-| Q-02 | Protection de branche `main` | **OPEN** — protection effective non configurée | Constat vérifié par API GitHub le 2026-12-28 : ruleset `MAIN` (id 30158423) actif, créé le 2026-12-21T21:14:24Z, mais `conditions.ref_name.include=[]` et `exclude=[]` → ne cible aucune branche ; `GET /rules/branches/main` retourne `[]` ; protection classique 404. Règles définies : `deletion`, `non_fast_forward`, `required_status_checks` (0 check requis), `pull_request` (1 approbation, `dismiss_stale_reviews_on_push=true`, `required_review_thread_resolution=false`). Action requise : cibler `refs/heads/main`, activer la résolution des conversations, configurer les checks CI requis, puis vérification indépendante. Ne pas présenter Q-02 comme résolue par une simple modification documentaire. |
+| Q-02 | Protection de branche `main` | **OPEN** — protection effective partielle | Constat vérifié par API GitHub le 2026-12-28 (après 12:00 UTC) : `GET /branches/main` → `protected=true` ; nouveau ruleset `Protection main - DEV` (id 30700178, `enforcement=active`, créé le 2026-12-28T11:59:58Z, `include=[~DEFAULT_BRANCH]`, `exclude=[]`, `bypass_actors=[]`) applique à `main` : `deletion`, `non_fast_forward`, `pull_request` (0 approbation requise, `dismiss_stale_reviews_on_push=true`, `require_last_push_approval=true`, `required_review_thread_resolution=false`) et `required_status_checks` (`strict_required_status_checks_policy=true`, checks requises : `AI handoff checklist / Verify task handoff files`, `AI handoff checklist / Run pytest suite`). `GET /rules/branches/main` retourne ces 4 règles (ruleset 30700178). L'ancien ruleset `MAIN` (id 30158423) reste actif avec `include=[]` (aucune règle effective). Reste à faire : activer `Require conversation resolution` (actuellement `false`), revue humaine de la configuration (0 approbation requise), puis vérification indépendante. Ne pas présenter Q-02 comme résolue par une simple modification documentaire. |
 | Q-03 | Topologie et nombre de nœuds (1 / 2 / 3 / autre) ? | DÉCIDÉE — option A | Un hôte avec séparation logique. B/C réévaluées uniquement si une infrastructure multi-hôtes existe et est inventoriée. Voir DEC-0012. |
 | Q-04 | Ou vit le Board ? | ouverte | isolation aveugle runtime OK (DEV-020) |
 | Q-05 | Fournisseur de secrets et cycle de vie | DÉCIDÉE — option A | Variables d'environnement, mécanisme actuel. Réévaluation en cas de multi-hôtes ou de secrets persistés. Aucun secret réel demandé. Voir DEC-0013. |
@@ -52,6 +52,19 @@ Les options, critères de choix, contrats de sécurité et informations attendue
 - **Statut Q-02 :** **OPEN** — protection effective non configurée.
 - **Action requise :** dans GitHub, modifier le ruleset `MAIN` pour cibler `refs/heads/main` (`include`), activer `Require conversation resolution`, ajouter les checks CI requis (`AI handoff checklist / Verify task handoff files`, `AI handoff checklist / Run pytest suite`), puis vérification indépendante.
 - **Critère de sortie Phase 0 :** non satisfait tant que cette vérification n'est pas concluante. Une modification documentaire ne clôt pas Q-02.
+- Aucun changement de paramètres GitHub effectué par l'agent ; aucun merge.
+
+## Q-02 — protection de branche `main` : constat vérifié — 2026-12-28 après-midi (ruleset `Protection main - DEV`)
+
+- **Constat vérifié par API GitHub :**
+  - `GET /branches/main` : `protected=true` ; `GET /commits/main` : `5fc31e91ac9db0111c37d0a3117b2ff5ea9e460d`.
+  - `GET /rulesets` : 2 rulesets actifs — `MAIN` (id 30158423, `include=[]`, créé le 2026-12-21T21:14:24Z) et `Protection main - DEV` (id 30700178, créé et mis à jour le 2026-12-28T11:59:58Z).
+  - `GET /rulesets/30700178` : nom `Protection main - DEV`, `target=branch`, `source_type=Repository`, `source=aladdinobywhiterock/ALADDINO-2.0`, `enforcement=active`, `conditions.ref_name.include=[~DEFAULT_BRANCH]` (branche par défaut = `main`), `exclude=[]`, `bypass_actors=[]`. Règles : `deletion`, `non_fast_forward`, `pull_request` (`required_approving_review_count=0`, `dismiss_stale_reviews_on_push=true`, `required_review_thread_resolution=false`, `require_code_owner_review=false`, `require_last_push_approval=true`, `allowed_merge_methods=[merge, squash, rebase]`), `required_status_checks` (`strict_required_status_checks_policy=true`, checks requises : `AI handoff checklist / Verify task handoff files`, `AI handoff checklist / Run pytest suite`).
+  - `GET /rules/branches/main` : 4 règles effectives issues du ruleset `30700178` (`deletion`, `non_fast_forward`, `pull_request`, `required_status_checks`).
+  - `GET /rulesets/30158423` (ancien ruleset `MAIN`) : inchangé, `include=[]`, `enforcement=active`, aucune règle effective.
+- **Statut Q-02 :** **OPEN** — protection effective partielle : le ciblage de `main`, les deux checks CI requis (strict) et l'interdiction de suppression/force-push sont en place ; `Require conversation resolution` reste désactivé et aucune approbation n'est requise (`required_approving_review_count=0`, `require_last_push_approval=true`).
+- **Reste à faire :** activer la résolution des conversations (ou décider explicitement de ne pas l'exiger), statuer sur le nombre d'approbations requis, puis vérification indépendante et clôture par HUMAIN.
+- **Critère de sortie Phase 0 :** non satisfait tant que la configuration n'est pas revue et la vérification indépendante concluante. Une modification documentaire ne clôt pas Q-02.
 - Aucun changement de paramètres GitHub effectué par l'agent ; aucun merge.
 
 ## Fermeture Q-06 — 2026-12-18
