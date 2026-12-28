@@ -1,0 +1,273 @@
+{
+  "schema_version": "0.1.0",
+  "status": "FROZEN_SYNTHETIC",
+  "note": "PHASE0-001 fixtures WL-001..WL-003. Deterministic, offline, no production data.",
+  "wl001_markets": [
+    {
+      "slug": "synthetic-wl001-market-0",
+      "conditionId": "cond-000",
+      "active": true,
+      "id": "mkt-000",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #0 ?",
+      "eventId": "1000"
+    },
+    {
+      "slug": "synthetic-wl001-market-1",
+      "conditionId": "cond-001",
+      "active": true,
+      "id": "mkt-001",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #1 ?",
+      "eventId": "1001"
+    },
+    {
+      "slug": "synthetic-wl001-market-2",
+      "conditionId": "cond-002",
+      "active": true,
+      "id": "mkt-002",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #2 ?",
+      "eventId": "1002"
+    },
+    {
+      "slug": "synthetic-wl001-market-3",
+      "conditionId": "cond-003",
+      "active": true,
+      "id": "mkt-003",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #3 ?",
+      "eventId": "1003"
+    },
+    {
+      "slug": "synthetic-wl001-market-4",
+      "conditionId": "cond-004",
+      "active": true,
+      "id": "mkt-004",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #4 ?",
+      "eventId": "1004"
+    },
+    {
+      "slug": "synthetic-wl001-market-5",
+      "conditionId": "cond-005",
+      "active": true,
+      "id": "mkt-005",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #5 ?",
+      "eventId": "1005"
+    },
+    {
+      "slug": "synthetic-wl001-market-6",
+      "conditionId": "cond-006",
+      "active": true,
+      "id": "mkt-006",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #6 ?",
+      "eventId": "1006"
+    },
+    {
+      "slug": "synthetic-wl001-market-7",
+      "conditionId": "cond-007",
+      "active": true,
+      "id": "mkt-007",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #7 ?",
+      "eventId": "1007"
+    },
+    {
+      "slug": "synthetic-wl001-market-8",
+      "conditionId": "cond-008",
+      "active": true,
+      "id": "mkt-008",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #8 ?",
+      "eventId": "1008"
+    },
+    {
+      "slug": "synthetic-wl001-market-9",
+      "conditionId": "cond-009",
+      "active": true,
+      "id": "mkt-009",
+      "resolutionSource": "synthetic",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "question": "Synthetic WL-001 market #9 ?",
+      "eventId": "1009"
+    }
+  ],
+  "wl002_transfers": [
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+      "value": "1000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 0,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000000,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb01",
+      "blockTimestamp": "2026-01-01T00:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa02",
+      "value": "2000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 1,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000001,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb02",
+      "blockTimestamp": "2026-01-01T01:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa03",
+      "value": "3000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 2,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000002,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb03",
+      "blockTimestamp": "2026-01-01T02:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa04",
+      "value": "4000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 3,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000003,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb04",
+      "blockTimestamp": "2026-01-01T03:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa05",
+      "value": "5000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 4,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000004,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb05",
+      "blockTimestamp": "2026-01-01T04:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa06",
+      "value": "6000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 5,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000005,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb06",
+      "blockTimestamp": "2026-01-01T05:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa07",
+      "value": "7000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 6,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000006,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb07",
+      "blockTimestamp": "2026-01-01T06:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa08",
+      "value": "8000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 7,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000007,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb08",
+      "blockTimestamp": "2026-01-01T07:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa09",
+      "value": "9000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 8,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000008,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb09",
+      "blockTimestamp": "2026-01-01T08:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "tokenSymbol": "USDC",
+      "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0a",
+      "value": "10000000",
+      "from": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "logIndex": 9,
+      "tokenAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "blockNumber": 50000009,
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0a",
+      "blockTimestamp": "2026-01-01T09:00:00Z",
+      "to": "0x2222222222222222222222222222222222222222"
+    }
+  ],
+  "wl003_returns_spec": {
+    "n": 252,
+    "formula": "round(((i*7)%13-6)*0.001, 4)"
+  }
+}
