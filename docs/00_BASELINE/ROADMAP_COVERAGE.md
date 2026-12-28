@@ -168,3 +168,8 @@ Mise à jour de référence après fusion PR #32 (`main` @ `997e98f`), PR #33 (`
 - Q-05 approuvée : option A, variables d'environnement, mécanisme existant conservé. Réévaluation en cas de multi-hôtes ou de secrets persistés.
 - Référence canonique : `docs/00_BASELINE/DECISIONS.md` (DEC-0012 et DEC-0013) ; Q-03/Q-05 sont closes dans `docs/00_BASELINE/OPEN_QUESTIONS.md`.
 - Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.
+
+
+## Complément de traçabilité — PHASE0-001 / DEV-043 (2026-12-28)
+
+Le §6 ci-dessus est entièrement coché pour les moteurs quant : stress tests paramétrés et VaR paramétrique / Monte Carlo (DEV-043). Le workload WL-003 inclut également ces méthodes dans le runner offline. Résultats rapportés par HUMAIN : 252 records, VaR=0.006, CVaR=0.006, max_drawdown=0.0137, Monte Carlo reproductible (seed=42, 5 000 simulations), stress tests ±5 %, backtest_total_return=-0.344. Qualification FACT_REPORTED en attente de revue indépendante MAIN-AUDIT ; ces résultats sur fixtures synthétiques ne valent pas mesure de performance sur données réelles.
