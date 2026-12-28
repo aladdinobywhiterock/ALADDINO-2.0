@@ -944,3 +944,14 @@ Avant de céder la main, l'agent doit :
 - WL-003 comprend désormais VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown maximal et walk-forward backtest.
 - Les fixtures sont synthétiques et offline. Aucune mesure locale réelle n'a été exécutée par MAIN-LEAD ; WL-001..WL-003 restent NOT_MEASURED jusqu'à exécution humaine locale hors réseau et revue MAIN-AUDIT.
 - État inchangé : PHASE0-001 IN_PROGRESS, Phase 1 BLOCKED, Q-02 OPEN, LINK non activé. Aucun réseau, secret, déploiement ou changement local autorisé.
+
+
+### 2026-12-28 — PHASE0-001 — TRANSFER_READY (MAIN-AUDIT)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT), à partir du rapport HUMAIN.
+- **Résumé :** dossier de transmission des résultats WL-001..WL-003, tests rapportés, artefacts DEV-043 et couverture roadmap §6 à MAIN-AUDIT.
+- **Fichiers modifiés :** `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation exécutée :** présence des chemins code/tests/fixtures contrôlée via GitHub sur la base `210dc9483afee41bd4a0ad9c1eb75d0b5a941f8c` ; §6 de la roadmap déjà entièrement coché. Aucune exécution locale ni rerun de tests par MAIN-LEAD.
+- **Résultat / preuves :** valeurs WL et décomptes de tests consignés FACT_REPORTED conformément au rapport HUMAIN ; WL-001..WL-003 notés MEASURED sur fixtures synthétiques/offline, validation indépendante en attente.
+- **Commit / PR :** branche `ai/PHASE0-001-main-audit-transfer-2026-12-28` ; PR à créer après préparation du dossier.
+- **Risques ou points d'attention :** ne pas confondre MEASURED sur fixtures synthétiques avec performances sur données réelles ; Q-02 OPEN ; Phase 1 BLOCKED ; aucun GO réseau/LINK/déploiement.
+- **Prochaine action recommandée :** MAIN-AUDIT examine le CSV source, reproduit les contrôles possibles et qualifie les preuves indépendamment.
