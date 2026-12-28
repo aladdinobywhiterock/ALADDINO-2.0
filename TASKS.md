@@ -808,3 +808,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Les fixtures WL-001..WL-003 et le runner offline sont désormais intégrés dans `main`. Les mesures locales réelles restent NOT_MEASURED.
 - PR #45 ouverte depuis `main` @ `a1694d9` : extension du workload WL-003 aux méthodes quantitatives DEV-043 et tests de reproductibilité ; CI encore en attente au dernier contrôle.
 - Q-02 reste OPEN : ruleset actif et checks CI stricts, mais 0 approbation requise, résolution des conversations désactivée et contournement RepositoryRole (administrateurs) en mode `always`. Ne pas déclarer la gouvernance conforme.
+
+
+## Réconciliation PHASE0-001 — fusion PR #45 (2026-12-28)
+- PR #45 est fusionnée par HUMAIN ; merge commit `6a3da948a317d76ccd48d72b2b8a4819338dbb36`, HEAD PR `616db96139f3d2dba36b25860faf96b5af5f79f8`, base `a1694d93b313ceb17580dd162bcecd22ace23ace`.
+- CI sur le HEAD PR : `Run pytest suite` et `Verify task handoff files` completed/success.
+- WL-003 couvre désormais VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown maximal et walk-forward backtest.
+- Fixtures synthétiques uniquement ; aucune mesure locale réelle n'a été exécutée par MAIN-LEAD. WL-001..WL-003 restent NOT_MEASURED jusqu'à exécution locale hors réseau et revue indépendante MAIN-AUDIT.
+- PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED ; Q-02 reste OPEN. Aucun accès réseau, LINK, secret, déploiement ou action locale n'est autorisé par cette fusion.
