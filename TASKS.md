@@ -27,7 +27,9 @@
   - [ ] Reproduire indépendamment les constats et inventorier les autres nœuds éventuels.
   - [ ] Compléter la cartographie permissions, staging/canonique et réseau ; le rapport courant laisse ces éléments UNKNOWN.
   - [ ] Confirmer les sources de données et contraintes contractuelles (Polymarket, RPC/on-chain, Bubblemaps non vérifiés) — Q-06 fermée par DEC-0022 : sources OFFLINE ONLY en Phase 0, vérification contractuelle reportée (DEC-0017/0022).
-  - [ ] Mesurer les workloads ou documenter précisément les limites de mesure — WL-001..WL-005 `NOT_MEASURED` ; protocole approuvé (DEC-0018), aucune exécution.
+  - [x] Versionner les fixtures synthétiques WL-001..WL-003 et un runner local hors réseau ; WL-004/WL-005 documentés non mesurables sous le protocole actuel.
+  - [ ] Exécuter le runner localement et collecter les mesures WL-001..WL-003 ; mesures réelles toujours NOT_MEASURED jusqu'à cette exécution.
+  - [ ] Faire vérifier les fixtures, le runner et les mesures par MAIN-AUDIT ; protocole approuvé (DEC-0018), aucune donnée de production ni accès réseau.
   - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT — approuvé par HUMAIN comme référence (DEC-0019, 8 risques résiduels) ; revue MAIN-AUDIT non signée.
   - [x] Obtenir et consigner les décisions humaines Q-03 et Q-05 (DEC-0012/0013).
   - [x] Consigner les décisions humaines complémentaires du 2026-12-18 (DEC-0014 à DEC-0021) ; voir `docs/00_BASELINE/DECISIONS.md`.

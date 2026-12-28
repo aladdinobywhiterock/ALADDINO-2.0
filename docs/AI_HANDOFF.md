@@ -916,3 +916,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-042-post-merge-reconcile-41`, issue de `main` @ `2528370`, commit `523dc6e` pousse, PR #42 ouverte (base `main`) ; aucun push direct sur `main`, aucun merge.
 - **Risques ou points d'attention :** Q-02 **OPEN** (protection partielle) ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022). Test CI `test_role_retry_api_lists_queue_and_requires_orchestrator_token` sensible a l'horloge (delai par defaut 1 s) : echec intermittent observe en CI puis succes apres relance, sans modification de code.
 - **Prochaine action recommandee :** action humaine Q-02 (resolution des conversations, nombre d'approbations requis, verification independante) ; aucune autre PR de reconciliation tant que Q-02 n'est pas traitee par HUMAIN.
+
+### 2026-12-28 — PHASE0-001 — IN_PROGRESS (fixtures et runner WL-001..WL-003)
+- Agent / modèle : MAIN-LEAD (ChatGPT).
+- Résumé : fixtures synthétiques reprises après inspection ; nouvelle branche créée depuis le HEAD courant de main. Runner local hors réseau ajouté pour normaliser les fixtures et mesurer durée, taille du payload, SHA-256, complétude, reproductibilité et erreurs. WL-004/WL-005 restent non mesurables sous DEC-0018.
+- Fichiers modifiés : tests/fixtures_workloads.json, scripts/measure_workloads.py, tests/test_phase0_wl_fixtures.py, docs/00_BASELINE/WORKLOADS_FIXTURES.md, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
+- Validation exécutée : aucune suite pytest ni mesure locale exécutée par MAIN-LEAD ; validation CI attendue sur la PR. Aucun résultat de performance fabriqué ni ajouté au CSV.
+- Résultat / preuves : fixtures WL-001 (10 marchés synthétiques), WL-002 (10 transferts synthétiques), WL-003 (252 rendements générés par formule figée). Runner en aperçu par défaut ; écriture CSV uniquement avec --append.
+- Commit / PR : PR #44 ouverte (https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/44), branche ai/PHASE0-001-wl-fixtures-runner-2026-12-28, base 35d53545b02f341a4c8742b579b4eefc4821ae30.
+- Risques : mesures locales toujours NOT_MEASURED ; fraîcheur source et mémoire/VRAM non observables avec les fixtures ; WL-004/WL-005 exigent une décision distincte avant tout appel modèle.
+- Prochaine action : CI sur la PR, puis exécution humaine locale du runner hors réseau et revue indépendante MAIN-AUDIT.

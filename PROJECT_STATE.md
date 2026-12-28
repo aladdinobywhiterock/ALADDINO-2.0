@@ -1,3 +1,13 @@
+# État courant — 2026-12-28 — PHASE0-001 : fixtures et runner WL préparés
+
+- main vérifiée par API GitHub : 35d53545b02f341a4c8742b579b4eefc4821ae30 ; aucun changement direct sur main.
+- PR #44 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/44 ; branche ai/PHASE0-001-wl-fixtures-runner-2026-12-28, issue de ce HEAD.
+- PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED. Les fixtures et le runner sont des outils de mesure uniquement : aucune mesure locale n'a été exécutée par MAIN-LEAD et aucune valeur n'est ajoutée à METRICS_BASELINE.csv.
+- WL-001 à WL-003 : fixtures synthétiques déterministes et runner offline préparés ; exécution locale et revue MAIN-AUDIT encore requises. WL-004/WL-005 : non mesurables sous le protocole actuel car ils nécessitent un modèle, interdit par DEC-0018.
+- Garde-fous : aucun appel réseau, endpoint modèle, secret, donnée de production, socket, déploiement, merge ou modification de main.
+- Prochaine action unique : faire passer la PR du runner par la CI, puis exécuter localement les workloads synthétiques hors réseau et soumettre les résultats à MAIN-AUDIT.
+
+---
 # État courant — 2026-12-28 — DEV-043 livrée (risque quantitatif §6 complet)
 
 - `main` : `25283703c5431b271598917349fb285b7651adfc` (fusion PR #41 le 2026-12-28 12:30:21 UTC ; HEAD PR `b9ec79a` ; base `bec5e95` ; fusion PR #40 le 2026-12-28 12:21:48 UTC ; HEAD PR `f783bfa` ; base `5fc31e9` ; fusion PR #39 le 2026-12-28 11:47:35 UTC ; HEAD PR `31d252a` ; base `c904584` ; fusion PR #38 `c904584` le 2026-12-28 11:35:41 UTC ; fusion PR #37 `0684bdd` le 2026-12-28 11:30:47 UTC ; fusion PR #36 `729280d` le 2026-12-28 11:19:15 UTC ; fusion PR #35 `f3c4e2d` le 2026-12-21 19:23:48 UTC ; fusion PR #34 `de87ce4` le 2026-12-21 19:13:52 UTC ; fusion PR #33 `9dadc5c` le 2026-12-21 18:50:32 UTC ; fusion PR #32 `997e98f` le 2026-12-21 11:04 UTC).
