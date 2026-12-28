@@ -12,6 +12,7 @@
 - WL-001 à WL-005 : `NOT_MEASURED` ; mesures autorisées uniquement sur entrées synthétiques figées (DEC-0018, protocole approuvé).
 - Threat model : approuvé par HUMAIN comme référence pour Phase 0 (DEC-0019, 8 risques résiduels acceptés) ; revue MAIN-AUDIT non signée.
 - Phase 1 bloquée jusqu'à clôture et approbation formelles de Phase 0. Aucun GO LINK, socket, certificat réel ou déploiement (DEC-0020/0021).
+- Q-02 (`main` protection) : **OPEN** — constat API GitHub du 2026-12-28 : ruleset `MAIN` (id 30158423) actif mais `conditions.ref_name.include=[]` et `GET /rules/branches/main` = `[]` ; aucune règle effective sur `main` (`protected=false`, protection classique 404). Action humaine : cibler `refs/heads/main`, activer résolution des conversations, configurer checks CI requis ; puis vérification indépendante.
 - MAIN-LEAD ne peut pas exécuter les agents installés sur le poste local ; HUMAIN doit transmettre leurs rapports et celui de MAIN-AUDIT pour qualification.
 
 ---
