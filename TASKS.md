@@ -800,3 +800,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Baseline :** PHASE0-001 IN_PROGRESS ; MAIN-AUDIT `DRAFT / NOT_SIGNED` ; WL-001..WL-005 `NOT_MEASURED` ; 490 passed (mesure locale 2026-12-21, 96,77 s) ; critères de sortie 1/10 satisfaits en totalité (`docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`).
 - **Fichiers :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md` (notes), `docs/00_BASELINE/DECISIONS.md` (intitulé).
 - **Garde-fous :** aucun code applicatif, aucun merge, aucun déploiement, aucun port réseau nouveau.
+
+
+## Actualisation — 2026-12-28 — PHASE0-001 / PR #44 et PR #45
+
+- PR #44 est fusionnée par HUMAIN : merge `a1694d93b313ceb17580dd162bcecd22ace23ace`, HEAD PR `2c1b001`, base `35d5354`. CI GitHub sur le HEAD PR : `Verify task handoff files` et `Run pytest suite` SUCCESS.
+- Les fixtures WL-001..WL-003 et le runner offline sont désormais intégrés dans `main`. Les mesures locales réelles restent NOT_MEASURED.
+- PR #45 ouverte depuis `main` @ `a1694d9` : extension du workload WL-003 aux méthodes quantitatives DEV-043 et tests de reproductibilité ; CI encore en attente au dernier contrôle.
+- Q-02 reste OPEN : ruleset actif et checks CI stricts, mais 0 approbation requise, résolution des conversations désactivée et contournement RepositoryRole (administrateurs) en mode `always`. Ne pas déclarer la gouvernance conforme.
