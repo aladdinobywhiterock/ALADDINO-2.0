@@ -1,6 +1,6 @@
 # ROADMAP_COVERAGE — ALADDINO 2.0
 
- > Etat de référence : main à `729280d` (fusion PR #36 (réconciliation post-fusion DEV-042) le 2026-12-28 11:19:15 UTC ; PR #35 `f3c4e2d` ; PR #34 `de87ce4` ; PR #33 `9dadc5c` ; DEV-041 fusionnée par PR #32 `997e98f` ; 490 tests). DEV-037/038/039/040 sont intégrées dans `main` (PR #13/#15/#16) ; DEV-041 est fusionnée par PR #32 ; DEV-042 (réconciliation documentaire) fusionnée par PR #33, réconciliée post-fusion par PR #34 puis PR #35 et PR #36. Réconcilié par DEV-042.
+ > Etat de référence : main à `0684bdd` (fusion PR #37 (réconciliation post-fusion DEV-042) le 2026-12-28 11:30:47 UTC ; PR #36 `729280d` ; PR #35 `f3c4e2d` ; PR #34 `de87ce4` ; PR #33 `9dadc5c` ; DEV-041 fusionnée par PR #32 `997e98f` ; 490 tests). DEV-037/038/039/040 sont intégrées dans `main` (PR #13/#15/#16) ; DEV-041 est fusionnée par PR #32 ; DEV-042 (réconciliation documentaire) fusionnée par PR #33, réconciliée post-fusion par PR #34, PR #35, PR #36 puis PR #37. Réconcilié par DEV-042.
 
 ## §1 Principes non negociables
 
@@ -152,11 +152,11 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 - [ ] Modèle de menace et frontières de confiance revus par MAIN-AUDIT (approuvé par HUMAIN, DEC-0019 ; revue MAIN-AUDIT non signée).
 - **Blocage maintenu :** transport ALADDINO LINK, mTLS, HELLO/CAPABILITIES connectés et retry/DLQ inter-nœuds ne sont pas autorisés sans revue MAIN-AUDIT et GO HUMAIN distinct (DEC-0020/0021).
 
-## État canonique réconcilié — 2026-12-28 (DEV-042, PR #36 fusionnée `729280d`)
+## État canonique réconcilié — 2026-12-28 (DEV-042, PR #37 fusionnée `0684bdd`)
 
-Mise à jour de référence après fusion PR #32 (`main` @ `997e98f`), PR #33 (`main` @ `9dadc5c` le 2026-12-21 18:50:32 UTC), PR #34 (`main` @ `de87ce4` le 2026-12-21 19:13:52 UTC), PR #35 (`main` @ `f3c4e2d` le 2026-12-21 19:23:48 UTC) puis PR #36 (`main` @ `729280d` le 2026-12-28 11:19:15 UTC) :
+Mise à jour de référence après fusion PR #32 (`main` @ `997e98f`), PR #33 (`main` @ `9dadc5c` le 2026-12-21 18:50:32 UTC), PR #34 (`main` @ `de87ce4` le 2026-12-21 19:13:52 UTC), PR #35 (`main` @ `f3c4e2d` le 2026-12-21 19:23:48 UTC), PR #36 (`main` @ `729280d` le 2026-12-28 11:19:15 UTC) puis PR #37 (`main` @ `0684bdd` le 2026-12-28 11:30:47 UTC) :
 - DEV-037 à DEV-041 : DONE et intégrées dans `main` (merges `18dc7fa`, `f3d4f85`, `0060710`, `997e98f`).
-- DEV-042 (réconciliation documentaire post-merge) : DONE, PR #33 fusionnée (`9dadc5c`, HEAD PR `3d9a7f5`), réconciliation post-fusion PR #34 fusionnée (`de87ce4`, HEAD PR `fe4e454`), réconciliation post-fusion PR #35 fusionnée (`f3c4e2d`, HEAD PR `f780bc7`), réconciliation post-fusion PR #36 fusionnée (`729280d`, HEAD PR `b18ed25`) ; aucun code applicatif modifié.
+- DEV-042 (réconciliation documentaire post-merge) : DONE, PR #33 fusionnée (`9dadc5c`, HEAD PR `3d9a7f5`), réconciliation post-fusion PR #34 fusionnée (`de87ce4`, HEAD PR `fe4e454`), réconciliation post-fusion PR #35 fusionnée (`f3c4e2d`, HEAD PR `f780bc7`), réconciliation post-fusion PR #36 fusionnée (`729280d`, HEAD PR `b18ed25`), réconciliation post-fusion PR #37 fusionnée (`0684bdd`, HEAD PR `7d3247e`) ; aucun code applicatif modifié.
 - PHASE0-001 : IN_PROGRESS. Baseline : Q-03/Q-05 décidées (DEC-0012/0013/0014), Q-06 fermée (DEC-0022), threat model approuvé par HUMAIN (DEC-0019) mais revue MAIN-AUDIT non signée ; WL-001..WL-005 `NOT_MEASURED`.
 - Décisions documentaires historiques (Q-03/Q-05 ouvertes, PR #13 ouverte, DEV-039/040 en cours) : périmées, conservées comme trace uniquement.
 - Aucun GO réseau, transport LINK connecté, socket, certificat réel ou déploiement (DEC-0020/0021) ; sources externes OFFLINE ONLY (DEC-0017/0022).
