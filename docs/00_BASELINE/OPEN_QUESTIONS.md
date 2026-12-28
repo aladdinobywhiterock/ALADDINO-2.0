@@ -66,6 +66,7 @@ Les options, critères de choix, contrats de sécurité et informations attendue
 - **Reste à faire :** activer la résolution des conversations (ou décider explicitement de ne pas l'exiger), statuer sur le nombre d'approbations requis, puis vérification indépendante et clôture par HUMAIN.
 - **Critère de sortie Phase 0 :** non satisfait tant que la configuration n'est pas revue et la vérification indépendante concluante. Une modification documentaire ne clôt pas Q-02.
 - Aucun changement de paramètres GitHub effectué par l'agent ; aucun merge.
+- **Constat complémentaire — 2026-12-28 après-midi (PR #40) :** PR #40 (branche `ai/PHASE-DEV-042-q02-recheck-2026-12-28`) reste **OPEN**, `mergeable_state=blocked`, 0 revue, CI `Verify task handoff files` et `Run pytest suite` `completed/success` sur `ad30f3b` (SHA tête de PR). Ruleset `Protection main - DEV` : `required_approving_review_count=0`, `require_last_push_approval=true`, `required_review_thread_resolution=false`, `strict_required_status_checks_policy=true`. Cause du blocage de fusion non prouvée à ce stade (aucune fusion effectuée par l'agent).
 
 ## Fermeture Q-06 — 2026-12-18
 

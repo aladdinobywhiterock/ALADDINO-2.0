@@ -882,3 +882,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** nouvelle branche `ai/PHASE-DEV-042-q02-recheck-2026-12-28`, issue de `main` @ `5fc31e9`, commit `10ab7fd` pousse, PR #40 ouverte (base `main`) ; aucun push direct sur `main`, aucun merge.
 - **Risques ou points d'attention :** Q-02 **OPEN** (protection partielle) ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022).
 - **Prochaine action recommandee :** activer `Require conversation resolution` (ou statuer explicitement), statuer sur le nombre d'approbations requis, puis verification independante et cloture de Q-02 par HUMAIN ; ne pas demarrer les missions 2 a 5 sans GO HUMAIN explicite.
+
+### 2026-12-28 — DEV-042 — PR #40 : constat de blocage de fusion (CI verte)
+- **Agent / modele :** DeepSeek Harness.
+- **Resume :** PR #40 (branche `ai/PHASE-DEV-042-q02-recheck-2026-12-28`, HEAD `ad30f3b`, base `5fc31e9`) verifiee par API GitHub le 2026-12-28 apres-midi : statut **OPEN**, `mergeable_state=blocked`, 0 revue, `reviewDecision` nul ; checks `Verify task handoff files` et `Run pytest suite` `completed/success` sur `ad30f3b` ; ruleset `Protection main - DEV` inchange (`required_approving_review_count=0`, `require_last_push_approval=true`, `required_review_thread_resolution=false`, `strict_required_status_checks_policy=true`) ; `main` inchangee (`5fc31e9`, `protected=true`). Cause exacte du blocage de fusion non prouvee (documentation GitHub consultee sans conclusion ; aucune fusion ni modification de parametres effectuee). Q-02 reste **OPEN**. Aucun changement de code applicatif.
+- **Fichiers modifies :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation executee :** aucun test applicatif relance (documentation uniquement) ; `git diff --check` execute ; CI GitHub a verifier sur la nouvelle tete poussee.
+- **Commit / PR :** mise a jour de la branche existante `ai/PHASE-DEV-042-q02-recheck-2026-12-28` (PR #40, base `main`) ; aucun push direct sur `main`, aucun merge, aucune nouvelle PR.
+- **Risques ou points d'attention :** Q-02 **OPEN** (protection partielle) ; PR #40 bloquee en fusion malgre une CI verte ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED`.
+- **Prochaine action recommandee :** revue humaine de la configuration Q-02 (resolution des conversations, nombre d'approbations, verification independante) et diagnostic cote GitHub du motif de blocage de la PR #40.
