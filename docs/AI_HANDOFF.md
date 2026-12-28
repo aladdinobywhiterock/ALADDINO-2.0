@@ -926,3 +926,13 @@ Avant de céder la main, l'agent doit :
 - Commit / PR : PR #44 ouverte (https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/44), branche ai/PHASE0-001-wl-fixtures-runner-2026-12-28, base 35d53545b02f341a4c8742b579b4eefc4821ae30.
 - Risques : mesures locales toujours NOT_MEASURED ; fraîcheur source et mémoire/VRAM non observables avec les fixtures ; WL-004/WL-005 exigent une décision distincte avant tout appel modèle.
 - Prochaine action : CI sur la PR, puis exécution humaine locale du runner hors réseau et revue indépendante MAIN-AUDIT.
+
+### 2026-12-28 — PHASE0-001 — fusion PR #44 et extension WL-003 (PR #45)
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** PR #44 fusionnée par HUMAIN ; merge `a1694d9`, HEAD PR `2c1b001`, base `35d5354`. CI GitHub sur le HEAD PR : `Verify task handoff files` et `Run pytest suite` SUCCESS. Après inspection du runner, extension de WL-003 pour couvrir les moteurs quantitatifs DEV-043 (historique, paramétrique, Monte Carlo seedé, stress tests), plus drawdown et backtest.
+- **Fichiers modifiés dans PR #45 :** `scripts/measure_workloads.py`, `tests/test_phase0_wl_fixtures.py`, `docs/00_BASELINE/WORKLOADS_FIXTURES.md`, `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** aucune exécution locale par MAIN-LEAD ; CI PR #45 pas encore démarrée au dernier contrôle. Aucun résultat de performance produit ou ajouté au CSV.
+- **Résultat / preuves :** WL-003 configure Monte Carlo à 5 000 simulations avec seed 42 et deux stress scenarios ±5 % ; le test vérifie les clés de métriques et la reproductibilité.
+- **Commit / PR :** branche `ai/PHASE0-001-wl003-risk-engine-coverage-2026-12-28`, PR #45, HEAD initial observé `3b18cfe`.
+- **Risques ou points d'attention :** mesures locales WL-001..WL-003 NOT_MEASURED ; fraîcheur source, RAM/VRAM et tokens non mesurés ; aucun modèle autorisé pour WL-004/WL-005. Q-02 demeure OPEN.
+- **Prochaine action recommandée :** laisser la CI de PR #45 fournir les preuves ; après fusion humaine, exécution locale hors réseau puis revue MAIN-AUDIT.
