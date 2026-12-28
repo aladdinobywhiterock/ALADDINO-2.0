@@ -964,3 +964,13 @@ Avant de céder la main, l'agent doit :
 - **Résultat / preuves :** `METRICS_BASELINE.csv` non actualisé ; modifications locales non committées sur `main` (`PROJECT_STATE.md`, `TASKS.md`) préservées ; `PHASE0-001` reste `IN_PROGRESS`, `Q-02` reste `OPEN`, `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
 - **Commit / PR :** branche `ai/PHASE0-001-audit-recount-2026-12-28` (issue de `ai/PHASE0-001-main-audit-transfer-2026-12-28`).
 - **Prochaine action recommandée :** revue humaine de la PR documentaire (et mise à jour dédiée de `METRICS_BASELINE.csv` sur branche séparée si souhaitée), puis signature `MAIN-AUDIT`.
+
+
+### 2026-12-28 — PHASE0-001 — réconciliation documentaire post-PR #48
+- **Agent / modèle :** MAIN-LEAD (Gemini Hydrogen (Low)).
+- **Résumé :** réconciliation de `PROJECT_STATE.md` et `TASKS.md` avec `origin/main` (`e69a0b8`, PR #44..#48 fusionnées) tout en préservant les précisions locales sur WL-001..WL-003 (`MEASURED` offline, `FACT_REPORTED`, non indépendamment vérifiés).
+- **Fichiers modifiés :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** vérification Git (`git fetch origin main`, `git log origin/main -n 10 --oneline`, `git diff --check`). Aucune exécution de tests applicatifs ou modification de `METRICS_BASELINE.csv`.
+- **Résultat / preuves :** branche `ai/phase0-state-reconciliation-2026-12-28` créée depuis `origin/main` (`e69a0b8`). Sauvegarde locale préalable conservée.
+- **Risques ou points d'attention :** `PHASE0-001` reste `IN_PROGRESS`, `Phase 1` reste `BLOCKED`, `Q-02` reste `OPEN`, `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
+- **Prochaine action recommandée :** revue et signature indépendante `MAIN-AUDIT` sur `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`.
