@@ -780,6 +780,15 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Documents :** `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `docs/DEV/PHASE-DEV-041.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/00_BASELINE/OPEN_QUESTIONS.md`, `docs/00_BASELINE/DECISIONS.md`.
 - **Garde-fous :** aucun merge, aucun deploiement, aucun port nouveau, aucune action sur `main` ; Phase 1 reste `BLOCKED`.
 
+## PHASE-DEV-043 — Risque quantitatif : VaR paramétrique, Monte Carlo, stress tests (DONE)
+
+- **Statut :** DONE — `src/aladdino/engines/portfolio.py` ; 6 tests dédiés (`tests/test_dev043_risk.py`) ; ciblé 35 passed.
+- **Pilote :** MAIN-LEAD (DeepSeek Harness), mode développement actif (auto-fusion après CI verte).
+- **Branche :** `ai/PHASE-DEV-043-quant-risk`, issue de `main` @ `cefea32`.
+- **Périmètre :** `parametric_var_cvar` (normale, variance-covariance), `monte_carlo_var_cvar` (tirages gaussiens reproductibles par `seed`), `stress_test` (chocs additifs par scénario) ; VaR/CVaR en positifs, `n_observations` exposé.
+- **Garde-fous :** aucun réseau, aucun fournisseur externe, aucune donnée réelle ; calculs déterministes.
+- **Validation :** `python -m pytest tests/test_dev043_risk.py tests/test_dev023_engines.py --tb=short -o addopts=""` : 35 passed ; suite complète via CI GitHub.
+
 ## Réconciliation post-merge PR #32 — 2026-12-21 (DEV-042)
 
 - **Résultat :** réconciliation documentaire uniquement ; aucun code applicatif modifié.

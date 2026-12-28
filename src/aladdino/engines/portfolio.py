@@ -1,10 +1,14 @@
 """DEV-023 — Analyse de portefeuille (roadmap §6.5).
 
-VaR/CVaR historique uniquement (pas de Monte Carlo ni de parametrique).
-Chaque fonction expose n_observations. Aucune valeur n'est une prediction.
+VaR/CVaR historique, parametrique (normale) et Monte Carlo (seed deterministe),
+plus stress tests par chocs additifs. Chaque fonction expose n_observations.
+Aucune valeur n'est une prediction.
 """
 from __future__ import annotations
 
+import math
+import random
+import statistics
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Sequence
@@ -56,6 +60,95 @@ def historical_var_cvar(
         cvar=max(cvar, Decimal(0)),
         n_observations=n,
     )
+
+
+def _moments(returns: Sequence[Decimal]) -> tuple[float, float]:
+    values = [float(v) for v in returns]
+    mean = statistics.fmean(values)
+    sigma = statistics.pstdev(values) if len(values) > 1 else 0.0
+    return mean, sigma
+
+
+def _to_decimal(value: float) -> Decimal:
+    return Decimal(str(round(value, 6)))
+
+
+def parametric_var_cvar(
+    returns: Sequence[Decimal], confidence: Decimal = Decimal("0.95"),
+) -> VarResult:
+    """VaR/CVaR parametrique (loi normale, variance-covariance).
+
+    Retourne VaR et CVaR en POSITIF (perte attendue au seuil donne).
+    """
+    if not (Decimal(0) < confidence < Decimal(1)):
+        raise ValueError("confidence doit etre dans (0, 1)")
+    if not returns:
+        return VarResult(confidence, Decimal(0), Decimal(0), 0)
+    mean, sigma = _moments(returns)
+    alpha = 1.0 - float(confidence)
+    z = statistics.NormalDist().inv_cdf(alpha)
+    phi = math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
+    var = -(mean + z * sigma)
+    cvar = -mean + sigma * phi / alpha
+    return VarResult(
+        confidence=confidence,
+        var=_to_decimal(max(var, 0.0)),
+        cvar=_to_decimal(max(cvar, 0.0)),
+        n_observations=len(returns),
+    )
+
+
+def monte_carlo_var_cvar(
+    returns: Sequence[Decimal],
+    confidence: Decimal = Decimal("0.95"),
+    simulations: int = 1000,
+    seed: int = 0,
+) -> VarResult:
+    """VaR/CVaR Monte Carlo (tirages normaux reproduits par `seed`).
+
+    Retourne VaR et CVaR en POSITIF. `simulations` doit etre >= 1.
+    """
+    if not (Decimal(0) < confidence < Decimal(1)):
+        raise ValueError("confidence doit etre dans (0, 1)")
+    if simulations < 1:
+        raise ValueError("simulations doit etre >= 1")
+    if not returns:
+        return VarResult(confidence, Decimal(0), Decimal(0), 0)
+    mean, sigma = _moments(returns)
+    rng = random.Random(seed)
+    draws = [Decimal(str(rng.gauss(mean, sigma))) if sigma > 0 else Decimal(0)
+             for _ in range(simulations)]
+    result = historical_var_cvar(draws, confidence=confidence)
+    return VarResult(
+        confidence=confidence,
+        var=result.var,
+        cvar=result.cvar,
+        n_observations=simulations,
+    )
+
+
+def stress_test(
+    returns: Sequence[Decimal],
+    shocks: dict[str, Decimal],
+    confidence: Decimal = Decimal("0.95"),
+) -> dict[str, VarResult]:
+    """Stress tests parametres : choc additif applique a chaque rendement.
+
+    Retourne, par scenario, le VaR/CVaR historique de la serie choquee.
+    """
+    if not (Decimal(0) < confidence < Decimal(1)):
+        raise ValueError("confidence doit etre dans (0, 1)")
+    out: dict[str, VarResult] = {}
+    for name, shock in shocks.items():
+        shocked = [r + shock for r in returns]
+        result = historical_var_cvar(shocked, confidence=confidence)
+        out[name] = VarResult(
+            confidence=confidence,
+            var=result.var,
+            cvar=result.cvar,
+            n_observations=len(returns),
+        )
+    return out
 
 
 def max_drawdown(equity_curve: Sequence[Decimal]) -> Decimal:

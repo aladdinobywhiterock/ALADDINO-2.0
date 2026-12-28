@@ -901,6 +901,13 @@ Avant de céder la main, l'agent doit :
 - **Risques ou points d'attention :** Q-02 **OPEN** (protection partielle) ; Phase 0 reste `IN_PROGRESS`, Phase 1 `BLOCKED` ; sources externes OFFLINE ONLY (DEC-0017/0022). PR #40 etait la derniere PR de reconciliation de la chaine DEV-042 : aucune autre PR de reconciliation ne sera ouverte ensuite tant que Q-02 n'est pas traitee par HUMAIN.
 - **Prochaine action recommandee :** action humaine Q-02 (resolution des conversations, nombre d'approbations requis, verification independante) ; ne pas demarrer les missions 2 a 5 sans GO HUMAIN explicite.
 
+### 2026-12-28 — DEV-043 — risque quantitatif (VaR parametrique, Monte Carlo, stress tests)
+- **Agent / modele :** DeepSeek Harness.
+- **Resume :** roadmap §6 completee — `parametric_var_cvar`, `monte_carlo_var_cvar` (seed deterministe), `stress_test` dans `src/aladdino/engines/portfolio.py` ; 6 tests dans `tests/test_dev043_risk.py`. Cible : 35 passed. Aucun code reseau, aucune donnee reelle. Mode developpement actif : auto-fusion apres CI verte, regles finales de protection a remettre en fin de projet.
+- **Fichiers modifies :** `src/aladdino/engines/portfolio.py`, `tests/test_dev043_risk.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`.
+- **Validation executee :** `python -m pytest tests/test_dev043_risk.py tests/test_dev023_engines.py --tb=short -o addopts=""` : 35 passed (0.41 s) ; CI GitHub sur la PR.
+- **Prochaine action recommandee :** poursuivre les items §5/§7/§8 hors reseau.
+
 ### 2026-12-28 — DEV-042 — fusion PR #41 (reconciliation post-fusion PR #40)
 - **Agent / modele :** DeepSeek Harness.
 - **Resume :** PR #41 (branche `ai/PHASE-DEV-042-post-merge-reconcile-40`, HEAD `b9ec79a`, base `bec5e95`) **fusionnee** par `aladdinobywhiterock` le 2026-12-28 12:30:21 UTC (merge `25283703c5431b271598917349fb285b7651adfc`) ; 0 revue ; CI `Verify task handoff files` success et `Run pytest suite` success sur `b9ec79a` apres relance du run 52294329467 (premiere tentative : 1 failed sur `tests/test_dev039_role_retry_queue.py::test_role_retry_api_lists_queue_and_requires_orchestrator_token`, 489 passed ; relance : 490 passed) ; branche distante `ai/PHASE-DEV-042-post-merge-reconcile-40` supprimee (`head_ref_deleted`). `main` = `2528370`, `protected=true`. Rulesets inchanges : `MAIN` (30158423) `include=[]` ; `Protection main - DEV` (30700178) `enforcement=active`, 0 approbation requise, `require_last_push_approval=true`, `required_review_thread_resolution=false`, `strict_required_status_checks_policy=true`. Q-02 reste **OPEN** (protection partielle). Reconciliation documentaire uniquement ; aucun changement de code applicatif.
