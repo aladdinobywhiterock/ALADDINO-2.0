@@ -23,6 +23,14 @@
 
 ## Tâches en attente
 
+### [x] PHASE1-001 — Spécification sémantique du cycle de vie des tâches et des approbations
+- **Statut :** DONE (livrable documentaire livré sur branche dédiée, en attente de revue/merge humain).
+- **Périmètre :** spécification offline du contrat de tâche, transitions, dépendances, attribution, approbation humaine, exécution typée, audit, erreurs/reprise et invariants de sécurité.
+- **Livrable :** `docs/PHASE1/PHASE1-001_TASK_LIFECYCLE_SPEC.md`.
+- **Critères :** comportements actuels séparés des exigences cibles ; transitions et invariants explicites ; aucun transport connecté ni opération réelle autorisé ; écarts et décisions HUMAIN identifiés.
+- **Preuve :** document versionné sur la branche `ai/phase1-transition-reconciliation-2026-12-29`. Aucun changement runtime ni test applicatif revendiqué.
+- **Suite :** revue HUMAIN/MAIN-Audit du contrat avant toute implémentation ; tâches de code atomiques créées après arbitrage des écarts.
+
 ### [ ] AUDIT-001 — Validation du brief produit
 - **Statut :** BLOCKED
 - **Issue GitHub :** [#1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1)
