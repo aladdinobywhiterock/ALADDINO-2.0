@@ -1,16 +1,19 @@
-# État courant — 2026-12-29 — transition Phase 0 → Phase 1 (réconciliation documentaire)
+# État courant — 2026-12-29 — transition Phase 0 → Phase 1 (état GitHub recontrôlé)
 
 - Dépôt : `aladdinobywhiterock/ALADDINO-2.0`.
-- **Base vérifiée :** `main` @ `1757eeb5ef6215c8615cef99836689dbfa448aac` (PR #49). Le commit `37a175c` annoncé pour la signature MAIN-Audit est sur l'ancienne branche de PR #50 ; il n'est pas intégré à `main`. Cette branche était divergente : 1 commit en avance et 11 en retard par rapport à `main`.
-- **Reproduction MAIN-Audit rapportée et signée (2026-12-29) :** 40 tests ciblés passés en 0,57 s ; runner WL en aperçu : WL-001 0,086 ms, WL-002 0,197 ms, WL-003 23,395 ms ; Monte Carlo reproductible, seed 42, 5 000 simulations. Le résultat de 501 tests complets en 79,62 s est rapporté par HUMAIN/MAIN-Audit ; il n'a pas été reproduit par MAIN-LEAD sur le HEAD actuel de `main`.
-- **Décision HUMAIN rapportée :** clôture administrative de PHASE0-001 et transition vers Phase 1 le 2026-12-29. Cette transition n'efface pas les réserves techniques listées dans `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
-- **Q-02 reste OPEN :** la signature MAIN-Audit ne modifie pas les règles GitHub. Dernier état vérifié dans les documents et constat API du 2026-12-28 : ruleset `Protection main - DEV` avec 0 approbation requise et résolution des conversations désactivée. Aucun ruleset n'a été modifié.
-- **LINK / transport connecté : OFF.** Aucun GO HUMAIN explicite et distinct autorisant l'activation du transport, les sockets/ports, les certificats réels, les secrets ou le déploiement n'est enregistré dans les éléments vérifiés. Phase 1 peut avancer sur la spécification et les travaux offline uniquement.
-- **PR #50 :** commit `37a175c` non intégré, branche en retard de 11 commits et documents contradictoires. PR #51 ouverte depuis le HEAD actuel de `main` sur `ai/phase1-transition-reconciliation-2026-12-29` ; tête initiale `8e8eb60`, 4 commits ahead / 0 behind à l'ouverture. PR #50 reste ouverte mais est supersédée par cette branche propre ; aucun merge ni modification directe de `main`.
-- **Garde-fous :** pas d'appel réseau réel, pas d'endpoint modèle, pas de donnée de production, pas de socket, pas de secret, pas de déploiement, pas de merge par MAIN-LEAD.
-- **Prochaine tâche :** lancer la spécification Phase 1 en mode offline, avec critères d'acceptation et dépendances Q-02/LINK clairement séparés.
+- **`main` vérifiée par API GitHub :** `1757eeb5ef6215c8615cef99836689dbfa448aac`. Le commit `37a175c` n'est pas intégré à `main`.
+- **PR #50 :** fermée, mais `merged=false` selon l'API GitHub ; elle ne constitue pas une fusion. Branche ancienne conservée comme trace.
+- **PR #51 :** ouverte vers `main`, branche `ai/phase1-transition-reconciliation-2026-12-29`, HEAD `4b9ab3efb03c06cc1a9fc1def6c8ecbc5cd3fc58`. CI run #180 (`52512164630`) : `completed/success` sur ce HEAD. Aucun merge effectué.
+- **Phase 0 :** clôturée administrativement et transition Phase 1 décidée par HUMAIN le 2026-12-29 ; réserves techniques maintenues dans le registre.
+- **Q-02 : OPEN, contrôle actualisé.** Le ruleset `Protection main - DEV` cible `~DEFAULT_BRANCH`, exige désormais 1 approbation et la résolution des conversations, avec checks stricts. Toutefois, il conserve un bypass `RepositoryRole` en mode `always`; le ruleset historique `MAIN` reste actif avec `include=[]`. La conformité complète et la clôture HUMAIN ne sont donc pas actées.
+- **LINK : OFF.** Aucun GO HUMAIN explicite et distinct autorisant transport connecté, appels réseau, sockets/ports, certificats ou secrets réels, transactions ou déploiement n'est vérifié. Phase 1 avance en spécification, conception et tests offline uniquement.
+- **501 tests :** résultat complet rapporté par HUMAIN/MAIN-Audit (79,18 s), non reproduit par MAIN-LEAD sur le HEAD actuel de `main`. CI #180 valide les contrôles du dépôt sur la branche PR #51, sans équivaloir à une nouvelle exécution locale indépendante.
+- **Travail en cours :** PHASE1-001 — contrat sémantique du cycle de vie des tâches et des approbations humaines, spécification offline.
+- **Blocage produit séparé :** AUDIT-001 reste BLOCKED tant que le brief produit/la roadmap n'a pas reçu l'approbation HUMAIN requise.
 
 ---
+
+
 
 > **Archive historique.** Le contenu ci-dessous décrit des états antérieurs ; ne pas l'utiliser comme état courant.
 
