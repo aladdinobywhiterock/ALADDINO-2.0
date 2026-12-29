@@ -55,7 +55,20 @@
 
 ## Règle de séquencement
 
-Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0, MAIN-LEAD prépare la spécification sémantique Phase 1 sous tickets atomiques, puis la fait relire. Aucun code applicatif connecté ne doit être produit sur la base de suppositions d'environnement.
+Phase 0 clôturée et approuvée. Phase 1 démarrée par la spécification sémantique (`docs/PHASE1/PHASE1_SEMANTIC_SPEC.md`) sous tickets atomiques (`PHASE1-001` à `PHASE1-003`).
+
+### [ ] PHASE1-001 — Contrat sémantique d'orchestration & validation des états
+- **Statut :** TODO
+- **Branche prévue :** `ai/phase1-001-orchestration-contract`
+- **Sortie attendue :** invariants de transition, erreurs normalisées et tests unitaires associés.
+
+### [ ] PHASE1-002 — Intégration contrôlée des adaptateurs et observabilité
+- **Statut :** TODO
+- **Sortie attendue :** conformité `security_guard.py`, journalisation sans fuite de secrets et tests.
+
+### [ ] PHASE1-003 — Durcissement LINK / transport inter-nœuds (conditionnel)
+- **Statut :** BLOCKED (en attente de validation explicite des spécifications `PHASE1-001`/`002` et périmètre réseau)
+- **Sortie attendue :** spécification `HELLO/CAPABILITIES`, retry/backoff/DLQ et tests simulés offline.
 
 ## Complément — PHASE0-002 : vérification indépendante et clarification de la topologie
 - **Statut :** TODO — à prendre après transmission de cette fiche aux agents locaux.

@@ -974,3 +974,12 @@ Avant de céder la main, l'agent doit :
 - **Résultat / preuves :** branche `ai/phase0-state-reconciliation-2026-12-28` créée depuis `origin/main` (`e69a0b8`). Sauvegarde locale préalable conservée.
 - **Risques ou points d'attention :** `PHASE0-001` reste `IN_PROGRESS`, `Phase 1` reste `BLOCKED`, `Q-02` reste `OPEN`, `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
 - **Prochaine action recommandée :** revue et signature indépendante `MAIN-AUDIT` sur `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`.
+
+
+### 2026-12-29 — PHASE1-SPEC — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (Gemini Hydrogen (Low)).
+- **Résumé :** préparation de la spécification sémantique Phase 1 (`docs/PHASE1/PHASE1_SEMANTIC_SPEC.md`) et création des tickets atomiques `PHASE1-001` à `PHASE1-003` dans `TASKS.md`.
+- **Fichiers modifiés :** `docs/PHASE1/PHASE1_SEMANTIC_SPEC.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `git diff --check` (documentaire uniquement, aucun code applicatif modifié).
+- **Commit / PR :** branche `ai/phase1-semantic-spec-2026-12-29`.
+- **Prochaine action recommandée :** relecture de `docs/PHASE1/PHASE1_SEMANTIC_SPEC.md` et lancement de `PHASE1-001`.
