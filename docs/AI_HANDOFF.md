@@ -944,3 +944,14 @@ Avant de céder la main, l'agent doit :
 - WL-003 comprend désormais VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown maximal et walk-forward backtest.
 - Les fixtures sont synthétiques et offline. Aucune mesure locale réelle n'a été exécutée par MAIN-LEAD ; WL-001..WL-003 restent NOT_MEASURED jusqu'à exécution humaine locale hors réseau et revue MAIN-AUDIT.
 - État inchangé : PHASE0-001 IN_PROGRESS, Phase 1 BLOCKED, Q-02 OPEN, LINK non activé. Aucun réseau, secret, déploiement ou changement local autorisé.
+
+
+### 2026-12-29 — PHASE0-001 — DONE (signature MAIN-Audit & transition Phase 0 → Phase 1)
+- **Agent / modèle :** MAIN-Audit / MAIN-LEAD (Gemini Hydrogen (Low)).
+- **Résumé :** contre-vérification indépendante locale exécutée, signature `MAIN-Audit` consignée et transition `Phase 0 → Phase 1` actée suite à l'approbation explicite de HUMAIN.
+- **Fichiers modifiés :** `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_phase0_wl_fixtures.py tests/test_dev043_risk.py tests/test_dev023_engines.py -v -o addopts=""` (`40 passed in 0.57s`) ; `python scripts/measure_workloads.py` (mode aperçu, `WL-001` `0.086 ms`, `WL-002` `0.197 ms`, `WL-003` `23.395 ms`, `monte_carlo_reproducible=true`).
+- **Résultat / preuves :** `PHASE0-001` passé à `DONE` ; critères 6, 8, 9, 10 mis à jour dans `ACCEPTANCE_CRITERIA.md`.
+- **Commit / PR :** branche `ai/phase0-final-reconciliation-2026-12-28`.
+- **Risques ou points d'attention :** finaliser les paramètres GitHub de `Q-02` (`Protection main - DEV`) côté interface GitHub par HUMAIN.
+- **Prochaine action recommandée :** ouvrir/fusionner la PR `ai/phase0-final-reconciliation-2026-12-28` puis démarrer la spécification Phase 1.

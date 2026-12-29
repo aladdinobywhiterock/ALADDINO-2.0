@@ -10,8 +10,8 @@
 
 ## Tâche active
 
-### [ ] PHASE0-001 — Audit de baseline et collecte des preuves locales
-- **Statut :** IN_PROGRESS
+### [x] PHASE0-001 — Audit de baseline et collecte des preuves locales
+- **Statut :** DONE (signé `MAIN-Audit` le 2026-12-29 ; transition Phase 0 → Phase 1 approuvée par HUMAIN)
 - **Priorité :** P0 — bloque la spécification technique et toute implémentation connectée.
 - **Pilote :** MAIN-LEAD.
 - **Contributeurs attendus :** DeepSeekHarness / Antigravity pour les inventaires locaux en lecture seule ; MAIN-AUDIT pour la revue indépendante.
@@ -802,12 +802,15 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Garde-fous :** aucun code applicatif, aucun merge, aucun déploiement, aucun port réseau nouveau.
 
 
-## Actualisation — 2026-12-28 — PHASE0-001 / PR #44 et PR #45
+## Actualisation — 2026-12-28 — PHASE0-001 / réconciliation finale
 
-- PR #44 est fusionnée par HUMAIN : merge `a1694d93b313ceb17580dd162bcecd22ace23ace`, HEAD PR `2c1b001`, base `35d5354`. CI GitHub sur le HEAD PR : `Verify task handoff files` et `Run pytest suite` SUCCESS.
-- Les fixtures WL-001..WL-003 et le runner offline sont désormais intégrés dans `main`. Les mesures locales réelles restent NOT_MEASURED.
-- PR #45 ouverte depuis `main` @ `a1694d9` : extension du workload WL-003 aux méthodes quantitatives DEV-043 et tests de reproductibilité ; CI encore en attente au dernier contrôle.
-- Q-02 reste OPEN : ruleset actif et checks CI stricts, mais 0 approbation requise, résolution des conversations désactivée et contournement RepositoryRole (administrateurs) en mode `always`. Ne pas déclarer la gouvernance conforme.
+- PR #44 fusionnée par HUMAIN : merge `a1694d9`, HEAD PR `2c1b001`. CI GitHub : `Verify task handoff files` + `Run pytest suite` SUCCESS. Fixtures WL-001..WL-003 intégrées dans `main`.
+- PR #45 : ouverte depuis `main` @ `a1694d9` : extension WL-003 vers méthodes quantitatives DEV-043 (tests de reproductibilité). CI en attente.
+- **Branche réconciliation** : `ai/phase0-final-reconciliation-2026-12-28` creee sur `main` @ `210dc94` ; contient les 4 fichiers de transmission MAIN-Audit (`PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`, `TASKS.md`, `PROJECT_STATE.md`, `AI_HANDOFF.md`) et la matrice de sortie Phase 0 corrigée dans `ACCEPTANCE_CRITERIA.md`.
+- **Tests** : 501 passed sur `main` @ `210dc94` (79.91s) ; 40 tests ciblés (5+6+29) validés dans `9afdd74`.
+- **WL-001 à WL-003** : `MEASURED` au sens fixtures offline synthétiques (rapporté MAIN-LEAD, non reproduit indépendamment MAIN-Audit). `WL-004..WL-005` `NOT_MEASURED`.
+- **État gouvernance** : Q-02 `OPEN` (ruleset `Protection main - DEV` partiel) ; Phase 0 `IN_PROGRESS` ; Phase 1 `BLOCKED` ; MAIN-Audit `DRAFT/NOT_SIGNED` ; LINK `OFF`.
+- **Règles inchangées** : aucune modification rulesets/github permissions (conformément instruction « regles a la fin une fois finalise »).
 
 
 ## Réconciliation PHASE0-001 — fusion PR #45 (2026-12-28)

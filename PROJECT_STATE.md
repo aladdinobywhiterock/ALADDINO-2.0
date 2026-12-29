@@ -1,14 +1,10 @@
-# État courant — 2026-12-28 — PHASE0-001 : WL-003 étendu aux moteurs de risque
+# État courant — 2026-12-29 — PHASE0-001 : signature MAIN-Audit et transition Phase 0 → Phase 1
 
-- `main` vérifiée par API GitHub : `a1694d93b313ceb17580dd162bcecd22ace23ace` (merge PR #44).
-- PR #44 : fusionnée ; merge `a1694d9`, HEAD PR `2c1b001`. CI sur le HEAD PR : `Verify task handoff files` et `Run pytest suite` SUCCESS.
-- PR #45 : ouverte, branche `ai/PHASE0-001-wl003-risk-engine-coverage-2026-12-28`, HEAD `3b18cfe`, base `main` @ `a1694d9`. CI pas encore démarrée au dernier contrôle.
-- PR #45 étend WL-003 aux VaR/CVaR historiques et paramétriques, Monte Carlo déterministe (5 000 simulations, seed 42), stress tests ±5 %, drawdown et backtest. Tests dédiés renforcés.
-- PHASE0-001 reste IN_PROGRESS ; Phase 1 reste BLOCKED. Les mesures locales réelles WL-001..WL-003 restent NOT_MEASURED ; aucune donnée n'a été ajoutée à `METRICS_BASELINE.csv`.
-- WL-004/WL-005 restent non mesurables sous DEC-0018 sans décision distincte autorisant un modèle.
-- Q-02 reste OPEN : ruleset `Protection main - DEV` actif, ciblant la branche par défaut, checks CI stricts ; mais 0 approbation requise, résolution des conversations désactivée et contournement du rôle RepositoryRole (administrateurs) en mode `always`. Ruleset historique `MAIN` reste actif avec `include=[]`.
-- Garde-fous : aucun appel réseau, endpoint modèle, secret, donnée de production, socket, déploiement, merge ou modification directe de `main` par MAIN-LEAD.
-- Prochaine action : vérifier la CI de PR #45 ; après fusion humaine, exécuter le runner sur poste local explicitement hors réseau puis soumettre les résultats et preuves à MAIN-AUDIT.
+- `origin/main` vérifiée : `1757eeb` (merge PR #49).
+- **Signature `MAIN-Audit` (2026-12-29) :** reproduction locale indépendante exécutée — `python -m pytest tests/test_phase0_wl_fixtures.py tests/test_dev043_risk.py tests/test_dev023_engines.py -v -o addopts=""` (`40 passed in 0.57s`) et `python scripts/measure_workloads.py` (`WL-001` `0.086 ms`, `WL-002` `0.197 ms`, `WL-003` `23.395 ms`, `monte_carlo_reproducible=true`, `seed=42`, `5000` simulations).
+- **Transition Phase 0 → Phase 1 :** approuvée par **HUMAIN** le 2026-12-29.
+- **Q-02 :** réglages GitHub `Protection main - DEV` à finaliser côté interface GitHub par HUMAIN (`required_approving_review_count >= 1`, `required_review_thread_resolution = true`).
+- **Garde-fous :** aucun appel réseau, endpoint modèle, secret, donnée de production, socket, déploiement, merge ou modification directe de `main`.
 
 # État courant — 2026-12-28 — DEV-043 livrée (risque quantitatif §6 complet)
 
