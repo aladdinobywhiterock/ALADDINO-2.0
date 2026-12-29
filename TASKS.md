@@ -10,34 +10,16 @@
 
 ## Tâche active
 
-### [ ] PHASE0-001 — Audit de baseline et collecte des preuves locales
-- **Statut :** IN_PROGRESS
-- **Priorité :** P0 — bloque la spécification technique et toute implémentation connectée.
-- **Pilote :** MAIN-LEAD.
-- **Contributeurs attendus :** DeepSeekHarness / Antigravity pour les inventaires locaux en lecture seule ; MAIN-AUDIT pour la revue indépendante.
-- **Branche de travail :** `ai/PHASE0-001-baseline-audit`
-- **Objectif :** compléter la Phase 0 de la roadmap à partir de faits vérifiables.
-- **Déjà réalisé dans cette branche :**
-  - [x] Roadmap maîtresse v2.0.0 et changelog v2.0.0 ajoutés au dépôt de travail.
-  - [x] Audit GitHub en lecture seule documenté.
-  - [x] Cinq workloads proposés et versionnés (non mesurés).
-  - [x] Inventaire environnement vierge, questions ouvertes, modèle de menace initial et critères de sortie créés.
-- **Reste à faire :**
-  - [x] Recevoir un premier rapport Antigravity sur un poste ; synthèse publiée dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md`.
-  - [ ] Reproduire indépendamment les constats et inventorier les autres nœuds éventuels.
-  - [ ] Compléter la cartographie permissions, staging/canonique et réseau ; le rapport courant laisse ces éléments UNKNOWN.
-  - [ ] Confirmer les sources de données et contraintes contractuelles (Polymarket, RPC/on-chain, Bubblemaps non vérifiés) — Q-06 fermée par DEC-0022 : sources OFFLINE ONLY en Phase 0, vérification contractuelle reportée (DEC-0017/0022).
-  - [x] Versionner les fixtures synthétiques WL-001..WL-003 et un runner local hors réseau ; WL-004/WL-005 documentés non mesurables sous le protocole actuel.
-  - [ ] Exécuter le runner localement et collecter les mesures WL-001..WL-003 ; mesures réelles toujours NOT_MEASURED jusqu'à cette exécution.
-  - [ ] Faire vérifier les fixtures, le runner et les mesures par MAIN-AUDIT ; protocole approuvé (DEC-0018), aucune donnée de production ni accès réseau.
-  - [ ] Faire compléter et relire le modèle de menace par MAIN-AUDIT — approuvé par HUMAIN comme référence (DEC-0019, 8 risques résiduels) ; revue MAIN-AUDIT non signée.
-  - [x] Obtenir et consigner les décisions humaines Q-03 et Q-05 (DEC-0012/0013).
-  - [x] Consigner les décisions humaines complémentaires du 2026-12-18 (DEC-0014 à DEC-0021) ; voir `docs/00_BASELINE/DECISIONS.md`.
-- **Critères de sortie :** voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
-- **Limites d'autorisation :** cette tâche autorise l'audit et la documentation en staging/branche PR. Elle n'autorise aucune installation, ouverture de port, création de secret, migration, transaction, écriture sur les PC ou zone canonique, merge, déploiement ou diffusion externe.
-- **Preuves :** rapport Antigravity daté 2026-12-16T16:18:21Z dans `docs/00_BASELINE/PHASE0-001_LOCAL_COLLECTION_REPORT.md` ; validation indépendante et sorties brutes encore attendues.
-- **Réconciliation MAIN-LEAD :** `docs/00_BASELINE/PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md` — revue documentaire des deux collectes, qualification des preuves, lacunes et paquet attendu MAIN-AUDIT. Aucun élément local n'est requalifié comme vérifié indépendamment.
-- **Constat Q-02 (2026-12-28) :** protection effective partielle — `protected=true` ; ruleset `Protection main - DEV` (id 30700178, `enforcement=active`, créé le 2026-12-28T11:59:58Z, `include=[~DEFAULT_BRANCH]`, `exclude=[]`, `bypass_actors=[]`) applique à `main` : `deletion`, `non_fast_forward`, `pull_request` (0 approbation requise, `dismiss_stale_reviews_on_push=true`, `require_last_push_approval=true`, `required_review_thread_resolution=false`) et `required_status_checks` strict (`AI handoff checklist / Verify task handoff files`, `AI handoff checklist / Run pytest suite`) ; `GET /rules/branches/main` retourne ces 4 règles ; ancien ruleset `MAIN` (30158423) actif mais `include=[]`. Q-02 reste **OPEN** : résolution des conversations non activée, 0 approbation requise ; revue humaine et vérification indépendante requises. Détail : `docs/00_BASELINE/OPEN_QUESTIONS.md`. PR #38 fusionnée (merge `c904584`, HEAD `b013701`, base `0684bdd`). PR #39 fusionnée (merge `5fc31e9`, HEAD `31d252a`, base `c904584`) ; branche distante `ai/PHASE-DEV-042-post-merge-reconcile-38` supprimée. Constat Q-02 actualisé consigné par la PR #40, **fusionnée** le 2026-12-28 12:21:48 UTC (merge `bec5e95879c06cf4afafc4988516fac1cc35a233`, HEAD PR `f783bfa`, base `5fc31e9`) ; 0 revue ; CI `Verify task handoff files` et `Run pytest suite` `completed/success` sur `f783bfa` ; fusion effectuée alors que le dernier état `mergeable_state` connu était `blocked` (cause non prouvée) ; branche distante `ai/PHASE-DEV-042-q02-recheck-2026-12-28` non supprimée (`delete_branch_on_merge=false`) ; aucune fusion effectuée par l'agent. Réconciliation documentaire post-fusion PR #40 consignée par la PR #41, **fusionnée** le 2026-12-28 12:30:21 UTC (merge `25283703c5431b271598917349fb285b7651adfc`, HEAD PR `b9ec79a`, base `bec5e95`) ; 0 revue ; CI `Verify task handoff files` et `Run pytest suite` `completed/success` sur `b9ec79a` après relance (première tentative : 1 failed, 489 passed ; relance : 490 passed) ; branche distante `ai/PHASE-DEV-042-post-merge-reconcile-40` supprimée (`head_ref_deleted`) ; aucune fusion effectuée par l'agent. Réconciliation documentaire post-fusion PR #41 consignée par la PR #42 ouverte (branche `ai/PHASE-DEV-042-post-merge-reconcile-41`, HEAD `523dc6e`, base `2528370`).
+### [x] PHASE0-001 — Audit de baseline et collecte des preuves locales
+- **Statut :** DONE — clôture administrative et transition Phase 0 → Phase 1 approuvées par HUMAIN le 2026-12-29 ; réserves techniques explicitement conservées ci-dessous.
+- **Pilote :** MAIN-LEAD ; revue indépendante : MAIN-Audit.
+- **Preuves MAIN-Audit consignées le 2026-12-29 :** 40 tests ciblés passés en 0,57 s ; runner WL-001 0,086 ms, WL-002 0,197 ms, WL-003 23,395 ms ; Monte Carlo reproductible (seed 42, 5 000 simulations). Le résultat de 501 tests complets en 79,62 s est rapporté par HUMAIN/MAIN-Audit, non reproduit par MAIN-LEAD sur le HEAD actuel de `main`.
+- **Workloads :** WL-001..WL-003 validés uniquement sur fixtures synthétiques/offline (DEC-0018) ; `source_freshness=NOT_MEASURABLE`. WL-004..WL-005 restent `NOT_MEASURED` et hors périmètre de la mesure actuelle.
+- **Réserves non effacées par la clôture administrative :** inventaire local complet et permissions/zones/réseau pas entièrement reproduits indépendamment ; Q-02 reste OPEN (ruleset GitHub partiel) ; contre-vérification fournisseur/DeepSeekHarness encore à qualifier. Voir `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md` et `docs/00_BASELINE/OPEN_QUESTIONS.md`.
+- **Q-02 :** aucun changement de ruleset. La signature MAIN-Audit ne vaut pas modification ni vérification des règles GitHub effectives.
+- **Limites d'autorisation :** cette clôture n'autorise ni réseau réel, ni LINK, ni socket/port, ni secret/certificat réel, ni transaction, ni déploiement, ni écriture sur les PC ou zone canonique, ni merge automatique.
+- **Transition Phase 1 :** spécification, conception et tests offline uniquement jusqu'à GO HUMAIN distinct couvrant précisément chaque capacité connectée.
+- **Preuve Git :** signature consignée sur l'ancien commit de PR #50 `37a175c`, non intégré à `main`. Réconciliation documentaire de remplacement préparée depuis `main` @ `1757eeb`.
 
 ## Tâches en attente
 
@@ -55,7 +37,7 @@
 
 ## Règle de séquencement
 
-Ne pas commencer Phase 1 avant sortie et approbation de Phase 0. Après Phase 0, MAIN-LEAD prépare la spécification sémantique Phase 1 sous tickets atomiques, puis la fait relire. Aucun code applicatif connecté ne doit être produit sur la base de suppositions d'environnement.
+Après la décision HUMAIN du 2026-12-29 de clôturer administrativement Phase 0 et d'ouvrir Phase 1, MAIN-LEAD peut préparer la spécification sémantique Phase 1 sous tickets atomiques et réaliser des travaux offline. Aucun transport connecté, appel réseau réel, socket/port, secret/certificat réel, transaction ou déploiement n'est autorisé sans GO HUMAIN distinct et explicite. Q-02 reste suivie séparément et OPEN.
 
 ## Complément — PHASE0-002 : vérification indépendante et clarification de la topologie
 - **Statut :** TODO — à prendre après transmission de cette fiche aux agents locaux.
