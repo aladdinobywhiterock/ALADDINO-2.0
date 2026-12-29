@@ -1,21 +1,21 @@
 # OPEN_QUESTIONS — Phase 0
 
- > Questions à trancher par HUMAIN. État au 2026-12-28 (constat Q-02 actualisé par DEV-042 : ruleset `Protection main - DEV` effectif sur `main`, protection partielle).
+> Questions à trancher par HUMAIN. Instantané de contrôle actualisé le 2026-12-29 ; les blocs datés plus bas sont conservés comme historique.
 
 | # | Question | Statut | Note |
 |---|---|---|---|
-| Q-01 | Licence du depot | ouverte | a verifier par HUMAIN |
-| Q-02 | Protection de branche `main` | **OPEN** — protection effective partielle | Constat vérifié par API GitHub le 2026-12-28 (après 12:00 UTC) : `GET /branches/main` → `protected=true` ; nouveau ruleset `Protection main - DEV` (id 30700178, `enforcement=active`, créé le 2026-12-28T11:59:58Z, `include=[~DEFAULT_BRANCH]`, `exclude=[]`, `bypass_actors=[]`) applique à `main` : `deletion`, `non_fast_forward`, `pull_request` (0 approbation requise, `dismiss_stale_reviews_on_push=true`, `require_last_push_approval=true`, `required_review_thread_resolution=false`) et `required_status_checks` (`strict_required_status_checks_policy=true`, checks requises : `AI handoff checklist / Verify task handoff files`, `AI handoff checklist / Run pytest suite`). `GET /rules/branches/main` retourne ces 4 règles (ruleset 30700178). L'ancien ruleset `MAIN` (id 30158423) reste actif avec `include=[]` (aucune règle effective). Reste à faire : activer `Require conversation resolution` (actuellement `false`), revue humaine de la configuration (0 approbation requise), puis vérification indépendante. Ne pas présenter Q-02 comme résolue par une simple modification documentaire. |
-| Q-03 | Topologie et nombre de nœuds (1 / 2 / 3 / autre) ? | DÉCIDÉE — option A | Un hôte avec séparation logique. B/C réévaluées uniquement si une infrastructure multi-hôtes existe et est inventoriée. Voir DEC-0012. |
-| Q-04 | Ou vit le Board ? | ouverte | isolation aveugle runtime OK (DEV-020) |
-| Q-05 | Fournisseur de secrets et cycle de vie | DÉCIDÉE — option A | Variables d'environnement, mécanisme actuel. Réévaluation en cas de multi-hôtes ou de secrets persistés. Aucun secret réel demandé. Voir DEC-0013. |
-| Q-06 | Fournisseurs RPC / API / Bubblemaps | DÉCIDÉE — voir DEC-0022 | Sources OFFLINE ONLY en Phase 0 (DEC-0017). ToS/licences/quotas reportés avant toute ingestion réseau réelle ; décision HUMAIN distincte requise à ce moment. Aucun appel réseau réel autorisé. |
-| Q-07 | Calibration : methode + issues | partiellement adressee | `calibration.py` Brier/log loss (DEV-018) ; choix methodologique a trancher |
-| Q-08 | Qui peut emettre un GO, par quel canal | ouverte | implementation GO OK (DEV-024/025) ; gouvernance humaine a trancher |
-| Q-09 | RPO / RTO / disponibilite | ouverte | pas de backup/restore teste |
-| Q-10 | Retention opinions / syntheses / snapshots | ouverte | pas de purge |
-| Q-11 | Seuil 0.60 : provisoire ou calibre | provisoire | applique tel quel (DEV-018) |
-| Q-12 | Signature cryptographique du GO | ouverte | non implementee |
+| Q-01 | Licence du dépôt | ouverte | À vérifier par HUMAIN. |
+| Q-02 | Protection de branche `main` | **OPEN — protection améliorée, bypass résiduel** | Contrôle API du 2026-12-29 : ruleset `Protection main - DEV` (30700178), actif et ciblant `~DEFAULT_BRANCH`, exige 1 approbation, résolution des conversations, checks CI stricts, interdiction suppression/force-push. Mais `bypass_actors=[RepositoryRole, bypass_mode=always]` et `current_user_can_bypass=always`. Ruleset historique `MAIN` (30158423) toujours actif avec `include=[]`. Q-02 reste OPEN jusqu'à arbitrage HUMAIN sur le bypass et vérification/clôture formelle. Aucun changement de ruleset effectué par MAIN-LEAD. |
+| Q-03 | Topologie et nombre de nœuds | DÉCIDÉE — option A | Un hôte avec séparation logique. Voir DEC-0012. |
+| Q-04 | Où vit le Board ? | ouverte | Isolation runtime documentée ; décision produit encore attendue. |
+| Q-05 | Fournisseur de secrets et cycle de vie | DÉCIDÉE — option A | Variables d'environnement ; aucun secret réel autorisé. Voir DEC-0013. |
+| Q-06 | Fournisseurs RPC / API / Bubblemaps | DÉCIDÉE — OFFLINE ONLY | Voir DEC-0022 ; ingestion réelle soumise à une décision HUMAIN distincte. |
+| Q-07 | Calibration : méthode + issues | partiellement adressée | Méthodes existantes ; choix méthodologique à trancher. |
+| Q-08 | Qui peut émettre un GO, par quel canal | ouverte | Gouvernance humaine à préciser. |
+| Q-09 | RPO / RTO / disponibilité | ouverte | Sauvegarde/restauration non validées. |
+| Q-10 | Rétention opinions / synthèses / snapshots | ouverte | Politique à décider. |
+| Q-11 | Seuil 0.60 : provisoire ou calibré | provisoire | Appliqué tel quel. |
+| Q-12 | Signature cryptographique du GO | ouverte | Non implémentée. |
 
 
 ## Dossier de décision PHASE0-003
