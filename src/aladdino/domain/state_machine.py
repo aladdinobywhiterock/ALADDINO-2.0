@@ -6,7 +6,18 @@ from .models import TaskRecord, TaskStatus
 
 
 class InvalidStateTransitionError(ValueError):
-    """Raised when a task state transition violates the FSM."""
+    """Raised when a task state transition violates the FSM.
+
+    The stable code is intended for API and audit consumers; callers must not
+    branch on the human-readable exception message.
+    """
+
+    code = "INVALID_STATE_TRANSITION"
+
+    def __init__(self, current: TaskStatus, target: TaskStatus) -> None:
+        self.current_status = current
+        self.target_status = target
+        super().__init__(f"Transition interdite: {current.value} -> {target.value}")
 
 
 class DependencyCycleError(ValueError):
@@ -22,14 +33,18 @@ ALLOWED_TASK_TRANSITIONS: dict[TaskStatus, frozenset[TaskStatus]] = {
 
 
 def validate_task_transition(current: TaskStatus, target: TaskStatus) -> None:
-    """Validate a transition between TaskStatus values."""
+    """Validate a transition; repeating the current state is idempotent.
+
+    Only enum members are accepted so malformed external values cannot leak
+    incidental AttributeError or KeyError failures into API boundaries.
+    """
+    if not isinstance(current, TaskStatus) or not isinstance(target, TaskStatus):
+        raise TypeError("current et target doivent être des TaskStatus")
     if current == target:
         return
     allowed = ALLOWED_TASK_TRANSITIONS.get(current, frozenset())
     if target not in allowed:
-        raise InvalidStateTransitionError(
-            f"Transition interdite: {current.value} -> {target.value}"
-        )
+        raise InvalidStateTransitionError(current, target)
 
 
 def dependencies_satisfied(task: TaskRecord, status_by_id: dict[str, TaskStatus]) -> bool:
