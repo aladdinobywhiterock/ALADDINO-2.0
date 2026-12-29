@@ -1,63 +1,41 @@
 # ACCEPTANCE_CRITERIA — Phase 0
 
-> Etat au 2026-12-28 (main `2528370`, fusion PR #41 (réconciliation DEV-042) le 2026-12-28 12:30:21 UTC, HEAD PR `b9ec79a`, base `bec5e95` ; PR #40 fusionnée `bec5e95` le 2026-12-28 12:21:48 UTC ; PR #39 fusionnée `5fc31e9` le 2026-12-28 11:47:35 UTC ; 490 tests passed ; reconcilié par DEV-042 ; constat Q-02 verifie par API GitHub le 2026-12-28 : ruleset `Protection main - DEV` (30700178) effectif sur `main` (checks CI requis stricts) mais protection partielle — résolution des conversations désactivée, 0 approbation requise).
-> Aucune case n'est cochée sans preuve enregistrée. PHASE0-001 reste `IN_PROGRESS`.
+> État documentaire réconcilié le 2026-12-29 sur la base de la signature MAIN-Audit rapportée, de la décision HUMAIN de transition Phase 0 → Phase 1 et du contrôle GitHub de la PR #50. La clôture administrative de Phase 0 n'implique pas que chaque réserve technique soit résolue.
 
-## Documents produits
+## État des critères de sortie
 
-- [x] `ENVIRONMENT_INVENTORY.md`
-- [x] `REPOSITORY_AUDIT.md`
-- [x] `WORKLOADS.json`
-- [x] `WORKLOADS_PROTOCOL.md` (APPROVED_BY_HUMAN, DEC-0018)
-- [x] `METRICS_BASELINE.csv`
-- [x] `THREAT_MODEL.md` (revu PR #29 ; approuvé par HUMAIN, DEC-0019)
-- [x] `DATA_INVENTORY.md`
-- [x] `NETWORK_MAP.md`
-- [x] `DECISIONS.md`
-- [x] `OPEN_QUESTIONS.md`
-- [x] `ACCEPTANCE_CRITERIA.md`
-- [x] `ROADMAP_COVERAGE.md` (DEV-035 ; reconcilié DEV-042)
-- [x] `PHASE0-001_EVIDENCE_GAP_RECONCILIATION.md`
-- [x] `PHASE0-001_MAIN_AUDIT_DRAFT.md` (DRAFT / NOT_SIGNED — non endossé)
-- [x] `PHASE0-002_ANTIGRAVITY_REPRODUCTION_REPORT.md`
-
-## Criteres de sortie Phase 0 — etat 2026-12-21
-
-| # | Critere de sortie | Etat | Preuve / blocage |
+| # | Critère | État au 2026-12-29 | Preuve / réserve |
 |---|---|---|---|
-| 1 | Documentation de Phase 0 reconciliée | [x] fait | DEV-042 : `PROJECT_STATE.md`, `TASKS.md`, `docs/AI_HANDOFF.md`, `PHASE-DEV-041.md`, `ROADMAP_COVERAGE.md`, `ACCEPTANCE_CRITERIA.md` — PR #33 fusionnée (`9dadc5c`) ; réconciliation post-fusion PR #34 fusionnée (`de87ce4`) ; PR #35 fusionnée (`f3c4e2d`) ; PR #36 fusionnée (`729280d`) ; PR #37 fusionnée (`0684bdd`) ; PR #38 fusionnée (`c904584`) ; PR #39 fusionnée (`5fc31e9`) ; PR #40 fusionnée (`bec5e95`, HEAD PR `f783bfa`) ; PR #41 fusionnée (`2528370`, HEAD PR `b9ec79a`) |
-| 2 | Inventaire local reproduit independamment | [ ] non satisfait | PHASE0-002 = meme agent Antigravity ; contre-verification DeepSeekHarness et revue MAIN-AUDIT attendues |
-| 3 | Permissions, zones et reseau qualifies | [ ] non satisfait | droits effectifs, firewall, TEMP/TMP et `.git` restent `REPORTED`/`UNKNOWN` |
-| 4 | Divergences resolues | [ ] partiel | `.git` (CreationTime 16/12 16:55:02) resolue documentairement ; py launcher `INSUFFICIENT_DATA` |
-| 5 | Matrice fournisseurs / DSH contre-verifiee | [ ] non satisfait | rapport independant DeepSeekHarness attendu |
-| 6 | WL-001 a WL-005 mesures ou declares non mesurables | [ ] non satisfait | `NOT_MEASURED` ; protocole approuve (DEC-0018), aucune execution |
-| 7 | Rapport MAIN-AUDIT signe | [ ] non satisfait | brouillon `DRAFT / NOT_SIGNED` |
-| 8 | Threat model et risques residuels | [ ] partiel | approuve par HUMAIN comme reference (DEC-0019, 8 risques residuels acceptes) ; revue MAIN-AUDIT non signee |
-| 9 | Questions bloquantes traitees | [ ] partiel | Q-03/Q-05 decidees (DEC-0012/0013, precisees DEC-0014) ; Q-06 fermee (DEC-0022) ; Q-01, Q-04, Q-07, Q-08, Q-09, Q-10, Q-11, Q-12 restent ouvertes ; **Q-02 OPEN** — constat verifie par API GitHub le 2026-12-28 : `protected=true` ; ruleset `Protection main - DEV` (id 30700178, actif, `include=[~DEFAULT_BRANCH]`, `bypass_actors=[]`) applique `deletion`, `non_fast_forward`, `pull_request` (0 approbation requise, `require_last_push_approval=true`, `required_review_thread_resolution=false`) et `required_status_checks` strict (`AI handoff checklist / Verify task handoff files`, `AI handoff checklist / Run pytest suite`) ; ancien ruleset `MAIN` (30158423) inchange (`include=[]`) ; reste : resolution des conversations, revue humaine et verification independante |
-| 10 | Criteres de sortie approuves | [ ] non satisfait | approbation HUMAIN explicite attendue |
+| 1 | Documentation de Phase 0 réconciliée | [ ] partiel | La réconciliation est proposée sur une branche issue du HEAD actuel de `main` ; intégration encore en attente de revue/CI/fusion humaine. Le commit de PR #50 (`37a175c`) n'est pas sur `main`. |
+| 2 | Inventaire local reproduit indépendamment | [ ] non satisfait | La reproduction signée couvre les tests ciblés et les workloads synthétiques ; elle ne prouve pas à elle seule la reproduction complète de l'inventaire local, des autres nœuds ou de tous les constats d'environnement. |
+| 3 | Permissions, zones et réseau qualifiés | [ ] non satisfait | Q-02 reste OPEN. Le constat API du 2026-12-28 indique 0 approbation requise et `required_review_thread_resolution=false` sur `Protection main - DEV`. Aucun changement de ruleset n'a été effectué. LINK reste OFF sans GO connecté distinct. |
+| 4 | Divergences résolues | [ ] partiel | La signature MAIN-Audit est consignée ; les divergences locales non couvertes par les tests ciblés, notamment les éléments encore UNKNOWN/INSUFFICIENT_DATA, ne sont pas déclarées résolues sans preuve dédiée. |
+| 5 | Matrice fournisseurs / DeepSeekHarness contre-vérifiée | [ ] non satisfait | Aucun rapport indépendant de contre-vérification fournisseur n'est inclus dans les preuves examinées pour cette réconciliation. |
+| 6 | WL-001 à WL-003 mesurés sur fixtures synthétiques offline | [x] vérifié | MAIN-Audit rapporte reproduction le 2026-12-29 : WL-001 0,086 ms ; WL-002 0,197 ms ; WL-003 23,395 ms ; Monte Carlo reproductible, seed 42, 5 000 simulations. `source_freshness=NOT_MEASURABLE`. Ces valeurs ne sont pas des mesures de données réelles ou de fraîcheur source. |
+| 7 | WL-004 à WL-005 explicitement non mesurables | [x] acté | `NOT_MEASURED` sous le protocole DEC-0018 ; aucune donnée réelle ni appel modèle n'est autorisé par cette validation. |
+| 8 | Rapport MAIN-Audit signé | [x] signé selon le rapport reçu | Signature MAIN-Audit consignée le 2026-12-29 ; le commit de référence `37a175c` est sur la branche de PR #50, non intégré à `main`. |
+| 9 | Threat model et risques résiduels | [x] approuvé comme référence | DEC-0019 conserve l'acceptation HUMAIN des 8 risques résiduels ; la revue MAIN-Audit du 2026-12-29 est rapportée comme consignée. Ne pas interpréter cette approbation comme une autorisation réseau. |
+| 10 | Décision de sortie / transition approuvée | [x] décision HUMAIN | HUMAIN a déclaré la clôture Phase 0 et la transition Phase 0 → Phase 1 le 2026-12-29. Cette décision accepte le passage de phase avec les réserves techniques explicitement maintenues aux critères 2, 3, 4 et 5. |
 
-Bilan : **1/10 critere satisfait en totalite** (critere 1, documentation) ; 2 partiels (divergences, threat model) ; les 7 autres restent non satisfaits. La cloture de PHASE0-001 n'est pas prononcee.
+**Bilan de conformité technique : 5/10 satisfaits, 2/10 partiels, 3/10 non satisfaits.** La clôture administrative et l'ouverture de Phase 1 sont une décision HUMAIN distincte ; elles ne transforment pas les critères partiels/non satisfaits en critères techniquement vérifiés.
 
-## Criteres roadmap §9 (libelle historique)
+## Portée de la transition Phase 0 → Phase 1
 
-- [x] Noeuds, interfaces, modeles, runtimes, droits effectifs identifies — `REPORTED`, pas verifies independamment
-- [ ] Route reseau autorisee connue et approuvee — Q-03 decidee (mono-hote logique, DEC-0012/0014) ; aucune route inter-noeuds approuvee ; aucun GO reseau (DEC-0021)
-- [x] Etat du depot cible documente
-- [x] Au moins 5 workloads representatifs definis — WL-001 a WL-005, `NOT_MEASURED`
-- [x] Baseline mesurable — `METRICS_BASELINE.csv` (mesures historiques 2026-12-17) ; WL non mesures
-- [ ] Threat model revu par MAIN-AUDIT — approuve par HUMAIN (DEC-0019) ; revue MAIN-AUDIT non signee
-- [x] Threat model approuve par HUMAIN — DEC-0019 (2026-12-18), 8 risques residuels acceptes
-- [x] Aucun changement de canonique, depot, infrastructure ou modele de production
+Autorisé : spécification, conception, documentation, développement local non connecté et tests sur fixtures synthétiques/offline, sous branches dédiées et PR.
 
-## Ce qui reste bloquant
+Non autorisé sans GO HUMAIN distinct et explicite : LINK ou tout transport connecté, appels réseau réels, connecteurs externes, sockets/ports, certificats réels, secrets réels, transactions, données de production, déploiement ou modification de règles GitHub.
 
-- Q-02 (protection de branche `main`) : **OPEN — protection effective partielle** ; constat verifie par API GitHub le 2026-12-28 : `protected=true` ; ruleset `Protection main - DEV` (id 30700178, actif, `include=[~DEFAULT_BRANCH]`, `exclude=[]`, `bypass_actors=[]`) effectif sur `main` : `deletion`, `non_fast_forward`, `pull_request` (0 approbation requise, `require_last_push_approval=true`, `required_review_thread_resolution=false`) et `required_status_checks` strict (`AI handoff checklist / Verify task handoff files`, `AI handoff checklist / Run pytest suite`) ; ancien ruleset `MAIN` (30158423) toujours actif avec `include=[]` ; reste a faire : activer resolution des conversations, revue humaine, verification independante ; critere de sortie non satisfait tant que cette verification n'est pas concluante.
-- Q-01 (licence), Q-04 (lieu du Board), Q-07 (methode de calibration), Q-08 (gouvernance GO), Q-09 (RPO/RTO), Q-10 (retention), Q-11 (seuil 0.60 provisoire), Q-12 (signature GO) : ouvertes ou provisoires
-- Rapport MAIN-AUDIT non signe ; contre-verification independante absente
-- WL-001 a WL-005 non mesures
-- mTLS, HELLO/CAPABILITIES connectes, connecteurs reseau : non autorises et non livres (DEC-0021)
+## Q-02 — état séparé de la clôture administrative
 
-## Apres DEV-017 -> DEV-041
+**Q-02 reste OPEN.** Le dernier constat API consigné (2026-12-28) décrit le ruleset `Protection main - DEV` actif, mais incomplet : 0 approbation requise, résolution des conversations désactivée (`required_review_thread_resolution=false`). L'ancien ruleset `MAIN` (30158423) conserve `include=[]`. La signature MAIN-Audit ne modifie pas ces paramètres. Les rulesets sont inchangés dans cette réconciliation.
 
-- 490 tests, 0 regression (derniere execution locale sur `main` fusionnee, 2026-12-21, 96,77 s)
-- Voir `ROADMAP_COVERAGE.md` pour le detail § par § ; DEV-041 (adaptateur DSH OpenAI-compat) fusionne par PR #32 (`997e98f`)
+## Distinction des preuves workloads
+
+- **Vérifié par MAIN-Audit selon le rapport signé :** exécution des tests ciblés et du runner sur fixtures synthétiques offline le 2026-12-29.
+- **Rapporté :** suite complète 501 tests passés en 79,62 s ; MAIN-LEAD n'a pas reproduit cette suite sur le HEAD actuel de `main`.
+- **Non mesuré :** fraîcheur de source, données réelles, WL-004 et WL-005.
+- **Aucune inférence autorisée :** ne pas présenter les latences fixtures comme performances de production, ni la signature MAIN-Audit comme levée de Q-02 ou GO LINK.
+
+## Références historiques
+
+Les statuts et bilans antérieurs au 2026-12-29 sont conservés dans les commits historiques. Pour l'état courant, utiliser le tableau ci-dessus et `PROJECT_STATE.md`.
