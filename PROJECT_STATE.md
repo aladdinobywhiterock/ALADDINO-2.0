@@ -1,12 +1,18 @@
-# État courant — 2026-12-28 — PHASE0-001 : réconciliation post-PR #48
+# État courant — 2026-12-29 — transition Phase 0 → Phase 1 (réconciliation documentaire)
 
-- `origin/main` vérifiée : `e69a0b8b67f0a46b43479fa100ad8dba8b787f24` (merge PR #48).
-- PR #44 (`a1694d9`), PR #45 (`6a3da94`), PR #46 (`210dc94`), PR #47 (`26a144c`) et PR #48 (`e69a0b8`) : fusionnées sur `main`.
-- WL-001..WL-003 : `MEASURED` sur fixtures synthétiques/offline (DEC-0018, `FACT_REPORTED`, non indépendamment vérifiés par MAIN-AUDIT) ; `WL-004..WL-005` `NOT_MEASURED` ; `METRICS_BASELINE.csv` non modifié.
-- Tests rapportés (PR #48) : `40 passed` (ciblé WL/risque) et `501 passed` (suite complète).
-- `PHASE0-001` reste `IN_PROGRESS` ; `Phase 1` reste `BLOCKED` ; `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED` ; `Q-02` reste `OPEN`.
-- Garde-fous : aucun appel réseau, endpoint modèle, secret, donnée de production, socket, déploiement, merge ou modification directe de `main` par MAIN-LEAD.
-- Prochaine action : revue et signature indépendante `MAIN-AUDIT` sur le dossier `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`.
+- Dépôt : `aladdinobywhiterock/ALADDINO-2.0`.
+- **Base vérifiée :** `main` @ `1757eeb5ef6215c8615cef99836689dbfa448aac` (PR #49). Le commit `37a175c` annoncé pour la signature MAIN-Audit est sur l'ancienne branche de PR #50 ; il n'est pas intégré à `main`. Cette branche était divergente : 1 commit en avance et 11 en retard par rapport à `main`.
+- **Reproduction MAIN-Audit rapportée et signée (2026-12-29) :** 40 tests ciblés passés en 0,57 s ; runner WL en aperçu : WL-001 0,086 ms, WL-002 0,197 ms, WL-003 23,395 ms ; Monte Carlo reproductible, seed 42, 5 000 simulations. Le résultat de 501 tests complets en 79,62 s est rapporté par HUMAIN/MAIN-Audit ; il n'a pas été reproduit par MAIN-LEAD sur le HEAD actuel de `main`.
+- **Décision HUMAIN rapportée :** clôture administrative de PHASE0-001 et transition vers Phase 1 le 2026-12-29. Cette transition n'efface pas les réserves techniques listées dans `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`.
+- **Q-02 reste OPEN :** la signature MAIN-Audit ne modifie pas les règles GitHub. Dernier état vérifié dans les documents et constat API du 2026-12-28 : ruleset `Protection main - DEV` avec 0 approbation requise et résolution des conversations désactivée. Aucun ruleset n'a été modifié.
+- **LINK / transport connecté : OFF.** Aucun GO HUMAIN explicite et distinct autorisant l'activation du transport, les sockets/ports, les certificats réels, les secrets ou le déploiement n'est enregistré dans les éléments vérifiés. Phase 1 peut avancer sur la spécification et les travaux offline uniquement.
+- **PR #50 :** commit `37a175c` non intégré, branche en retard de 11 commits et documents contradictoires. Réconciliation de remplacement préparée depuis le HEAD actuel de `main` sur `ai/phase1-transition-reconciliation-2026-12-29` ; aucun merge ni modification directe de `main`.
+- **Garde-fous :** pas d'appel réseau réel, pas d'endpoint modèle, pas de donnée de production, pas de socket, pas de secret, pas de déploiement, pas de merge par MAIN-LEAD.
+- **Prochaine tâche :** lancer la spécification Phase 1 en mode offline, avec critères d'acceptation et dépendances Q-02/LINK clairement séparés.
+
+---
+
+> **Archive historique.** Le contenu ci-dessous décrit des états antérieurs ; ne pas l'utiliser comme état courant.
 
 # État courant — 2026-12-28 — DEV-043 livrée (risque quantitatif §6 complet)
 
