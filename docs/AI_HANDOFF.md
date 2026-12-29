@@ -974,3 +974,14 @@ Avant de céder la main, l'agent doit :
 - **Résultat / preuves :** branche `ai/phase0-state-reconciliation-2026-12-28` créée depuis `origin/main` (`e69a0b8`). Sauvegarde locale préalable conservée.
 - **Risques ou points d'attention :** `PHASE0-001` reste `IN_PROGRESS`, `Phase 1` reste `BLOCKED`, `Q-02` reste `OPEN`, `MAIN-AUDIT` reste `DRAFT / NOT_SIGNED`.
 - **Prochaine action recommandée :** revue et signature indépendante `MAIN-AUDIT` sur `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`.
+
+
+### 2026-12-29 — PHASE0-001 — réconciliation de la transition Phase 0 → Phase 1
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** contrôle GitHub de la PR #50 : le commit `37a175c` est sur une branche en retard de 11 commits par rapport à `main` @ `1757eeb` ; il n'est pas intégré. Les documents de la PR #50 contenaient des statuts contradictoires (Q-02, Phase 0, bilan des critères, LINK).
+- **Fichiers modifiés :** `PROJECT_STATE.md`, `TASKS.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** comparaison GitHub des commits et lecture des documents canoniques ; aucune suite de tests exécutée par MAIN-LEAD. Aucun run CI associé à `37a175c` retourné par la recherche du commit.
+- **Résultat / preuves :** réconciliation depuis le HEAD actuel de `main`. La décision HUMAIN de transition est consignée sans prétendre que les réserves techniques sont résolues : conformité 5/10, 2 partiels, 3 non satisfaits ; Q-02 OPEN ; LINK OFF sans GO connecté explicite.
+- **Commit / PR :** branche `ai/phase1-transition-reconciliation-2026-12-29`, issue de `main` @ `1757eeb` ; PR de remplacement à ouvrir après mise à jour documentaire.
+- **Risques ou points d'attention :** ne pas merger PR #50 ni cette réconciliation sans revue et autorisation humaine ; rulesets inchangés ; aucun accès réseau réel, socket, secret, certificat ou déploiement.
+- **Prochaine action recommandée :** vérifier la CI de la PR de remplacement, faire relire les corrections et poursuivre la spécification Phase 1 offline.
