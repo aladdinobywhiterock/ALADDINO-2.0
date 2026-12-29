@@ -985,3 +985,11 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/phase1-transition-reconciliation-2026-12-29`, issue de `main` @ `1757eeb` ; PR de remplacement #51 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/51 (branche `ai/phase1-transition-reconciliation-2026-12-29`, tête initiale `8e8eb60`).
 - **Risques ou points d'attention :** ne pas merger PR #50 ni cette réconciliation sans revue et autorisation humaine ; rulesets inchangés ; aucun accès réseau réel, socket, secret, certificat ou déploiement.
 - **Prochaine action recommandée :** vérifier la CI de la PR de remplacement, faire relire les corrections et poursuivre la spécification Phase 1 offline.
+
+
+## 2026-12-29 — réconciliation GitHub et ouverture PHASE1-001
+- Contrôle API : `main` reste à `1757eeb`; PR #50 est `closed` mais `merged=false`; son commit `37a175c` n'est pas intégré.
+- PR #51 reste ouverte ; HEAD `4b9ab3e`; CI run #180 (`52512164630`) terminée avec succès. Aucun merge.
+- Ruleset `Protection main - DEV` : 1 approbation et résolution des conversations activées ; bypass `RepositoryRole/always` toujours présent. Ancien ruleset `MAIN` actif avec `include=[]`. Q-02 reste OPEN ; aucun ruleset modifié.
+- LINK reste OFF : aucun GO HUMAIN distinct pour réseau/transport connecté, socket/port, certificat/secret réel ou déploiement.
+- PHASE1-001 : spécification offline du cycle de vie des tâches et des approbations livrée dans `docs/PHASE1/PHASE1-001_TASK_LIFECYCLE_SPEC.md`. Aucun changement runtime ni test applicatif exécuté/revendiqué.
