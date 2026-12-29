@@ -982,6 +982,6 @@ Avant de céder la main, l'agent doit :
 - **Fichiers modifiés :** `PROJECT_STATE.md`, `TASKS.md`, `docs/00_BASELINE/ACCEPTANCE_CRITERIA.md`, `docs/AI_HANDOFF.md`.
 - **Validation exécutée :** comparaison GitHub des commits et lecture des documents canoniques ; aucune suite de tests exécutée par MAIN-LEAD. Aucun run CI associé à `37a175c` retourné par la recherche du commit.
 - **Résultat / preuves :** réconciliation depuis le HEAD actuel de `main`. La décision HUMAIN de transition est consignée sans prétendre que les réserves techniques sont résolues : conformité 5/10, 2 partiels, 3 non satisfaits ; Q-02 OPEN ; LINK OFF sans GO connecté explicite.
-- **Commit / PR :** branche `ai/phase1-transition-reconciliation-2026-12-29`, issue de `main` @ `1757eeb` ; PR de remplacement à ouvrir après mise à jour documentaire.
+- **Commit / PR :** branche `ai/phase1-transition-reconciliation-2026-12-29`, issue de `main` @ `1757eeb` ; PR de remplacement #51 ouverte : https://github.com/aladdinobywhiterock/ALADDINO-2.0/pull/51 (branche `ai/phase1-transition-reconciliation-2026-12-29`, tête initiale `8e8eb60`).
 - **Risques ou points d'attention :** ne pas merger PR #50 ni cette réconciliation sans revue et autorisation humaine ; rulesets inchangés ; aucun accès réseau réel, socket, secret, certificat ou déploiement.
 - **Prochaine action recommandée :** vérifier la CI de la PR de remplacement, faire relire les corrections et poursuivre la spécification Phase 1 offline.
