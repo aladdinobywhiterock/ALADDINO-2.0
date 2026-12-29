@@ -6,7 +6,7 @@
 - `TODO` : prête à être prise.
 - `IN_PROGRESS` : travail actif.
 - `BLOCKED` : dépendance ou décision manquante.
-- `DONE` : critères satisfaits et preuve enregistrée.
+- `DONE` : critères satisfaits et preuve enregistrée, ou clôture explicite HUMAIN avec réserves résiduelles nommées et maintenues dans le registre.
 
 ## Tâche active
 
@@ -39,8 +39,8 @@
 
 Après la décision HUMAIN du 2026-12-29 de clôturer administrativement Phase 0 et d'ouvrir Phase 1, MAIN-LEAD peut préparer la spécification sémantique Phase 1 sous tickets atomiques et réaliser des travaux offline. Aucun transport connecté, appel réseau réel, socket/port, secret/certificat réel, transaction ou déploiement n'est autorisé sans GO HUMAIN distinct et explicite. Q-02 reste suivie séparément et OPEN.
 
-## Complément — PHASE0-002 : vérification indépendante et clarification de la topologie
-- **Statut :** TODO — à prendre après transmission de cette fiche aux agents locaux.
+## Complément — PHASE0-002 : résidus d'inventaire indépendant
+- **Statut :** NOT STARTED / RESIDUAL — non bloquant pour la spécification Phase 1 offline ; aucune mission locale n'est lancée par MAIN-LEAD.
 - **Pilote :** MAIN-LEAD.
 - **Agents sollicités :** Antigravity pour l'inventaire local et la collecte de preuves ; DeepSeekHarness pour une contre-vérification indépendante des constats accessibles ; MAIN-AUDIT pour la revue critique.
 - **Mission :** exécuter les instructions de `docs/00_BASELINE/AGENT_HANDOFF_NEXT.md` en lecture seule.
@@ -57,7 +57,7 @@ Après la décision HUMAIN du 2026-12-29 de clôturer administrativement Phase 0
 - [ ] Revue indépendante MAIN-AUDIT ; aucune auto-validation Antigravity.
 - [ ] Clarifier le rôle PC-A et l'existence des éventuels PC-B/PC-C par décision/inventaire humain.
 - [ ] Clarifier l'usage des interfaces WSL/Hyper-V et VirtualBox et les règles firewall, sans scan ni modification.
-- **Statut global :** PHASE0-001 reste IN_PROGRESS ; cette livraison ne clôt pas la tâche et ne débloque pas Phase 1.
+- **Statut global :** PHASE0-001 clôturée administrativement par HUMAIN le 2026-12-29 ; les lacunes d'inventaire restent des réserves documentées et ne valent aucun GO connecté.
 
 ## Développement contrôlé — PHASE-DEV-001
 
@@ -641,7 +641,7 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Q-03 approuvée : option A, un hôte avec séparation logique. B/C seront réévaluées uniquement si une infrastructure multi-hôtes existe et est inventoriée.
 - Q-05 approuvée : option A, variables d'environnement, mécanisme existant conservé. Réévaluation en cas de multi-hôtes ou de secrets persistés.
 - Référence canonique : `docs/00_BASELINE/DECISIONS.md` (DEC-0012 et DEC-0013) ; Q-03/Q-05 sont closes dans `docs/00_BASELINE/OPEN_QUESTIONS.md`.
-- Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 reste IN_PROGRESS ; Phase 1 reste bloquée jusqu'à sortie et approbation de Phase 0.
+- Portée : autorise la spécification technique et les tests locaux simulés. N'autorise ni ouverture de ports, ni réseau réel, ni création/injection de secrets réels, ni déploiement. PHASE0-001 est clôturée administrativement par décision HUMAIN du 2026-12-29 ; la spécification Phase 1 offline est autorisée, mais les capacités connectées restent bloquées sans GO HUMAIN distinct.
 
 
 ## PHASE0-006 — Spécification transport sécurisé ALADDINO LINK (DONE, PR #20, merge `145ead4`)
