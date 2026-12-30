@@ -46,7 +46,7 @@ def test_audit_journal_persists_redacted_details(tmp_path):
     journal = AuditJournal(tmp_path / "audit.db")
     secret = "audit-secret-value"
     journal.record(
-        operation_id="model.invoke",
+        operation_id=f"model.{secret}",
         outcome="FAILED",
         detail={
             "api_key": secret,
