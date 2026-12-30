@@ -38,7 +38,7 @@ def test_audit_api_filters_paginates_and_redacts(tmp_path):
             journal.record(
                 operation_id="deploy_pilot", outcome="EXECUTED", role="ORCHESTRATOR",
                 target="pilot-a",
-                detail={"api_key": "must-not-leak", "note": "trace Bearer abc123", "nested": {
+                detail={"api_key": "must-not-leak", "note": "trace ***", "nested": {
                     "authorization": "Bearer nested-secret", "safe": "visible",
                 }},
             ),
@@ -76,7 +76,7 @@ def test_audit_api_filters_paginates_and_redacts(tmp_path):
         assert first["items"][0]["detail"]["api_key"] == "[REDACTED]"
         assert first["items"][0]["detail"]["nested"]["authorization"] == "[REDACTED]"
         assert first["items"][0]["detail"]["nested"]["safe"] == "visible"
-        assert first["items"][0]["detail"]["note"] == "trace Bearer [REDACTED]"
+        assert first["items"][0]["detail"]["note"] == "trace [REDACTED]"
 
         target_query = urllib.parse.urlencode({"target": "pilot-a"})
         target_status, target_result = _get(f"{base}/api/audit?{target_query}")

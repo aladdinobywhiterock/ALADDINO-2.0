@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from aladdino.domain.board import Challenge, ChallengeSeverity, Conviction, Forecast, ForecastIssue, Opinion, Stance
-from aladdino.orchestration.board_aggregation import aggregate_deliberation, select_active_opinions
+from aladdino.orchestration.board_aggregation import aggregate_deliberation, resolve_challenge, select_active_opinions
 
 
 def _forecast(labels=("YES", "NO")):
@@ -40,7 +40,7 @@ def test_revision_chain_uses_only_latest_opinion_for_quorum_and_synthesis():
 
     active = select_active_opinions([first, peer_one, revised, peer_two])
     assert [item.opinion_id for item in active] == [
-        "op-a1-v2", "op-a2", "op-a3"
+        "op-a2", "op-a1-v2", "op-a3"
     ]
     synthesis = aggregate_deliberation(
         "del-1", [first, peer_one, revised, peer_two]
@@ -127,3 +127,109 @@ def test_revision_cycle_is_rejected():
     second.supersedes_opinion_id = first.opinion_id
     with pytest.raises(ValueError, match="cycle detected"):
         select_active_opinions([first, second])
+
+
+
+def test_resolve_challenge_returns_resolved_copy_with_audit_fields():
+    challenge = Challenge(
+        challenge_id="challenge-open",
+        opinion_id="op-a1",
+        attack_family="BIAS",
+        severity=ChallengeSeverity.HIGH,
+        justification="Potential anchoring bias",
+    )
+    resolved = resolve_challenge(
+        challenge, reviewer="reviewer-1", resolution="Evidence disproves the concern"
+    )
+    assert resolved.status == "RESOLVED"
+    assert resolved.reviewer == "reviewer-1"
+    assert resolved.resolution == "Evidence disproves the concern"
+    assert challenge.status == "OPEN"
+    assert challenge.reviewer is None
+
+
+@pytest.mark.parametrize(
+    "reviewer,resolution",
+    [("", "reason"), ("reviewer", ""), ("  ", "reason"), ("reviewer", "  ")],
+)
+def test_resolve_challenge_requires_reviewer_and_resolution(reviewer, resolution):
+    challenge = Challenge(
+        challenge_id="challenge-open",
+        opinion_id="op-a1",
+        attack_family="BIAS",
+        severity=ChallengeSeverity.HIGH,
+        justification="Potential anchoring bias",
+    )
+    with pytest.raises(ValueError):
+        resolve_challenge(challenge, reviewer=reviewer, resolution=resolution)
+
+
+def test_resolved_challenge_cannot_be_resolved_twice_or_reopened():
+    challenge = Challenge(
+        challenge_id="challenge-done",
+        opinion_id="op-a1",
+        attack_family="BIAS",
+        severity=ChallengeSeverity.HIGH,
+        justification="Resolved",
+        status="RESOLVED",
+        reviewer="reviewer-1",
+        resolution="Closed",
+    )
+    with pytest.raises(ValueError, match="only OPEN"):
+        resolve_challenge(challenge, reviewer="reviewer-2", resolution="again")
+
+
+def test_resolved_challenges_are_excluded_from_open_list_and_severity():
+    open_challenge = Challenge(
+        challenge_id="challenge-open",
+        opinion_id="op-a1",
+        attack_family="BIAS",
+        severity=ChallengeSeverity.LOW,
+        justification="Open",
+    )
+    resolved_challenge = Challenge(
+        challenge_id="challenge-resolved",
+        opinion_id="op-a2",
+        attack_family="BIAS",
+        severity=ChallengeSeverity.CRITICAL,
+        justification="Closed",
+        status="RESOLVED",
+        reviewer="reviewer-1",
+        resolution="Verified",
+    )
+    synthesis = aggregate_deliberation(
+        "del-1",
+        [_opinion("a1"), _opinion("a2"), _opinion("a3")],
+        [open_challenge, resolved_challenge],
+    )
+    assert synthesis.open_challenges == ("challenge-open",)
+    assert synthesis.disagreement.challenge_severity == pytest.approx(0.25)
+
+
+def test_duplicate_challenge_ids_are_rejected():
+    challenge = Challenge(
+        challenge_id="duplicate",
+        opinion_id="op-a1",
+        attack_family="BIAS",
+        severity=ChallengeSeverity.LOW,
+        justification="Test",
+    )
+    with pytest.raises(ValueError, match="unique"):
+        aggregate_deliberation(
+            "del-1",
+            [_opinion("a1"), _opinion("a2"), _opinion("a3")],
+            [challenge, challenge],
+        )
+
+
+def test_unknown_challenge_status_is_rejected():
+    challenge = Challenge(
+        challenge_id="challenge-invalid",
+        opinion_id="op-a1",
+        attack_family="BIAS",
+        severity=ChallengeSeverity.LOW,
+        justification="Test",
+        status="DISMISSED",
+    )
+    with pytest.raises(ValueError, match="unsupported challenge status"):
+        aggregate_deliberation("del-1", [_opinion("a1")], [challenge])

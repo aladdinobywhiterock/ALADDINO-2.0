@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from typing import Iterable
 
 from aladdino.domain.board import BoardStatus, Challenge, Opinion, Stance, Synthesis
@@ -9,6 +10,34 @@ from aladdino.domain.disagreement import blocks_firm_conclusion, compute_disagre
 
 DEFAULT_MIN_ANALYSTS = 3
 DEFAULT_QUORUM = 3
+
+
+def resolve_challenge(
+    challenge: Challenge, *, reviewer: str, resolution: str
+) -> Challenge:
+    """Resolve an open challenge without mutating its recorded history."""
+    if challenge.status != "OPEN":
+        raise ValueError("only OPEN challenges can be resolved")
+    if not reviewer or not reviewer.strip():
+        raise ValueError("challenge reviewer must be non-empty")
+    if not resolution or not resolution.strip():
+        raise ValueError("challenge resolution must be non-empty")
+    return replace(
+        challenge,
+        status="RESOLVED",
+        reviewer=reviewer.strip(),
+        resolution=resolution.strip(),
+    )
+
+
+def _validate_challenges(challenges: list[Challenge]) -> None:
+    seen: set[str] = set()
+    for challenge in challenges:
+        if not challenge.challenge_id or challenge.challenge_id in seen:
+            raise ValueError("challenge_id values must be non-empty and unique")
+        seen.add(challenge.challenge_id)
+        if challenge.status not in {"OPEN", "RESOLVED"}:
+            raise ValueError(f"unsupported challenge status: {challenge.status}")
 
 
 def select_active_opinions(opinions: Iterable[Opinion]) -> list[Opinion]:
@@ -72,6 +101,7 @@ def aggregate_deliberation(
 
     all_opinions = list(opinions)
     all_challenges = list(challenges)
+    _validate_challenges(all_challenges)
 
     mismatched = [o.opinion_id for o in all_opinions if o.deliberation_id != deliberation_id]
     if mismatched:
@@ -103,7 +133,7 @@ def aggregate_deliberation(
         status = BoardStatus.SYNTHESIS_VALIDATED
 
     distribution = _aggregate_distribution(valid)
-    open_challenges = tuple(c.challenge_id for c in all_challenges if c.status != "RESOLVED")
+    open_challenges = tuple(c.challenge_id for c in all_challenges if c.status == "OPEN")
     dissent_record = tuple(
         f"{o.analyst_id}:{o.stance.value}"
         for o in all_opinions if o.stance != Stance.NEUTRAL
