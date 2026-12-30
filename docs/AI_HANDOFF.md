@@ -1045,3 +1045,62 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-045-deliberation-reproduction` (à pousser).
 - **Risques ou points d'attention :** la comparaison porte sur la dernière synthèse archivée ; les synthèses créées avant l'ajout des champs comparés seraient signalées `MISMATCH`. Aucun réseau/LINK/secret.
 - **Prochaine action recommandée :** CI verte sur la PR, puis poursuite roadmap §4 (comparaison de synthèse Board avec référence humaine indépendante) ou §7 (retry/backoff/DLQ LINK, always offline).
+### 2026-12-30 — PHASE-DEV-046 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** négociation déterministe des capacités et types de messages ALADDINO LINK (roadmap PHASE 8) : intersection sûre, refus des versions majeures divergentes et des versions interdites, downgrade mineur explicite, refus des types de message interdits ou inconnus.
+- **Fichiers modifiés :** `src/aladdino/protocol/negotiation.py` (nouveau), `tests/test_dev046_capability_negotiation.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev046_capability_negotiation.py -o addopts="" -q` (15 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (548 passed, 79.50 s).
+- **Résultat / preuves :** sélection déterministe et indépendante de l'ordre ; aucun I/O.
+- **Commit / PR :** branche `ai/PHASE-DEV-046-capability-negotiation` (empilée sur PR #57).
+- **Risques ou points d'attention :** les contrats HELLO/CAPABILITIES actuels imposent une version exacte ; la négociation inter-versions passe par `PeerDeclaration` sans modifier le contrat de transport.
+- **Prochaine action recommandée :** revue humaine et fusion après CI verte ; poursuivre PHASE 8 (politique de versions interdites configurable) ou durcir PHASE 7/11 (tests adverses offline).
+
+### 2026-12-30 — PHASE-DEV-047 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** parsing JSON strict côté API : refus des clés dupliquées (tous niveaux) et des constantes non finies NaN/Infinity, afin de fermer l'ambiguïté de parsing entre le stockage et les consommateurs.
+- **Fichiers modifiés :** `src/aladdino/protocol/canonical.py`, `src/aladdino/api/server.py`, `tests/test_dev047_strict_json.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev047_strict_json.py -o addopts="" -q` (8 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (556 passed, 80.80 s).
+- **Résultat / preuves :** requête HTTP POST avec clé dupliquée refusée en 400 ; JSON valide inchangé.
+- **Commit / PR :** branche `ai/PHASE-DEV-047-strict-json` (empilée sur DEV-046).
+- **Risques ou points d'attention :** les clients qui envoyaient volontairement des clés dupliquées sont désormais rejetés — comportement attendu par la roadmap.
+- **Prochaine action recommandée :** CI et revue ; poursuivre les tests adverses PHASE 11 ou le retry/backoff/DLQ offline PHASE 7.
+
+### 2026-12-30 — PHASE-DEV-048 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** retry borné et DLQ locale LINK (roadmap §7) : codes d'erreur fermés, backoff exponentiel borné avec jitter, refus des erreurs terminales et des messages expirés, DLQ SQLite de métadonnées sans payload ni secret, rejeu par opération typée auditée.
+- **Fichiers modifiés :** `src/aladdino/protocol/dlq.py` (nouveau), `tests/test_dev048_link_dlq.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev048_link_dlq.py -o addopts="" -q` (20 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (576 passed, 81.06 s).
+- **Résultat / preuves :** décisions de retry déterministes avec RNG injecté ; DLQ bornée, purgée et rejouable uniquement avec autorisation explicite.
+- **Commit / PR :** branche `ai/PHASE-DEV-048-link-dlq` (empilée sur PR #57).
+- **Risques ou points d'attention :** composant pur et stockage local uniquement ; aucune connexion LINK, aucun TLS, aucun port ouvert.
+- **Prochaine action recommandée :** revue humaine ; poursuivre avec l'anti-rejeu HELLO persistant (PHASE0-006 §12.8) ou les tests adverses PHASE 11.
+
+### 2026-12-30 — PHASE-DEV-049 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** anti-rejeu HELLO persistant : empreinte SHA-256 du nonce, unicité globale, enregistrement atomique avant acceptation, TTL 120 s, purge des expirés, refus au redémarrage.
+- **Fichiers modifiés :** `src/aladdino/protocol/hello_nonce.py` (nouveau), `tests/test_dev049_hello_anti_replay.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev049_hello_anti_replay.py -o addopts="" -q` (10 passed) ; suite complète 585/586 puis 586 passed (80.72 s) après relance — `test_dev013_unpinned_http_cancel` instable isolément mais vert au rejeu.
+- **Résultat / preuves :** rejeu refusé avant et après réouverture de la base ; nonce jamais stocké en clair.
+- **Commit / PR :** branche `ai/PHASE-DEV-049-hello-anti-replay` (empilée sur PR #57).
+- **Risques ou points d'attention :** le test réseau préexistant `test_dev013_unpinned_http_cancel` peut échouer sporadiquement en suite complète (déjà documenté dans l'historique du dépôt).
+- **Prochaine action recommandée :** CI et revue ; prochaine tranche possible : serveur/client HTTPS inter-nœuds (bloqué par GO HUMAIN) ou tests adverses PHASE 11.
+
+### 2026-12-30 — PHASE-DEV-050 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** stockage local d'artefacts adressé par contenu : URI stable `artifact://sha256/<hex>`, vérification du hash à l'écriture et à la lecture, écriture atomique, refus des traversées, chemins absolus, noms invalides et symlinks dans le cache.
+- **Fichiers modifiés :** `src/aladdino/storage/artifact_store.py` (nouveau), `tests/test_dev050_artifact_store.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev050_artifact_store.py -o addopts="" -q` (10 passed, 1 skipped — symlink non supporté) puis `python -m pytest tests/ --tb=short -o addopts=""` (596 passed, 1 skipped, 80.34 s).
+- **Résultat / preuves :** corruption du cache détectée ; artefact absent ou hash malformé jamais résolu.
+- **Commit / PR :** branche `ai/PHASE-DEV-050-artifact-store` (empilée sur PR #57).
+- **Risques ou points d'attention :** les transferts inter-nœuds d'artefacts restent non implémentés (pas de transport connecté).
+- **Prochaine action recommandée :** CI et revue ; poursuivre les tests adverses PHASE 11 ou le manifeste de snapshot multi-fichiers.
+
+### 2026-12-30 — PHASE-DEV-051 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** rédaction de la matrice menace → contrôle → test → preuve → owner (`security/TEST_MATRIX.csv`) et du rapport de synthèse (`security/SECURITY_REPORT.md`), sans revendication de validation MAIN-AUDIT.
+- **Fichiers modifiés :** `security/TEST_MATRIX.csv` (nouveau), `security/SECURITY_REPORT.md` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** vérification programmatique de l'existence de tous les tests cités + `python -m pytest tests/ --tb=short -o addopts=""` (596 passed, 1 skipped, 80.75 s).
+- **Résultat / preuves :** 33 lignes de matrice ; aucune ligne sans test existant ; périmètres non couverts marqués `NON COUVERT (bloqué)` ou `accepté`.
+- **Commit / PR :** branche `ai/PHASE-DEV-051-test-matrix` (empilée sur PR #57).
+- **Risques ou points d'attention :** rapport non signé MAIN-AUDIT ; aucun test de charge ni scan de vulnérabilités.
+- **Prochaine action recommandée :** revue humaine du rapport, puis arbitrage MAIN-AUDIT sur les risques résiduels.

@@ -8,6 +8,66 @@
 
 ---
 
+# État courant — 2026-12-30 — DEV-051 matrice de tests de sécurité et rapport
+
+- Branche : `ai/PHASE-DEV-051-test-matrix`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`851296a`, DEV-046 à DEV-050 fusionnés).
+- Tâche : PHASE-DEV-051 — livrables PHASE 11 `security/TEST_MATRIX.csv` et `security/SECURITY_REPORT.md`.
+- Livraison : matrice menace → contrôle → test → preuve → owner (33 lignes) et rapport de synthèse non signé.
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 596 passed, 1 skipped (80.75 s).
+- Périmètre : documentaire uniquement ; aucun socket, réseau, secret ni déploiement.
+
+---
+
+# État courant — 2026-12-30 — DEV-050 stockage d'artefacts adressé par contenu
+
+- Branche : `ai/PHASE-DEV-050-artifact-store`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`f6cc6f5`, DEV-046 à DEV-049 fusionnés).
+- Tâche : PHASE-DEV-050 — stockage d'artefacts adressé par contenu (roadmap PHASE 4), strictement offline.
+- Livraison : `src/aladdino/storage/artifact_store.py` (`ArtifactStore`, URI `artifact://sha256/...`, vérification au hit), `tests/test_dev050_artifact_store.py` (11 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 596 passed, 1 skipped (80.34 s).
+- Périmètre : aucun socket, réseau, secret ni déploiement.
+
+---
+
+# État courant — 2026-12-30 — DEV-049 anti-rejeu HELLO persistant
+
+- Branche : `ai/PHASE-DEV-049-hello-anti-replay`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`082a1fa`, DEV-046/047/048 fusionnés).
+- Tâche : PHASE-DEV-049 — anti-rejeu HELLO persistant (PHASE0-006 §12.8), strictement offline.
+- Livraison : `src/aladdino/protocol/hello_nonce.py` (`HelloNonceStore`, `nonce_hash`), `tests/test_dev049_hello_anti_replay.py` (10 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 586 passed (80.72 s) ; un test réseau préexistant a échoué une fois puis est repassé (relance complète verte).
+- Périmètre : aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK.
+
+---
+
+# État courant — 2026-12-30 — DEV-048 retry borné et DLQ locale LINK
+
+- Branche : `ai/PHASE-DEV-048-link-dlq`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`03db0fd`, DEV-046 et DEV-047 fusionnés).
+- Tâche : PHASE-DEV-048 — retry borné, backoff avec jitter et DLQ locale (roadmap §7), strictement offline.
+- Livraison : `src/aladdino/protocol/dlq.py` (`LinkErrorCode`, `decide_retry`, `compute_backoff_seconds`, `DeadLetterQueue`), `tests/test_dev048_link_dlq.py` (20 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 576 passed (81.06 s).
+- Périmètre : aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK.
+
+---
+
+# État courant — 2026-12-30 — DEV-047 parsing JSON strict
+
+- Branche : `ai/PHASE-DEV-047-strict-json`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`3ad733f`, DEV-046 fusionné).
+- Tâche : PHASE-DEV-047 — refus des clés JSON dupliquées et des constantes non finies (scénario adverse PHASE 11).
+- Livraison : `src/aladdino/protocol/canonical.py` (`parse_strict_json`, `DuplicateJsonKeyError`), lecture des corps JSON de l'API via parseur strict, `tests/test_dev047_strict_json.py` (8 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 556 passed (80.80 s).
+- Périmètre : offline uniquement ; aucun socket, secret, déploiement ni activation LINK.
+
+---
+
+# État courant — 2026-12-30 — DEV-046 négociation de capacités (PHASE 8)
+
+- Branche : `ai/PHASE-DEV-046-capability-negotiation`, empilée sur la stabilisation CI (PR #57, HEAD `9488d29`).
+- Tâche : PHASE-DEV-046 — négociation pure de capacités et types de messages (roadmap PHASE 8), sans transport.
+- Livraison : `src/aladdino/protocol/negotiation.py` ; `tests/test_dev046_capability_negotiation.py` (15 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 548 passed (79.50 s).
+- Périmètre : offline uniquement ; aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK.
+
+---
+
 # État courant — 2026-12-30 — stabilisation CI post-DEV-044
 
 - main : `64f9752` (fusion PR #56, DEV-044).

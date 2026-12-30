@@ -47,6 +47,7 @@ from aladdino.orchestration.operations import (
     op_rollback_deploy,
 )
 from aladdino.orchestration.sandbox import Sandbox
+from aladdino.protocol.canonical import parse_strict_json
 from aladdino.storage.board_store import BoardStore
 from aladdino.governance.access_matrix import Action, Zone
 from aladdino.governance.allowlist import validate_args
@@ -355,7 +356,7 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return None
         try:
             raw = self.rfile.read(length).decode("utf-8")
-            parsed = json.loads(raw)
+            parsed = parse_strict_json(raw)
             if not isinstance(parsed, dict):
                 raise ValueError("JSON object attendu")
             return parsed
@@ -728,7 +729,10 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         if length <= 0 or length > 1_000_000:
             raise ValueError("corps JSON absent ou trop grand")
         raw = self.rfile.read(length)
-        return json.loads(raw.decode("utf-8"))
+        parsed = parse_strict_json(raw.decode("utf-8"))
+        if not isinstance(parsed, dict):
+            raise ValueError("objet JSON attendu")
+        return parsed
 
     def _handle_aggregate(self) -> None:
         try:
