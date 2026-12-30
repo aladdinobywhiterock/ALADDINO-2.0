@@ -1003,3 +1003,14 @@ Avant de céder la main, l'agent doit :
 - **Dépendance :** branche empilée sur `ai/phase1-001-task-lifecycle-implementation` (PR #53, CI #184 SUCCESS, fusion humaine en attente).
 - **Limites :** offline uniquement ; aucun secret réel, appel réseau, socket, LINK ou déploiement.
 - **Prochaine action :** CI complète, correction des échecs, puis revue humaine des PR #53 et #54.
+
+
+### 2026-12-30 — Réconciliation PHASE1-001/002 et préparation PHASE1-003
+- **Agent :** MAIN-LEAD (ChatGPT).
+- **État Git vérifié :** `main` @ `d4cedfca00c3b5f2bcae4e5136ae959a9a5e1068`, PR #53 fusionnée ; PR #54 a été fusionnée dans la branche PHASE1-001 puis incluse dans la fusion #53. La branche de travail PHASE1-002 n'existe plus sur GitHub.
+- **PHASE1-001/002 :** code et tests présents sur `main`. HUMAIN rapporte 511 tests réussis en 79,69 s après correction du test historique ; cette preuve reste FACT_REPORTED jusqu'à une CI verte sur le HEAD fusionné. Le run GitHub #52730462220 observé avant cette correction a échoué sur l'ancienne assertion de format de redaction.
+- **PHASE1-003 :** inventaire des actifs existants effectué. Les contrats purs HELLO/CAPABILITIES et tests sont déjà présents ; la spécification PHASE0-006 section 12 reste PROPOSED pour ses choix de sécurité. Création de `docs/PHASE1/PHASE1_003_OFFLINE_READINESS.md` pour consolider les écarts et le séquencement.
+- **Validation exécutée par MAIN-LEAD :** lecture des fichiers GitHub et comparaison de commits ; aucune exécution pytest locale disponible dans cette session.
+- **Garde-fous :** aucune I/O, aucun socket, aucun TLS connecté, aucun certificat/secret réel, aucun déploiement. PHASE1-003 reste BLOCKED en attente de revue MAIN-AUDIT et décision HUMAIN.
+- **Prochaine action :** obtenir CI verte sur la base fusionnée et revue indépendante de la spécification avant d'implémenter les tranches supplémentaires.
+
