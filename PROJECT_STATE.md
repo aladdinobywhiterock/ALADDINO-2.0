@@ -1,11 +1,22 @@
 # État courant — 2026-12-30 — DEV-052 mapping tickets vers TASK/RESULT LINK
 
-- `main` vérifiée : `fa6b440` (PR #57 et #58 fusionnées).
+- `main` vérifiée : `fa6b440` (PR #57 et #58 fusionnées), puis `24860e7` (PR #65 AUDIT-001) après réconciliation sur la branche.
 - Branche : `ai/PHASE-DEV-052-task-mapping`.
 - Tâche : PHASE-DEV-052 — mapping des tickets DEV-034 vers messages LINK `TASK`/`RESULT` avec validation de sortie (roadmap PHASE 9), strictement offline.
 - Livraison : `src/aladdino/adapters/task_mapping.py`, `tests/test_dev052_task_mapping.py` (12 tests).
 - Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 615 passed, 1 skipped (81.82 s).
 - Périmètre : aucun socket, TLS, secret, déploiement ni activation LINK ; un `RESULT` producteur reste un `SELF_REPORT` non exécutable.
+
+---
+
+# État courant — 2026-12-30 — AUDIT-001 brief produit en revue
+
+- Branche : `ai/AUDIT-001-product-brief-draft`, créée depuis `main` @ `fa6b440998f69a22f8cf0c4c8297af097d3171b6`.
+- Livrable : `docs/PRODUCT_BRIEF.md`, brouillon consolidé à partir de la roadmap fondatrice et de l'architecture existante.
+- Statut : prêt pour revue propriétaire ; la roadmap source reste PROPOSITION / NON APPROUVÉE.
+- Décisions ouvertes : confirmation de la vision, des utilisateurs, des parcours, des priorités V1, des intégrations et des objectifs mesurables.
+- Aucun GO supplémentaire : pas de transport connecté, source externe, transaction, secret de production ou déploiement.
+- Prochaine action : revue propriétaire du brief ; clôture AUDIT-001 uniquement après confirmation explicite.
 
 ---
 
