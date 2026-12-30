@@ -1075,3 +1075,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-049-hello-anti-replay` (empilée sur PR #57).
 - **Risques ou points d'attention :** le test réseau préexistant `test_dev013_unpinned_http_cancel` peut échouer sporadiquement en suite complète (déjà documenté dans l'historique du dépôt).
 - **Prochaine action recommandée :** CI et revue ; prochaine tranche possible : serveur/client HTTPS inter-nœuds (bloqué par GO HUMAIN) ou tests adverses PHASE 11.
+
+### 2026-12-30 — PHASE-DEV-050 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** stockage local d'artefacts adressé par contenu : URI stable `artifact://sha256/<hex>`, vérification du hash à l'écriture et à la lecture, écriture atomique, refus des traversées, chemins absolus, noms invalides et symlinks dans le cache.
+- **Fichiers modifiés :** `src/aladdino/storage/artifact_store.py` (nouveau), `tests/test_dev050_artifact_store.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev050_artifact_store.py -o addopts="" -q` (10 passed, 1 skipped — symlink non supporté) puis `python -m pytest tests/ --tb=short -o addopts=""` (596 passed, 1 skipped, 80.34 s).
+- **Résultat / preuves :** corruption du cache détectée ; artefact absent ou hash malformé jamais résolu.
+- **Commit / PR :** branche `ai/PHASE-DEV-050-artifact-store` (empilée sur PR #57).
+- **Risques ou points d'attention :** les transferts inter-nœuds d'artefacts restent non implémentés (pas de transport connecté).
+- **Prochaine action recommandée :** CI et revue ; poursuivre les tests adverses PHASE 11 ou le manifeste de snapshot multi-fichiers.

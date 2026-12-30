@@ -910,3 +910,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Livraison :** `src/aladdino/protocol/hello_nonce.py` (`HelloNonceStore`, `nonce_hash`, `HelloReplayError`, `NONCE_TTL_SECONDS`) ; `tests/test_dev049_hello_anti_replay.py` (10 tests).
 - **Validation locale :** modules ciblés 10 passed ; suite complète 586 passed (80.72 s) après une relance (test `test_dev013_unpinned_http_cancel` instable isolément, repassé).
 - **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; seul le SHA-256 du nonce est persisté, jamais le nonce en clair.
+
+## PHASE-DEV-050 — Stockage d'artefacts adressé par contenu (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-050-artifact-store`.
+- **Objectif :** couvrir la roadmap PHASE 4 (gestion des artefacts) côté stockage local vérifié par hash.
+- **Livraison :** `src/aladdino/storage/artifact_store.py` (`ArtifactStore`, `ArtifactMetadata`, `artifact_uri` / `parse_artifact_uri`, `validate_logical_name`, `sha256_bytes`) ; `tests/test_dev050_artifact_store.py` (11 tests, 1 skip symlink selon plateforme).
+- **Validation locale :** modules ciblés 10 passed + 1 skipped ; suite complète 596 passed, 1 skipped (80.34 s).
+- **Garde-fous :** aucun socket, réseau, secret ou déploiement ; refus des traversées `..`, chemins absolus, noms invalides et symlinks dans le cache ; écriture atomique après vérification du hash.

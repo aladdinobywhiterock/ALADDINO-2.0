@@ -1,3 +1,13 @@
+# État courant — 2026-12-30 — DEV-050 stockage d'artefacts adressé par contenu
+
+- Branche : `ai/PHASE-DEV-050-artifact-store`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`f6cc6f5`, DEV-046 à DEV-049 fusionnés).
+- Tâche : PHASE-DEV-050 — stockage d'artefacts adressé par contenu (roadmap PHASE 4), strictement offline.
+- Livraison : `src/aladdino/storage/artifact_store.py` (`ArtifactStore`, URI `artifact://sha256/...`, vérification au hit), `tests/test_dev050_artifact_store.py` (11 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 596 passed, 1 skipped (80.34 s).
+- Périmètre : aucun socket, réseau, secret ni déploiement.
+
+---
+
 # État courant — 2026-12-30 — DEV-049 anti-rejeu HELLO persistant
 
 - Branche : `ai/PHASE-DEV-049-hello-anti-replay`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`082a1fa`, DEV-046/047/048 fusionnés).
