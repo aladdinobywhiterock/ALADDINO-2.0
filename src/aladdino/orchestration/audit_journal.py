@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from aladdino.adapters.security_guard import redact_sensitive_data
+
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS audit_events (
@@ -51,11 +53,22 @@ class AuditJournal:
     ) -> str:
         event_id = f"evt-{uuid.uuid4().hex[:12]}"
         ts = datetime.now(timezone.utc).isoformat()
+        safe_fields = redact_sensitive_data({
+            "operation_id": operation_id,
+            "role": role,
+            "go_id": go_id,
+            "target": target,
+            "outcome": outcome,
+            "detail": detail or {},
+        })
         self._conn.execute(
             "INSERT INTO audit_events (event_id, ts, operation_id, role, go_id, "
             "target, outcome, detail_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (event_id, ts, operation_id, role, go_id, target, outcome,
-             json.dumps(detail or {}, ensure_ascii=False)),
+            (
+                event_id, ts, safe_fields["operation_id"], safe_fields["role"],
+                safe_fields["go_id"], safe_fields["target"], safe_fields["outcome"],
+                json.dumps(safe_fields["detail"], ensure_ascii=False),
+            ),
         )
         self._conn.commit()
         return event_id
