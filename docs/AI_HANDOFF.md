@@ -1014,3 +1014,14 @@ Avant de céder la main, l'agent doit :
 - **Garde-fous :** aucune I/O, aucun socket, aucun TLS connecté, aucun certificat/secret réel, aucun déploiement. PHASE1-003 reste BLOCKED en attente de revue MAIN-AUDIT et décision HUMAIN.
 - **Prochaine action :** obtenir CI verte sur la base fusionnée et revue indépendante de la spécification avant d'implémenter les tranches supplémentaires.
 
+
+
+### 2026-12-30 — PHASE-DEV-044 — IN_PROGRESS
+- Agent / modèle : MAIN-LEAD (ChatGPT).
+- Résumé : durcissement applicatif de l'agrégation Board : quorum non falsifiable par doublons d'analystes, cohérence des délibérations et des espaces probabilistes, prise en charge correcte des générateurs de challenges.
+- Fichiers modifiés : src/aladdino/orchestration/board_aggregation.py, tests/test_dev044_board_aggregation.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
+- Validation exécutée : non exécutée localement ; CI GitHub attendue.
+- Résultat / preuves : contrôles déterministes ajoutés ; tests de régression dédiés.
+- Commit / PR : branche ai/PHASE-DEV-044-board-aggregation-integrity.
+- Risques : les soumissions multiples d'un même analyste devront être traitées comme une révision explicite dans un futur lot ; cette tranche refuse les doublons lors d'une agrégation.
+- Prochaine action : CI complète, puis poursuivre le flux Board (historique des révisions et résolution des challenges).
