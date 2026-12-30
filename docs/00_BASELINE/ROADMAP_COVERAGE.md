@@ -70,7 +70,7 @@
 | 1 Specification | partiel | DEV-022, 034 |
 | 2 Prototype JSON | partiel | DEV-018->020 |
 | 3 Identite | partiel (sans mTLS) | DEV-029, 030, 031 |
-| 4 Artefacts | partiel | DEV-021 |
+| 4 Artefacts | partiel — stockage adresse par contenu offline (DEV-050) ; transfert inter-noeuds non connecte | DEV-021, DEV-050 |
 | 5 Ingestion | offline only | DEV-021 |
 | 6 Moteurs quant | fait | DEV-023 |
 | 7 Board complet | partiel (Red/Fact/Risk modeles) | DEV-018->020 |
