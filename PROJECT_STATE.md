@@ -1,3 +1,13 @@
+# État courant — 2026-12-30 — DEV-047 parsing JSON strict
+
+- Branche : `ai/PHASE-DEV-047-strict-json`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`3ad733f`, DEV-046 fusionné).
+- Tâche : PHASE-DEV-047 — refus des clés JSON dupliquées et des constantes non finies (scénario adverse PHASE 11).
+- Livraison : `src/aladdino/protocol/canonical.py` (`parse_strict_json`, `DuplicateJsonKeyError`), lecture des corps JSON de l'API via parseur strict, `tests/test_dev047_strict_json.py` (8 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 556 passed (80.80 s).
+- Périmètre : offline uniquement ; aucun socket, secret, déploiement ni activation LINK.
+
+---
+
 # État courant — 2026-12-30 — DEV-046 négociation de capacités (PHASE 8)
 
 - Branche : `ai/PHASE-DEV-046-capability-negotiation`, empilée sur la stabilisation CI (PR #57, HEAD `9488d29`).

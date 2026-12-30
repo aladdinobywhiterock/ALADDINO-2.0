@@ -1045,3 +1045,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-046-capability-negotiation` (empilée sur PR #57).
 - **Risques ou points d'attention :** les contrats HELLO/CAPABILITIES actuels imposent une version exacte ; la négociation inter-versions passe par `PeerDeclaration` sans modifier le contrat de transport.
 - **Prochaine action recommandée :** revue humaine et fusion après CI verte ; poursuivre PHASE 8 (politique de versions interdites configurable) ou durcir PHASE 7/11 (tests adverses offline).
+
+### 2026-12-30 — PHASE-DEV-047 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** parsing JSON strict côté API : refus des clés dupliquées (tous niveaux) et des constantes non finies NaN/Infinity, afin de fermer l'ambiguïté de parsing entre le stockage et les consommateurs.
+- **Fichiers modifiés :** `src/aladdino/protocol/canonical.py`, `src/aladdino/api/server.py`, `tests/test_dev047_strict_json.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev047_strict_json.py -o addopts="" -q` (8 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (556 passed, 80.80 s).
+- **Résultat / preuves :** requête HTTP POST avec clé dupliquée refusée en 400 ; JSON valide inchangé.
+- **Commit / PR :** branche `ai/PHASE-DEV-047-strict-json` (empilée sur DEV-046).
+- **Risques ou points d'attention :** les clients qui envoyaient volontairement des clés dupliquées sont désormais rejetés — comportement attendu par la roadmap.
+- **Prochaine action recommandée :** CI et revue ; poursuivre les tests adverses PHASE 11 ou le retry/backoff/DLQ offline PHASE 7.

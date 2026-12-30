@@ -881,3 +881,14 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `tests/test_dev046_capability_negotiation.py` (15 tests).
 - **Validation locale :** modules ciblés 15 passed ; suite complète à lancer avant PR.
 - **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; réutilisation des contrats HELLO/CAPABILITIES existants sans duplication de protocole.
+
+## PHASE-DEV-047 — Parsing JSON strict, refus des clés dupliquées (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-047-strict-json`.
+- **Objectif :** couvrir le scénario adverse PHASE 11 « Schéma invalide, champ critique inconnu, clés JSON dupliquées ».
+- **Livraison :**
+  - `src/aladdino/protocol/canonical.py` : `DuplicateJsonKeyError`, `parse_strict_json` (refus des clés dupliquées à tous les niveaux et des constantes non finies NaN/Infinity).
+  - `src/aladdino/api/server.py` : les lecteurs de corps JSON (`_read_json_body`, `_read_json_body_strict`) passent par le parseur strict.
+  - `tests/test_dev047_strict_json.py` (8 tests).
+- **Validation locale :** modules ciblés 8 passed ; suite complète 556 passed (80.80 s).
+- **Garde-fous :** aucune I/O réseau, aucun secret, aucun changement de règles ou de workflow ; comportement inchangé pour tout JSON valide.
