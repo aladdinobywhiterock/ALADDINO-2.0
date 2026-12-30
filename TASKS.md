@@ -58,22 +58,24 @@
 Phase 0 clôturée et approuvée. Phase 1 démarrée par la spécification sémantique (`docs/PHASE1/PHASE1_SEMANTIC_SPEC.md`) sous tickets atomiques (`PHASE1-001` à `PHASE1-003`).
 
 ### [ ] PHASE1-001 — Contrat sémantique d'orchestration & validation des états
-- **Statut :** IN_PROGRESS — repris par MAIN-LEAD le 2026-12-29.
-- **Branche :** `ai/phase1-001-task-lifecycle-implementation` (base `main` @ `a2a6c8e`, fusion PR #52).
-- **Objectif :** rendre explicites les erreurs de transition, préserver l'idempotence des répétitions d'état et couvrir transitions, dépendances, cycles et reprise après échec.
+- **Statut :** IN_PROGRESS — code et tests intégrés à `main` par PR #53 ; validation finale CI à confirmer sur le HEAD fusionné.
+- **Branche / PR :** `ai/phase1-001-task-lifecycle-implementation`, PR #53 fusionnée le 2026-12-30 dans `main` @ `d4cedfc`.
+- **Livraison :** erreurs de transition normalisées, validation stricte des statuts, idempotence du statut courant, tests transitions/dépendances/cycles/reprise.
+- **Validation rapportée :** HUMAIN rapporte 511 tests réussis en 79,69 s après correction de l'assertion de redaction dans `test_dev037_operations_audit.py`. Résultat FACT_REPORTED ; exécution CI sur le HEAD fusionné à confirmer avant clôture formelle.
 - **Sortie attendue :** invariants de transition, erreurs normalisées et tests unitaires associés.
-- **Validation :** tests ajoutés ; exécution locale non disponible depuis MAIN-LEAD ; CI GitHub à obtenir avant clôture.
 
 ### [ ] PHASE1-002 — Intégration contrôlée des adaptateurs et observabilité
-- **Statut :** IN_PROGRESS — implémentation offline engagée le 2026-12-30.
-- **Branche :** `ai/phase1-002-adapter-observability`, empilée sur la branche PHASE1-001 en attente de fusion.
-- **Livraison :** redaction étendue des formats de jetons, nettoyage récursif des structures sensibles et assainissement des détails persistés dans AuditJournal.
-- **Tests :** tests dédiés ajoutés ; validation CI en attente.
+- **Statut :** IN_PROGRESS — code et tests intégrés dans `main` via la branche de PHASE1-001 / PR #53 ; CI finale à confirmer.
+- **Branche / PR :** `ai/phase1-002-adapter-observability`, PR #54 fusionnée dans la branche PHASE1-001, puis intégrée à `main` par PR #53.
+- **Livraison :** motifs de redaction fournisseur, nettoyage récursif des structures sensibles et assainissement des champs/détails avant persistance SQLite dans `AuditJournal.record`.
+- **Validation rapportée :** HUMAIN rapporte 511 tests réussis en 79,69 s après correction du test historique ; FACT_REPORTED jusqu'à confirmation CI sur le HEAD courant.
 - **Sortie attendue :** conformité `security_guard.py`, journalisation sans fuite de secrets et tests.
 
 ### [ ] PHASE1-003 — Durcissement LINK / transport inter-nœuds (conditionnel)
-- **Statut :** BLOCKED (en attente de validation explicite des spécifications `PHASE1-001`/`002` et périmètre réseau)
-- **Sortie attendue :** spécification `HELLO/CAPABILITIES`, retry/backoff/DLQ et tests simulés offline.
+- **Statut :** BLOCKED — préparation documentaire offline réalisée ; revue MAIN-AUDIT et décision HUMAIN requises pour les choix de sécurité. Aucun GO transport connecté.
+- **Référence existante :** `docs/DEV/PHASE0-006-LINK-SECURE-TRANSPORT-SPEC.md` (sections 1–12) ; ne pas créer de protocole concurrent.
+- **Préparation :** `docs/PHASE1/PHASE1_003_OFFLINE_READINESS.md` ; inventaire des contrats HELLO/CAPABILITIES, du bus, de l'idempotence et des lacunes anti-rejeu/ACK/DLQ.
+- **Sortie attendue :** revue des spécifications, contrats et tests simulés offline, puis décision humaine distincte avant tout socket, TLS connecté, certificat réel ou activation LINK.
 
 ## Complément — PHASE0-002 : vérification indépendante et clarification de la topologie
 - **Statut :** TODO — à prendre après transmission de cette fiche aux agents locaux.
