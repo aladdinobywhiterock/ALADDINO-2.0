@@ -25,7 +25,7 @@
 - [x] Calibration Brier / log loss (DEV-018)
 - [x] Synthese Chair (DEV-020)
 - [x] Vues read-only Red Team / Fact-Checker / Risk Officer (DEV-038, PR #13/#14) — persistance formelle FactCheck/RiskReview livrée (DEV-040, PR #16)
-- [ ] Reproduction deliberation passee
+- [x] Reproduction deliberation passee — DEV-045 (`board_reproduction.py`, endpoint `GET /api/deliberations/<id>/reproduce`, tests offline ; reconstruction déterministe et détection d'écart sur synthèse archivée)
 
 ## §5 Ingestion — OFFLINE ONLY
 

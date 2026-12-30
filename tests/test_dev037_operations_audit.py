@@ -38,7 +38,7 @@ def test_audit_api_filters_paginates_and_redacts(tmp_path):
             journal.record(
                 operation_id="deploy_pilot", outcome="EXECUTED", role="ORCHESTRATOR",
                 target="pilot-a",
-                detail={"api_key": "must-not-leak", "note": "trace ***", "nested": {
+                detail={"api_key": "must-not-leak", "note": "trace Bearer abc123", "nested": {
                     "authorization": "Bearer nested-secret", "safe": "visible",
                 }},
             ),

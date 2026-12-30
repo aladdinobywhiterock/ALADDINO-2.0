@@ -860,3 +860,25 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Tests ajoutés : tests/test_dev044_board_aggregation.py.
 - Validation : CI GitHub à venir ; aucune exécution locale revendiquée.
 - Garde-fous : aucun changement main, aucune donnée externe, aucun transport LINK.
+
+## Stabilisation CI — alignement des assertions DEV-037 / DEV-044 (2026-12-30)
+
+- **Statut :** IN_PROGRESS — PR #57 ouverte (`ai/phase1-ci-green-2026-12-30`).
+- **Objectif :** rendre la suite de tests verte sur `main` après fusion PR #56.
+- **Modifications :**
+  - `tests/test_dev037_operations_audit.py` : entrée `note` rétablie à `trace Bearer abc123`, assertion alignée sur la redaction effective `trace Bearer [REDACTED]`.
+  - `tests/test_dev044_board_aggregation.py` : ordre attendu de `source_opinion_ids` aligné sur `select_active_opinions` (`op-a2`, `op-a1-v2`, `op-a3`).
+- **Validation locale :** `python -m pytest tests/ --tb=short -o addopts=""` — 533 passed (79.80s) ; modules ciblés 26 passed.
+- **CI GitHub PR #57 :** `Run pytest suite` SUCCESS ; `Verify task handoff files` en cours de correction par la mise à jour des fichiers de transmission.
+- **Garde-fous :** aucun code applicatif modifié, aucun merge, aucun réseau/LINK, aucun secret, aucun déploiement.
+
+## PHASE-DEV-045 — Reproduction d'une délibération passée (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-045-deliberation-reproduction`.
+- **Objectif :** couvrir la ligne roadmap §4 restante « Tester reproduction d'une délibération passée à partir de ses snapshots et versions archivées ».
+- **Livraison :**
+  - `src/aladdino/orchestration/board_reproduction.py` : `reproduce_deliberation(store, deliberation_id)` relit opinions, challenges, fact-checks et risk reviews persistés, reconstruit la synthèse via `build_synthesis` (Chair), calcule `input_hash` et `synthesis_hash` canoniques (SHA-256), puis compare aux champs de la dernière synthèse archivée. Statuts : `REPRODUCED`, `MISMATCH`, `NOT_PERSISTED`, `NO_DATA`.
+  - `src/aladdino/api/server.py` : endpoint `GET /api/deliberations/<id>/reproduce` (200 pour REPRODUCED/MISMATCH/NOT_PERSISTED, 404 pour NO_DATA).
+  - `tests/test_dev045_board_reproduction.py` (6 tests) et `tests/test_dev045_board_reproduction_api.py` (1 test).
+- **Validation locale :** `python -m pytest tests/ --tb=short -o addopts=""` — 540 passed (81.35 s) ; modules ciblés 7 passed.
+- **Garde-fous :** aucune I/O réseau, aucun secret, aucun changement de règles ou de workflow, aucune activation LINK.
