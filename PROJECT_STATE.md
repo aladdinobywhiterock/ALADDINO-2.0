@@ -1,6 +1,6 @@
 # État courant — 2026-12-30 — développement DEV-044
 
-- main : d4cedfca00c3b5f2bcae4e5136ae959a9a5e1068.
+- main : 365298933c441d5ebcac33c151746b891617bdd8 (fusion humaine PR #55).
 - Tâche active : PHASE-DEV-044 — intégrité de l'agrégation Board.
 - Branche : ai/PHASE-DEV-044-board-aggregation-integrity.
 - Livraison : contrôle de l'unicité des analystes, de l'appartenance à la délibération, de l'espace de résultats probabilistes et conservation des challenges itérables.
