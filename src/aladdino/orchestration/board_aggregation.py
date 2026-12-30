@@ -28,14 +28,13 @@ def aggregate_deliberation(
     all_opinions = list(opinions)
     all_challenges = list(challenges)
 
-    analyst_ids = [o.analyst_id for o in all_opinions]
-    if len(set(analyst_ids)) != len(analyst_ids):
-        raise ValueError("duplicate analyst_id in deliberation opinions")
     mismatched = [o.opinion_id for o in all_opinions if o.deliberation_id != deliberation_id]
     if mismatched:
         raise ValueError(
             f"opinions belong to a different deliberation: {', '.join(mismatched)}"
         )
+
+    all_opinions = select_active_opinions(all_opinions)
 
     forecast_spaces = {
         frozenset(o.forecast.labels())
