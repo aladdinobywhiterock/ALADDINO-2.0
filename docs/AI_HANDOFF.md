@@ -993,3 +993,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/phase1-001-task-lifecycle-implementation` ; PR #53 ouverte.
 - **Risques ou points d'attention :** ne pas déclarer DONE avant CI verte ; aucun transport connecté ni opération réelle.
 - **Prochaine action recommandée :** revue du diff et exécution CI, puis corriger tout échec avant de passer PHASE1-001 à DONE.
+
+### 2026-12-30 — PHASE1-002 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** durcissement de la redaction des secrets et intégration de l'assainissement des détails structurés avant persistance dans le journal d'audit.
+- **Fichiers modifiés :** `src/aladdino/adapters/security_guard.py`, `src/aladdino/orchestration/audit_journal.py`, `tests/test_phase1_002_security_observability.py`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Tests ajoutés :** formats de jetons, secrets explicites, structures imbriquées et absence de secret dans les détails persistés.
+- **Validation :** pas encore exécutée ; CI à obtenir sur la PR #54.
+- **Dépendance :** branche empilée sur `ai/phase1-001-task-lifecycle-implementation` (PR #53, CI #184 SUCCESS, fusion humaine en attente).
+- **Limites :** offline uniquement ; aucun secret réel, appel réseau, socket, LINK ou déploiement.
+- **Prochaine action :** CI complète, correction des échecs, puis revue humaine des PR #53 et #54.
