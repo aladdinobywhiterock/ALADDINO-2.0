@@ -1,3 +1,14 @@
+# État courant — 2026-12-30 — DEV-056 kill switch local et STOP global
+
+- `main` vérifiée : `fefb023` (DEV-053 fusionnée via PR #67).
+- Branche : `ai/PHASE-DEV-056-kill-switch`.
+- Tâche : PHASE-DEV-056 — interrupteur d'arrêt persistant GLOBAL/ROLE/TASK, journal des transitions, lecture fail-closed (roadmap PHASE 11), strictement offline.
+- Livraison : `src/aladdino/governance/kill_switch.py`, `tests/test_dev056_kill_switch.py` (15 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 637 passed, 1 skipped (81.57 s).
+- Périmètre : aucun socket, TLS, secret, déploiement ni activation LINK.
+
+---
+
 # État courant — 2026-12-30 — DEV-053 bornes de taille et profondeur des enveloppes
 
 - `main` vérifiée : `e4f660f` (DEV-052 fusionnée via PR #66).

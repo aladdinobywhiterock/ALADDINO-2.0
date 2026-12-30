@@ -1134,3 +1134,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-053-envelope-limits`.
 - **Risques ou points d'attention :** limites contractuelles uniquement ; aucune évaluation de charge réelle.
 - **Prochaine action recommandée :** CI et revue ; poursuivre PHASE 11 (chemins abusifs, injections) ou PHASE 9 (adaptateurs par rôle).
+
+### 2026-12-30 — PHASE-DEV-056 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** kill switch local persistant (GLOBAL, ROLE, TASK) avec acteur et motif obligatoires, journal des transitions, persistance après redémarrage et lecture fail-closed si la base est illisible.
+- **Fichiers modifiés :** `src/aladdino/governance/kill_switch.py` (nouveau), `tests/test_dev056_kill_switch.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev056_kill_switch.py -o addopts="" -q` (15 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (637 passed, 1 skipped, 81.57 s).
+- **Résultat / preuves :** GLOBAL prime sur ROLE/TASK ; un ROLE/TASK bloqué ne masque pas les autres cibles ; état conservé après réouverture.
+- **Commit / PR :** branche `ai/PHASE-DEV-056-kill-switch`.
+- **Risques ou points d'attention :** composant de gouvernance local, non encore câblé dans l'exécuteur ou l'API.
+- **Prochaine action recommandée :** CI et revue ; câbler `is_blocked()` dans `execute_task` et exposer un endpoint read/write protégé.
