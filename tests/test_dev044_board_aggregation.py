@@ -74,8 +74,10 @@ def test_revision_cannot_cross_analyst_identity():
 
 
 def test_independent_roots_for_same_analyst_are_rejected():
+    first, second = _opinion("a1"), _opinion("a1")
+    second.opinion_id = "op-a1-independent"
     with pytest.raises(ValueError, match="multiple active opinion chains"):
-        select_active_opinions([_opinion("a1"), _opinion("a1")])
+        select_active_opinions([first, second])
 
 
 def test_opinion_from_another_deliberation_is_rejected():
