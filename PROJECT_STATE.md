@@ -1,3 +1,14 @@
+# État courant — 2026-12-30 — PHASE1-002 en cours
+
+- `main` vérifiée : `a2a6c8e`.
+- **PHASE1-001 :** code et tests sur PR #53 ; CI run #184 SUCCESS sur `73502a2` (Verify task handoff files + Run pytest suite). PR ouverte, fusion humaine en attente.
+- **PHASE1-002 :** développement offline en cours sur `ai/phase1-002-adapter-observability`, branche empilée sur PHASE1-001.
+- **Changements :** `security_guard.py` étendu aux formats de secrets courants et à la redaction récursive des structures ; `AuditJournal.record` assainit les détails avant persistance ; tests dédiés ajoutés.
+- **Validation :** CI PHASE1-002 non encore lancée. Aucun PASS revendiqué.
+- **Garde-fous :** aucune action sur `main`, aucun merge, aucune activation LINK, aucun réseau/socket/secret réel/déploiement.
+
+---
+
 # État courant — 2026-12-29 — PHASE1-001 en cours
 
 - `main` vérifiée via API GitHub : merge commit `a2a6c8e` ; le commit de la branche Phase 1 sémantique est `61eb9e4` (PR #52 fusionnée).
