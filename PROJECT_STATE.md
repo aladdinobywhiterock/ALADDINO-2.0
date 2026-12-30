@@ -1,3 +1,14 @@
+# État courant — 2026-12-30 — DEV-053 bornes de taille et profondeur des enveloppes
+
+- `main` vérifiée : `e4f660f` (DEV-052 fusionnée via PR #66).
+- Branche : `ai/PHASE-DEV-053-envelope-limits`.
+- Tâche : PHASE-DEV-053 — bornes size/depth/items des enveloppes ALADDINO LINK (scénario adverse PHASE 11), strictement offline.
+- Livraison : `src/aladdino/protocol/envelope.py` (`MAX_ENVELOPE_BYTES`, `MAX_PAYLOAD_DEPTH`, `MAX_PAYLOAD_ITEMS`), `tests/test_dev053_envelope_limits.py` (7 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 622 passed, 1 skipped (81.57 s).
+- Périmètre : contractuel uniquement ; aucun socket, TLS, secret, déploiement ni activation LINK.
+
+---
+
 # État courant — 2026-12-30 — DEV-052 mapping tickets vers TASK/RESULT LINK
 
 - `main` vérifiée : `fa6b440` (PR #57 et #58 fusionnées), puis `24860e7` (PR #65 AUDIT-001) après réconciliation sur la branche.
