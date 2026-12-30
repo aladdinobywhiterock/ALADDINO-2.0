@@ -1,3 +1,13 @@
+# État courant — 2026-12-30 — DEV-051 matrice de tests de sécurité et rapport
+
+- Branche : `ai/PHASE-DEV-051-test-matrix`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`851296a`, DEV-046 à DEV-050 fusionnés).
+- Tâche : PHASE-DEV-051 — livrables PHASE 11 `security/TEST_MATRIX.csv` et `security/SECURITY_REPORT.md`.
+- Livraison : matrice menace → contrôle → test → preuve → owner (33 lignes) et rapport de synthèse non signé.
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 596 passed, 1 skipped (80.75 s).
+- Périmètre : documentaire uniquement ; aucun socket, réseau, secret ni déploiement.
+
+---
+
 # État courant — 2026-12-30 — DEV-050 stockage d'artefacts adressé par contenu
 
 - Branche : `ai/PHASE-DEV-050-artifact-store`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`f6cc6f5`, DEV-046 à DEV-049 fusionnés).

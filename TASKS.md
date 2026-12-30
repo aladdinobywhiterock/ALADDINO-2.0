@@ -918,3 +918,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Livraison :** `src/aladdino/storage/artifact_store.py` (`ArtifactStore`, `ArtifactMetadata`, `artifact_uri` / `parse_artifact_uri`, `validate_logical_name`, `sha256_bytes`) ; `tests/test_dev050_artifact_store.py` (11 tests, 1 skip symlink selon plateforme).
 - **Validation locale :** modules ciblés 10 passed + 1 skipped ; suite complète 596 passed, 1 skipped (80.34 s).
 - **Garde-fous :** aucun socket, réseau, secret ou déploiement ; refus des traversées `..`, chemins absolus, noms invalides et symlinks dans le cache ; écriture atomique après vérification du hash.
+
+## PHASE-DEV-051 — Matrice de tests sécurité et rapport sécurité (DONE, 2026-12-30)
+
+- **Statut :** DONE — livrables documentaires offline sur branche `ai/PHASE-DEV-051-test-matrix`.
+- **Objectif :** couvrir les livrables PHASE 11 `security/TEST_MATRIX.csv` et `security/SECURITY_REPORT.md` en liant chaque menace à un test nommé du dépôt.
+- **Livraison :**
+  - `security/TEST_MATRIX.csv` : 33 lignes (menace → contrôle → test → preuve → owner → statut), chaque test référencé vérifié par recherche dans `tests/`.
+  - `security/SECURITY_REPORT.md` : méthode, résultats observés, contrôles couverts, limites connues, conclusion non signée MAIN-AUDIT.
+- **Validation locale :** vérification de l'existence de tous les noms de tests cités ; suite complète 596 passed, 1 skipped (80.75 s).
+- **Garde-fous :** aucun socket, réseau, secret, déploiement ni activation LINK ; rapport explicitement non signé, validation formelle laissée à MAIN-AUDIT et HUMAIN.

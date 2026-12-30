@@ -1085,3 +1085,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-050-artifact-store` (empilée sur PR #57).
 - **Risques ou points d'attention :** les transferts inter-nœuds d'artefacts restent non implémentés (pas de transport connecté).
 - **Prochaine action recommandée :** CI et revue ; poursuivre les tests adverses PHASE 11 ou le manifeste de snapshot multi-fichiers.
+
+### 2026-12-30 — PHASE-DEV-051 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** rédaction de la matrice menace → contrôle → test → preuve → owner (`security/TEST_MATRIX.csv`) et du rapport de synthèse (`security/SECURITY_REPORT.md`), sans revendication de validation MAIN-AUDIT.
+- **Fichiers modifiés :** `security/TEST_MATRIX.csv` (nouveau), `security/SECURITY_REPORT.md` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** vérification programmatique de l'existence de tous les tests cités + `python -m pytest tests/ --tb=short -o addopts=""` (596 passed, 1 skipped, 80.75 s).
+- **Résultat / preuves :** 33 lignes de matrice ; aucune ligne sans test existant ; périmètres non couverts marqués `NON COUVERT (bloqué)` ou `accepté`.
+- **Commit / PR :** branche `ai/PHASE-DEV-051-test-matrix` (empilée sur PR #57).
+- **Risques ou points d'attention :** rapport non signé MAIN-AUDIT ; aucun test de charge ni scan de vulnérabilités.
+- **Prochaine action recommandée :** revue humaine du rapport, puis arbitrage MAIN-AUDIT sur les risques résiduels.

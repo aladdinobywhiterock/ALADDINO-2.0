@@ -92,7 +92,7 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 - Base main vérifiée à `997e98f` (2026-12-21) : DEV-037/038/039/040 intégrées dans `main` (PR #13/#15/#16, merges `18dc7fa`/`f3d4f85`/`0060710`) ; DEV-041 (adaptateur DSH OpenAI-compat, PR #32) fusionnée par merge `997e98f`.
 - Couvert : Board (UI Red/Fact/Risk et persistance formelle FactCheck/RiskReview livrées par DEV-038/DEV-040), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M, file de reprise ROLE_UNAVAILABLE (DEV-039), adaptateur DSH OpenAI-compat (DEV-041).
-- Manquant : connecteurs réseau réels, mTLS, HELLO/CAPABILITIES connectés, retry/DLQ inter-nœuds, reproduction délibération passée. Stress tests paramètres, VaR paramétrique et Monte Carlo livrés par DEV-043.
+- Manquant : connecteurs réseau réels, mTLS, serveur/client HTTPS inter-nœuds, transport LINK connecté. Côté offline, DEV-046 (négociation de capacités), DEV-048 (retry/DLQ), DEV-049 (anti-rejeu HELLO) et DEV-050 (artefacts adressés par contenu) sont livrés ; la reproduction de délibération passée (DEV-045) est portée par la PR #58. Stress tests paramètres, VaR paramétrique et Monte Carlo livrés par DEV-043.
 
 
 ## §11 Console Operations & Audit — DEV-037 (DONE, PR #13, merge `18dc7fa`)
