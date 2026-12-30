@@ -220,7 +220,7 @@ def test_role_retry_api_lists_queue_and_requires_orchestrator_token(app):
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}"
     task = _task(app)
-    app.store.enqueue_role_retry(task.task_id, "role missing")
+    app.store.enqueue_role_retry(task.task_id, "role missing", initial_delay_seconds=60)
     try:
         with urllib.request.urlopen(f"{base}/api/role-retries", timeout=5) as response:
             payload = json.loads(response.read())
