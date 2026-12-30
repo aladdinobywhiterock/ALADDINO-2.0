@@ -1065,3 +1065,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-048-link-dlq` (empilée sur PR #57).
 - **Risques ou points d'attention :** composant pur et stockage local uniquement ; aucune connexion LINK, aucun TLS, aucun port ouvert.
 - **Prochaine action recommandée :** revue humaine ; poursuivre avec l'anti-rejeu HELLO persistant (PHASE0-006 §12.8) ou les tests adverses PHASE 11.
+
+### 2026-12-30 — PHASE-DEV-049 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** anti-rejeu HELLO persistant : empreinte SHA-256 du nonce, unicité globale, enregistrement atomique avant acceptation, TTL 120 s, purge des expirés, refus au redémarrage.
+- **Fichiers modifiés :** `src/aladdino/protocol/hello_nonce.py` (nouveau), `tests/test_dev049_hello_anti_replay.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev049_hello_anti_replay.py -o addopts="" -q` (10 passed) ; suite complète 585/586 puis 586 passed (80.72 s) après relance — `test_dev013_unpinned_http_cancel` instable isolément mais vert au rejeu.
+- **Résultat / preuves :** rejeu refusé avant et après réouverture de la base ; nonce jamais stocké en clair.
+- **Commit / PR :** branche `ai/PHASE-DEV-049-hello-anti-replay` (empilée sur PR #57).
+- **Risques ou points d'attention :** le test réseau préexistant `test_dev013_unpinned_http_cancel` peut échouer sporadiquement en suite complète (déjà documenté dans l'historique du dépôt).
+- **Prochaine action recommandée :** CI et revue ; prochaine tranche possible : serveur/client HTTPS inter-nœuds (bloqué par GO HUMAIN) ou tests adverses PHASE 11.
