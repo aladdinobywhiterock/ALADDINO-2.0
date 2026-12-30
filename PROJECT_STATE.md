@@ -1,3 +1,13 @@
+# État courant — 2026-12-30 — DEV-045 reproduction de délibération
+
+- Branche : `ai/PHASE-DEV-045-deliberation-reproduction`, issue de `main` @ `64f9752` (fusion PR #56).
+- Tâche : PHASE-DEV-045 — couverture de la ligne roadmap §4 « Reproduction d'une délibération passée ».
+- Livraison : `src/aladdino/orchestration/board_reproduction.py` (`reproduce_deliberation`) ; endpoint `GET /api/deliberations/<id>/reproduce` ; tests offline dédiés.
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 540 passed (81.35 s).
+- Périmètre : offline uniquement ; aucun réseau, socket, secret, déploiement ou activation LINK.
+
+---
+
 # État courant — 2026-12-30 — stabilisation CI post-DEV-044
 
 - main : `64f9752` (fusion PR #56, DEV-044).

@@ -34,6 +34,7 @@ from aladdino.orchestration.coordinator import MainLeadCoordinator, NoEligibleAg
 from aladdino.orchestration.executor import OrchestratorEngine
 from aladdino.orchestration.message_bus import MessageBus
 from aladdino.orchestration.board_aggregation import aggregate_deliberation
+from aladdino.orchestration.board_reproduction import reproduce_deliberation
 from aladdino.orchestration.board_runtime import (
     assert_submit_allowed,
     visible_opinions_for,
@@ -502,6 +503,21 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
         finally:
             store.close()
+
+    def _handle_reproduce_deliberation(self, path: str) -> None:
+        """DEV-045 — rejoue une délibération archivée et compare les synthèses."""
+        parts = path.split("/")
+        if len(parts) != 5 or parts[2] != "deliberations" or not parts[3] or parts[4] != "reproduce":
+            self._send_json(404, {"error": "route inconnue"})
+            return
+        delib_id = parts[3]
+        store = self._board_store()
+        try:
+            result = reproduce_deliberation(store, delib_id)
+        finally:
+            store.close()
+        code = 200 if result.status != "NO_DATA" else 404
+        self._send_json(code, result.to_dict())
 
     def _handle_create_fact_check(self, path: str) -> None:
         ok, role, _mode = self._require_node_auth(Action.WRITE_FACT_CHECK, Zone.ANALYTIC)
@@ -1411,6 +1427,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return
         elif path.startswith("/api/deliberations/") and path.endswith("") and "/for-analyst/" in path and self.command == "GET":
             self._handle_blind_view(path)
+            return
+        elif path.startswith("/api/deliberations/") and path.endswith("/reproduce") and self.command == "GET":
+            self._handle_reproduce_deliberation(path)
             return
         elif path.startswith("/api/deliberations/") and self.command == "GET":
             self._handle_get_deliberation(path)
