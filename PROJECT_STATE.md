@@ -1,3 +1,15 @@
+# État courant — 2026-12-30 — stabilisation CI post-DEV-044
+
+- main : `64f9752` (fusion PR #56, DEV-044).
+- Tâche active : stabilisation CI — alignement de deux assertions de tests sur les implémentations courantes.
+- Branche : `ai/phase1-ci-green-2026-12-30` (PR #57).
+- Livraison : `tests/test_dev037_operations_audit.py` (entrée `trace Bearer abc123`, assertion `trace Bearer [REDACTED]`) et `tests/test_dev044_board_aggregation.py` (ordre `source_opinion_ids` conforme à `select_active_opinions`).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 533 passed (79.80s).
+- CI GitHub PR #57 : `Run pytest suite` SUCCESS ; `Verify task handoff files` FAILURE avant mise à jour des fichiers de transmission.
+- Périmètre : tests uniquement ; aucun code applicatif modifié ; aucun merge, aucun réseau/LINK, aucun secret, aucun déploiement.
+
+---
+
 # État courant — 2026-12-30 — développement DEV-044
 
 - main : 365298933c441d5ebcac33c151746b891617bdd8 (fusion humaine PR #55).

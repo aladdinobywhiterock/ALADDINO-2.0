@@ -860,3 +860,14 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Tests ajoutés : tests/test_dev044_board_aggregation.py.
 - Validation : CI GitHub à venir ; aucune exécution locale revendiquée.
 - Garde-fous : aucun changement main, aucune donnée externe, aucun transport LINK.
+
+## Stabilisation CI — alignement des assertions DEV-037 / DEV-044 (2026-12-30)
+
+- **Statut :** IN_PROGRESS — PR #57 ouverte (`ai/phase1-ci-green-2026-12-30`).
+- **Objectif :** rendre la suite de tests verte sur `main` après fusion PR #56.
+- **Modifications :**
+  - `tests/test_dev037_operations_audit.py` : entrée `note` rétablie à `trace Bearer abc123`, assertion alignée sur la redaction effective `trace Bearer [REDACTED]`.
+  - `tests/test_dev044_board_aggregation.py` : ordre attendu de `source_opinion_ids` aligné sur `select_active_opinions` (`op-a2`, `op-a1-v2`, `op-a3`).
+- **Validation locale :** `python -m pytest tests/ --tb=short -o addopts=""` — 533 passed (79.80s) ; modules ciblés 26 passed.
+- **CI GitHub PR #57 :** `Run pytest suite` SUCCESS ; `Verify task handoff files` en cours de correction par la mise à jour des fichiers de transmission.
+- **Garde-fous :** aucun code applicatif modifié, aucun merge, aucun réseau/LINK, aucun secret, aucun déploiement.
