@@ -938,3 +938,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `security/SECURITY_REPORT.md` : méthode, résultats observés, contrôles couverts, limites connues, conclusion non signée MAIN-AUDIT.
 - **Validation locale :** vérification de l'existence de tous les noms de tests cités ; suite complète 596 passed, 1 skipped (80.75 s).
 - **Garde-fous :** aucun socket, réseau, secret, déploiement ni activation LINK ; rapport explicitement non signé, validation formelle laissée à MAIN-AUDIT et HUMAIN.
+
+## PHASE-DEV-052 — Mapping tickets DEV-034 vers TASK/RESULT LINK (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-052-task-mapping`.
+- **Objectif :** couvrir la roadmap PHASE 9 « Mapper tickets existants vers `TASK` en conservant référence source ; mapper retours vers `RESULT` avec validation de sortie ; imposer `task_kind` ; rejeter diff unifié pour `DIFF_JSON` ; `SELF_REPORT` / `MAIN_LEAD_VERIFIED` ».
+- **Livraison :**
+  - `src/aladdino/adapters/task_mapping.py` : `task_payload` (enum `task_kind` + `source_ref`), `map_ticket_to_task`, `validate_result` (sorties strictement égales aux sorties attendues, `DIFF_JSON` sans diff unifié ni paires divergentes, `DOCUMENT` avec contenu non vide, refus d'auto-déclaration `MAIN_LEAD_VERIFIED`), `map_result_to_envelope`, `result_can_trigger_execution` (toujours `False` pour un `RESULT` producteur), `verified_by`.
+  - `tests/test_dev052_task_mapping.py` (12 tests).
+- **Validation locale :** modules ciblés 12 passed ; suite complète 615 passed, 1 skipped (81.82 s).
+- **Garde-fous :** aucun socket, TLS, secret, déploiement ni activation LINK ; un retour 1M/2M reste `SELF_REPORT` et ne peut jamais déclencher l'exécuteur ; gouvernance inchangée.

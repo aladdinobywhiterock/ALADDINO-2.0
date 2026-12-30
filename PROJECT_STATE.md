@@ -1,3 +1,14 @@
+# État courant — 2026-12-30 — DEV-052 mapping tickets vers TASK/RESULT LINK
+
+- `main` vérifiée : `fa6b440` (PR #57 et #58 fusionnées).
+- Branche : `ai/PHASE-DEV-052-task-mapping`.
+- Tâche : PHASE-DEV-052 — mapping des tickets DEV-034 vers messages LINK `TASK`/`RESULT` avec validation de sortie (roadmap PHASE 9), strictement offline.
+- Livraison : `src/aladdino/adapters/task_mapping.py`, `tests/test_dev052_task_mapping.py` (12 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 615 passed, 1 skipped (81.82 s).
+- Périmètre : aucun socket, TLS, secret, déploiement ni activation LINK ; un `RESULT` producteur reste un `SELF_REPORT` non exécutable.
+
+---
+
 # État courant — 2026-12-30 — DEV-045 reproduction de délibération
 
 - Branche : `ai/PHASE-DEV-045-deliberation-reproduction`, issue de `main` @ `64f9752` (fusion PR #56).

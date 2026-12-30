@@ -1104,3 +1104,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-051-test-matrix` (empilée sur PR #57).
 - **Risques ou points d'attention :** rapport non signé MAIN-AUDIT ; aucun test de charge ni scan de vulnérabilités.
 - **Prochaine action recommandée :** revue humaine du rapport, puis arbitrage MAIN-AUDIT sur les risques résiduels.
+
+### 2026-12-30 — PHASE-DEV-052 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** mapping pur et offline des tickets DEV-034 vers messages ALADDINO LINK `TASK`/`RESULT` : enum `task_kind`, référence source `TASKS.md` conservée, validation stricte des sorties, rejet des diffs unifiés pour `DIFF_JSON`, contenu obligatoire pour `DOCUMENT`, `SELF_REPORT` distinct de `MAIN_LEAD_VERIFIED`, un `RESULT` ne peut jamais déclencher l'exécuteur.
+- **Fichiers modifiés :** `src/aladdino/adapters/task_mapping.py` (nouveau), `tests/test_dev052_task_mapping.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev052_task_mapping.py -o addopts="" -q` (12 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (615 passed, 1 skipped, 81.82 s).
+- **Résultat / preuves :** enveloppes `TASK`/`RESULT` valides avec hash de payload ; producteur ne peut pas s'auto-vérifier.
+- **Commit / PR :** branche `ai/PHASE-DEV-052-task-mapping`.
+- **Risques ou points d'attention :** aucun transport n'est implémenté ; le mapping reste une couche contractuelle.
+- **Prochaine action recommandée :** CI et revue ; poursuivre PHASE 9 (adaptateurs MAIN-LEAD/1M/2M par rôle avec staging isolé) ou PHASE 11 (tests adverses restants).
