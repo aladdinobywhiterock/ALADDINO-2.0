@@ -16,6 +16,8 @@ SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
+    # Redact credential values in free-form provider error messages.
+    re.compile(r"(?i)\\b(?:credential|client[_ -]?secret|api[_ -]?key|password|token)\\s*[:=]?\\s*([^\\s,;]+)"),
 )
 
 RAW_SHELL_MARKERS: tuple[str, ...] = (
