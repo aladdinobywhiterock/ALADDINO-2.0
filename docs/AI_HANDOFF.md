@@ -1144,3 +1144,15 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-056-kill-switch`.
 - **Risques ou points d'attention :** composant de gouvernance local, non encore câblé dans l'exécuteur ou l'API.
 - **Prochaine action recommandée :** CI et revue ; câbler `is_blocked()` dans `execute_task` et exposer un endpoint read/write protégé.
+
+
+### 2026-12-30 — PHASE-DEV-057 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (GPT-6).
+- **Résumé :** ajout d'un espace de sélection des délibérations existantes dans l'interface Board : liste actualisable, état/sujet/date et ouverture de la vue détaillée par sélection.
+- **Fichiers modifiés :** `src/aladdino/ui/static/index.html`, `src/aladdino/ui/static/app.js`, `src/aladdino/ui/static/styles.css`, `tests/test_dev057_board_deliberation_picker.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** aucune exécution locale ; tests de contrat UI ajoutés ; CI GitHub attendue.
+- **Résultat / preuves :** la liste consomme le endpoint existant `GET /api/deliberations` et utilise `textContent` pour les valeurs serveur.
+- **Commit / PR :** à créer.
+- **Risques ou points d'attention :** ne crée pas de nouvelle délibération ; le flux d'écriture reste protégé par les contrôles d'authentification existants.
+- **Prochaine action recommandée :** vérifier les deux contrôles CI puis traiter les parcours locaux Board.
+

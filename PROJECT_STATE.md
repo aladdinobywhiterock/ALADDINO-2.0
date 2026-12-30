@@ -1,3 +1,16 @@
+# État courant — 2026-12-30 — DEV-057 espace Board utilisable
+
+- Branche : `ai/PHASE-DEV-057-board-workspace`, issue de `main` @ `41c0b23e063e4e6513a9bc5463a30f96b04970d3`.
+- Objectif : faciliter l'usage local du Board en listant les délibérations persistées et en permettant leur sélection directe.
+- Livraison : panneau actualisable dans l'interface, sélection d'un dossier existant et ouverture de sa vue détaillée.
+- Sécurité : rendu des champs distants avec `textContent` ; aucune modification des contrôles d'autorisation.
+- Tests ajoutés : `tests/test_dev057_board_deliberation_picker.py`.
+- Validation : CI à exécuter sur la PR ; aucune exécution locale revendiquée.
+- Limites : ne crée pas de délibération et ne déclenche aucune action d'analyse ou d'exécution.
+- Prochaine action : vérifier la CI puis poursuivre les parcours V1 Board.
+
+---
+
 # État courant — 2026-12-30 — DEV-056 kill switch local et STOP global
 
 - `main` vérifiée : `fefb023` (DEV-053 fusionnée via PR #67).
