@@ -52,7 +52,7 @@
 - [x] Idempotence durable (DEV-022)
 - [x] Machine a etats (DEV-022)
 - [ ] HELLO / CAPABILITIES (contrats purs livrés : PHASE0-007 `handshake.py`, merge `e194c05` ; transport non connecté, aucun GO)
-- [ ] Retry / backoff / DLQ
+- [x] Retry / backoff / DLQ — DEV-048 (`protocol/dlq.py` : décision de retry bornée, backoff exponentiel + jitter, DLQ SQLite locale sans payload ni secret, rejeu via opération typée autorisée) ; **hors transport connecté**
 - [ ] Serveur/client HTTPS inter-noeuds
 
 ## §8 Statuts / GO — DONE

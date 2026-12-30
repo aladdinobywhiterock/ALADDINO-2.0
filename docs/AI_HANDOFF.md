@@ -1055,3 +1055,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-047-strict-json` (empilée sur DEV-046).
 - **Risques ou points d'attention :** les clients qui envoyaient volontairement des clés dupliquées sont désormais rejetés — comportement attendu par la roadmap.
 - **Prochaine action recommandée :** CI et revue ; poursuivre les tests adverses PHASE 11 ou le retry/backoff/DLQ offline PHASE 7.
+
+### 2026-12-30 — PHASE-DEV-048 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** retry borné et DLQ locale LINK (roadmap §7) : codes d'erreur fermés, backoff exponentiel borné avec jitter, refus des erreurs terminales et des messages expirés, DLQ SQLite de métadonnées sans payload ni secret, rejeu par opération typée auditée.
+- **Fichiers modifiés :** `src/aladdino/protocol/dlq.py` (nouveau), `tests/test_dev048_link_dlq.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev048_link_dlq.py -o addopts="" -q` (20 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (576 passed, 81.06 s).
+- **Résultat / preuves :** décisions de retry déterministes avec RNG injecté ; DLQ bornée, purgée et rejouable uniquement avec autorisation explicite.
+- **Commit / PR :** branche `ai/PHASE-DEV-048-link-dlq` (empilée sur PR #57).
+- **Risques ou points d'attention :** composant pur et stockage local uniquement ; aucune connexion LINK, aucun TLS, aucun port ouvert.
+- **Prochaine action recommandée :** revue humaine ; poursuivre avec l'anti-rejeu HELLO persistant (PHASE0-006 §12.8) ou les tests adverses PHASE 11.

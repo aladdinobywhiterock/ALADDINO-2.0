@@ -892,3 +892,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `tests/test_dev047_strict_json.py` (8 tests).
 - **Validation locale :** modules ciblés 8 passed ; suite complète 556 passed (80.80 s).
 - **Garde-fous :** aucune I/O réseau, aucun secret, aucun changement de règles ou de workflow ; comportement inchangé pour tout JSON valide.
+
+## PHASE-DEV-048 — Retry borné et DLQ locale ALADDINO LINK (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-048-link-dlq`.
+- **Objectif :** couvrir la ligne roadmap §7 « Retry / backoff / DLQ » côté logique pure et stockage local, sans aucun transport connecté.
+- **Livraison :**
+  - `src/aladdino/protocol/dlq.py` : `LinkErrorCode` (enum fermé), `normalize_error_code` (erreur inconnue → `INTERNAL_REDACTED`), `is_retryable`, `compute_backoff_seconds` (exponentiel borné + jitter 0–25 %), `RetryContext`, `decide_retry` (tentatives max, `expires_at`, durée totale max), `DeadLetterQueue` SQLite (métadonnées seules, capacité 10 000, rétention 7 jours, rejeu uniquement autorisé + trace d'audit).
+  - `tests/test_dev048_link_dlq.py` (20 tests).
+- **Validation locale :** modules ciblés 20 passed ; suite complète 576 passed (81.06 s).
+- **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; valeurs reprises de PHASE0-006 §12.7 (5 tentatives, backoff 1 s → 30 s, jitter 0–25 %, DLQ 7 jours / 10 000 entrées).
