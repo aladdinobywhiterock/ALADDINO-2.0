@@ -882,3 +882,59 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `tests/test_dev045_board_reproduction.py` (6 tests) et `tests/test_dev045_board_reproduction_api.py` (1 test).
 - **Validation locale :** `python -m pytest tests/ --tb=short -o addopts=""` — 540 passed (81.35 s) ; modules ciblés 7 passed.
 - **Garde-fous :** aucune I/O réseau, aucun secret, aucun changement de règles ou de workflow, aucune activation LINK.
+## PHASE-DEV-046 — Négociation de capacités ALADDINO LINK (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-046-capability-negotiation`.
+- **Objectif :** couvrir la roadmap PHASE 8 (négociation de capacités et fallback) côté logique pure, sans transport connecté.
+- **Livraison :**
+  - `src/aladdino/protocol/negotiation.py` : `parse_version`, `choose_version` (intersection de mineures, refus des versions interdites et des majeures divergentes), `PeerDeclaration`, `negotiate_capabilities` (intersection déterministe des capacités et types de message, refus des types interdits/inconnus), `NegotiationResult`.
+  - `tests/test_dev046_capability_negotiation.py` (15 tests).
+- **Validation locale :** modules ciblés 15 passed ; suite complète à lancer avant PR.
+- **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; réutilisation des contrats HELLO/CAPABILITIES existants sans duplication de protocole.
+
+## PHASE-DEV-047 — Parsing JSON strict, refus des clés dupliquées (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-047-strict-json`.
+- **Objectif :** couvrir le scénario adverse PHASE 11 « Schéma invalide, champ critique inconnu, clés JSON dupliquées ».
+- **Livraison :**
+  - `src/aladdino/protocol/canonical.py` : `DuplicateJsonKeyError`, `parse_strict_json` (refus des clés dupliquées à tous les niveaux et des constantes non finies NaN/Infinity).
+  - `src/aladdino/api/server.py` : les lecteurs de corps JSON (`_read_json_body`, `_read_json_body_strict`) passent par le parseur strict.
+  - `tests/test_dev047_strict_json.py` (8 tests).
+- **Validation locale :** modules ciblés 8 passed ; suite complète 556 passed (80.80 s).
+- **Garde-fous :** aucune I/O réseau, aucun secret, aucun changement de règles ou de workflow ; comportement inchangé pour tout JSON valide.
+
+## PHASE-DEV-048 — Retry borné et DLQ locale ALADDINO LINK (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-048-link-dlq`.
+- **Objectif :** couvrir la ligne roadmap §7 « Retry / backoff / DLQ » côté logique pure et stockage local, sans aucun transport connecté.
+- **Livraison :**
+  - `src/aladdino/protocol/dlq.py` : `LinkErrorCode` (enum fermé), `normalize_error_code` (erreur inconnue → `INTERNAL_REDACTED`), `is_retryable`, `compute_backoff_seconds` (exponentiel borné + jitter 0–25 %), `RetryContext`, `decide_retry` (tentatives max, `expires_at`, durée totale max), `DeadLetterQueue` SQLite (métadonnées seules, capacité 10 000, rétention 7 jours, rejeu uniquement autorisé + trace d'audit).
+  - `tests/test_dev048_link_dlq.py` (20 tests).
+- **Validation locale :** modules ciblés 20 passed ; suite complète 576 passed (81.06 s).
+- **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; valeurs reprises de PHASE0-006 §12.7 (5 tentatives, backoff 1 s → 30 s, jitter 0–25 %, DLQ 7 jours / 10 000 entrées).
+
+## PHASE-DEV-049 — Anti-rejeu HELLO persistant (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-049-hello-anti-replay`.
+- **Objectif :** section 12.8 de la spécification PHASE0-006 : unicité globale du nonce HELLO par paire `(node_id, instance_id)`, enregistrement atomique avant acceptation, TTL 120 s, purge et survie au redémarrage.
+- **Livraison :** `src/aladdino/protocol/hello_nonce.py` (`HelloNonceStore`, `nonce_hash`, `HelloReplayError`, `NONCE_TTL_SECONDS`) ; `tests/test_dev049_hello_anti_replay.py` (10 tests).
+- **Validation locale :** modules ciblés 10 passed ; suite complète 586 passed (80.72 s) après une relance (test `test_dev013_unpinned_http_cancel` instable isolément, repassé).
+- **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; seul le SHA-256 du nonce est persisté, jamais le nonce en clair.
+
+## PHASE-DEV-050 — Stockage d'artefacts adressé par contenu (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-050-artifact-store`.
+- **Objectif :** couvrir la roadmap PHASE 4 (gestion des artefacts) côté stockage local vérifié par hash.
+- **Livraison :** `src/aladdino/storage/artifact_store.py` (`ArtifactStore`, `ArtifactMetadata`, `artifact_uri` / `parse_artifact_uri`, `validate_logical_name`, `sha256_bytes`) ; `tests/test_dev050_artifact_store.py` (11 tests, 1 skip symlink selon plateforme).
+- **Validation locale :** modules ciblés 10 passed + 1 skipped ; suite complète 596 passed, 1 skipped (80.34 s).
+- **Garde-fous :** aucun socket, réseau, secret ou déploiement ; refus des traversées `..`, chemins absolus, noms invalides et symlinks dans le cache ; écriture atomique après vérification du hash.
+
+## PHASE-DEV-051 — Matrice de tests sécurité et rapport sécurité (DONE, 2026-12-30)
+
+- **Statut :** DONE — livrables documentaires offline sur branche `ai/PHASE-DEV-051-test-matrix`.
+- **Objectif :** couvrir les livrables PHASE 11 `security/TEST_MATRIX.csv` et `security/SECURITY_REPORT.md` en liant chaque menace à un test nommé du dépôt.
+- **Livraison :**
+  - `security/TEST_MATRIX.csv` : 33 lignes (menace → contrôle → test → preuve → owner → statut), chaque test référencé vérifié par recherche dans `tests/`.
+  - `security/SECURITY_REPORT.md` : méthode, résultats observés, contrôles couverts, limites connues, conclusion non signée MAIN-AUDIT.
+- **Validation locale :** vérification de l'existence de tous les noms de tests cités ; suite complète 596 passed, 1 skipped (80.75 s).
+- **Garde-fous :** aucun socket, réseau, secret, déploiement ni activation LINK ; rapport explicitement non signé, validation formelle laissée à MAIN-AUDIT et HUMAIN.

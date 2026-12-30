@@ -51,8 +51,8 @@
 - [x] Canonical JSON + SHA-256 (DEV-022)
 - [x] Idempotence durable (DEV-022)
 - [x] Machine a etats (DEV-022)
-- [ ] HELLO / CAPABILITIES (contrats purs livrés : PHASE0-007 `handshake.py`, merge `e194c05` ; transport non connecté, aucun GO)
-- [ ] Retry / backoff / DLQ
+- [x] HELLO / CAPABILITIES — contrats purs PHASE0-007 (`handshake.py`) + anti-rejeu persistant DEV-049 (`protocol/hello_nonce.py`) ; **transport toujours non connecté, aucun GO**
+- [x] Retry / backoff / DLQ — DEV-048 (`protocol/dlq.py` : décision de retry bornée, backoff exponentiel + jitter, DLQ SQLite locale sans payload ni secret, rejeu via opération typée autorisée) ; **hors transport connecté**
 - [ ] Serveur/client HTTPS inter-noeuds
 
 ## §8 Statuts / GO — DONE
@@ -70,11 +70,11 @@
 | 1 Specification | partiel | DEV-022, 034 |
 | 2 Prototype JSON | partiel | DEV-018->020 |
 | 3 Identite | partiel (sans mTLS) | DEV-029, 030, 031 |
-| 4 Artefacts | partiel | DEV-021 |
+| 4 Artefacts | partiel — stockage adressé par contenu offline (DEV-050) ; transfert inter-nœuds non connecté | DEV-021, DEV-050 |
 | 5 Ingestion | offline only | DEV-021 |
 | 6 Moteurs quant | fait | DEV-023 |
 | 7 Board complet | partiel (Red/Fact/Risk modeles) | DEV-018->020 |
-| 8 Capacites/fallback | non fait | — |
+| 8 Capacites/fallback | partiel — négociation pure offline (DEV-046) ; aucun transport connecté | DEV-046 |
 | 9 Adaptateurs | partiel (routage role fait ; adaptateur DSH OpenAI-compat DEV-041) | DEV-034, 036, 041 |
 | 10 GO + allowlist | fait | DEV-024, 025, 033 |
 
@@ -92,7 +92,7 @@ DEV-036 (DONE) : routage effectif 1M/2M - owner -> preferred_role, reservation a
 
 - Base main vérifiée à `997e98f` (2026-12-21) : DEV-037/038/039/040 intégrées dans `main` (PR #13/#15/#16, merges `18dc7fa`/`f3d4f85`/`0060710`) ; DEV-041 (adaptateur DSH OpenAI-compat, PR #32) fusionnée par merge `997e98f`.
 - Couvert : Board (UI Red/Fact/Risk et persistance formelle FactCheck/RiskReview livrées par DEV-038/DEV-040), ingestion offline, moteurs quant, ALADDINO LINK enveloppe/FSM/idempotence, GO, allowlist, identite/ACL, sandbox + audit, routage role 1M/2M, file de reprise ROLE_UNAVAILABLE (DEV-039), adaptateur DSH OpenAI-compat (DEV-041).
-- Manquant : connecteurs réseau réels, mTLS, HELLO/CAPABILITIES connectés, retry/DLQ inter-nœuds, reproduction délibération passée. Stress tests paramètres, VaR paramétrique et Monte Carlo livrés par DEV-043.
+- Manquant : connecteurs réseau réels, mTLS, serveur/client HTTPS inter-nœuds, transport LINK connecté. Côté offline, DEV-046 (négociation de capacités), DEV-048 (retry/DLQ), DEV-049 (anti-rejeu HELLO) et DEV-050 (artefacts adressés par contenu) sont livrés ; la reproduction de délibération passée (DEV-045) est livrée par PR #58. Stress tests paramètres, VaR paramétrique et Monte Carlo livrés par DEV-043.
 
 
 ## §11 Console Operations & Audit — DEV-037 (DONE, PR #13, merge `18dc7fa`)
