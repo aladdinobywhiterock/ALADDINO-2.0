@@ -960,3 +960,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `tests/test_dev053_envelope_limits.py` (7 tests).
 - **Validation locale :** modules ciblés 7 passed ; suite complète 622 passed, 1 skipped (81.57 s).
 - **Garde-fous :** contractuel uniquement, aucun socket, TLS, secret, déploiement ni activation LINK ; hash et taille canoniques toujours vérifiés.
+
+## PHASE-DEV-056 — Kill switch local et STOP global (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-056-kill-switch`.
+- **Objectif :** roadmap PHASE 11 « Tester kill switch local, STOP global et procédure de récupération ».
+- **Livraison :**
+  - `src/aladdino/governance/kill_switch.py` : `StopScope` (GLOBAL/ROLE/TASK), `StopState`, `KillSwitch` SQLite (engagement/libération avec acteur et motif obligatoires, lecture fail-closed si base illisible, journal des transitions, état persistant, `active_stops`).
+  - `tests/test_dev056_kill_switch.py` (15 tests).
+- **Validation locale :** modules ciblés 15 passed ; suite complète 637 passed, 1 skipped (81.57 s).
+- **Garde-fous :** aucune I/O réseau, aucun secret ; un blocage de portée ROLE/TASK ne masque pas les autres cibles ; GLOBAL prime sur tout.
