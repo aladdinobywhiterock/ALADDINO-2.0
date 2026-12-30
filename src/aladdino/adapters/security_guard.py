@@ -11,6 +11,13 @@ SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bsk-[A-Za-z0-9]{10,}\b"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{10,}\b"),
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{10,}\b"),
+    re.compile(r"\bsk-proj-[A-Za-z0-9_-]{10,}\b"),
+    re.compile(r"\bsk-ant-api03-[A-Za-z0-9_-]{10,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
+    # Redact credential values in free-form provider error messages.
+    re.compile(r"(?i)\b(?:credential|client[_ -]?secret|api[_ -]?key|password|token)\s*[:=]?\s*([^\s,;]+)"),
 )
 
 RAW_SHELL_MARKERS: tuple[str, ...] = (
@@ -96,3 +103,35 @@ def authorize_system_action(
         )
     if not policy(action_id, context):
         raise AdapterSecurityError(f"Action système refusée par la politique: {action_id}")
+
+
+_SENSITIVE_FIELD_NAMES = frozenset({
+    "api_key", "apikey", "token", "access_token", "refresh_token",
+    "client_secret", "secret", "password", "authorization",
+})
+
+
+def redact_sensitive_data(
+    value: Any, extra_secrets: Iterable[str] = ()
+) -> Any:
+    """Recursively redact secret-bearing fields and token strings in structured data.
+
+    The function returns a new structure and never mutates caller-owned values.
+    Non-string scalar values are preserved.
+    """
+    if isinstance(value, dict):
+        cleaned: dict[Any, Any] = {}
+        for key, item in value.items():
+            normalized_key = str(key).strip().lower().replace("-", "_")
+            if normalized_key in _SENSITIVE_FIELD_NAMES:
+                cleaned[key] = "[REDACTED]" if item not in (None, "") else item
+            else:
+                cleaned[key] = redact_sensitive_data(item, extra_secrets)
+        return cleaned
+    if isinstance(value, list):
+        return [redact_sensitive_data(item, extra_secrets) for item in value]
+    if isinstance(value, tuple):
+        return tuple(redact_sensitive_data(item, extra_secrets) for item in value)
+    if isinstance(value, str):
+        return redact_secrets(value, extra_secrets)
+    return value

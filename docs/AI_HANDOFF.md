@@ -983,3 +983,23 @@ Avant de céder la main, l'agent doit :
 - **Validation exécutée :** `git diff --check` (documentaire uniquement, aucun code applicatif modifié).
 - **Commit / PR :** branche `ai/phase1-semantic-spec-2026-12-29`.
 - **Prochaine action recommandée :** relecture de `docs/PHASE1/PHASE1_SEMANTIC_SPEC.md` et lancement de `PHASE1-001`.
+
+### 2026-12-29 — PHASE1-001 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** démarrage de l'implémentation offline du contrat de cycle de vie déjà présent dans le domaine ; erreurs de transition désormais identifiables par code stable et répétition du statut courant explicitement idempotente.
+- **Fichiers modifiés :** `src/aladdino/domain/state_machine.py`, `tests/test_phase1_001_task_lifecycle.py`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Validation exécutée :** revue des sources et des règles du dépôt via GitHub ; tests unitaires ajoutés mais non exécutés localement par MAIN-LEAD.
+- **Résultat / preuves :** commits de branche créés par l'API GitHub ; CI run #183 sur le HEAD `76d841d`, contrôles en cours au dernier relevé.
+- **Commit / PR :** branche `ai/phase1-001-task-lifecycle-implementation` ; PR #53 ouverte.
+- **Risques ou points d'attention :** ne pas déclarer DONE avant CI verte ; aucun transport connecté ni opération réelle.
+- **Prochaine action recommandée :** revue du diff et exécution CI, puis corriger tout échec avant de passer PHASE1-001 à DONE.
+
+### 2026-12-30 — PHASE1-002 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (ChatGPT).
+- **Résumé :** durcissement de la redaction des secrets et intégration de l'assainissement des détails structurés avant persistance dans le journal d'audit.
+- **Fichiers modifiés :** `src/aladdino/adapters/security_guard.py`, `src/aladdino/orchestration/audit_journal.py`, `tests/test_phase1_002_security_observability.py`, `TASKS.md`, `PROJECT_STATE.md`.
+- **Tests ajoutés :** formats de jetons, secrets explicites, structures imbriquées et absence de secret dans les détails persistés.
+- **Validation :** pas encore exécutée ; CI à obtenir sur la PR #54.
+- **Dépendance :** branche empilée sur `ai/phase1-001-task-lifecycle-implementation` (PR #53, CI #184 SUCCESS, fusion humaine en attente).
+- **Limites :** offline uniquement ; aucun secret réel, appel réseau, socket, LINK ou déploiement.
+- **Prochaine action :** CI complète, correction des échecs, puis revue humaine des PR #53 et #54.

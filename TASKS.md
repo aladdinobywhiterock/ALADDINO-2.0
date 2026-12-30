@@ -58,12 +58,17 @@
 Phase 0 clôturée et approuvée. Phase 1 démarrée par la spécification sémantique (`docs/PHASE1/PHASE1_SEMANTIC_SPEC.md`) sous tickets atomiques (`PHASE1-001` à `PHASE1-003`).
 
 ### [ ] PHASE1-001 — Contrat sémantique d'orchestration & validation des états
-- **Statut :** TODO
-- **Branche prévue :** `ai/phase1-001-orchestration-contract`
+- **Statut :** IN_PROGRESS — repris par MAIN-LEAD le 2026-12-29.
+- **Branche :** `ai/phase1-001-task-lifecycle-implementation` (base `main` @ `a2a6c8e`, fusion PR #52).
+- **Objectif :** rendre explicites les erreurs de transition, préserver l'idempotence des répétitions d'état et couvrir transitions, dépendances, cycles et reprise après échec.
 - **Sortie attendue :** invariants de transition, erreurs normalisées et tests unitaires associés.
+- **Validation :** tests ajoutés ; exécution locale non disponible depuis MAIN-LEAD ; CI GitHub à obtenir avant clôture.
 
 ### [ ] PHASE1-002 — Intégration contrôlée des adaptateurs et observabilité
-- **Statut :** TODO
+- **Statut :** IN_PROGRESS — implémentation offline engagée le 2026-12-30.
+- **Branche :** `ai/phase1-002-adapter-observability`, empilée sur la branche PHASE1-001 en attente de fusion.
+- **Livraison :** redaction étendue des formats de jetons, nettoyage récursif des structures sensibles et assainissement des détails persistés dans AuditJournal.
+- **Tests :** tests dédiés ajoutés ; validation CI en attente.
 - **Sortie attendue :** conformité `security_guard.py`, journalisation sans fuite de secrets et tests.
 
 ### [ ] PHASE1-003 — Durcissement LINK / transport inter-nœuds (conditionnel)
