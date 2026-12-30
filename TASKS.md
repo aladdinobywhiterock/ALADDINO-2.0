@@ -850,3 +850,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Dossier de transmission :** docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md.
 - **État global inchangé :** PHASE0-001 IN_PROGRESS ; Q-02 OPEN ; Phase 1 BLOCKED ; aucun GO réseau/LINK/déploiement.
 - **Prochaine action unique :** MAIN-AUDIT examine le CSV source, reproduit les contrôles possibles et qualifie indépendamment les preuves.
+
+
+## PHASE-DEV-044 — Intégrité de l'agrégation Board (IN_PROGRESS)
+
+- Objectif : empêcher qu'une même identité analyste satisfasse artificiellement le quorum et garantir la cohérence des distributions agrégées.
+- Branche : ai/PHASE-DEV-044-board-aggregation-integrity, issue de main.
+- Périmètre : unicité analyste par synthèse, cohérence du deliberation_id, espace d'issues probabilistes commun, validation des paramètres quorum et conservation des challenges fournis sous forme d'itérateur.
+- Tests ajoutés : tests/test_dev044_board_aggregation.py.
+- Validation : CI GitHub à venir ; aucune exécution locale revendiquée.
+- Garde-fous : aucun changement main, aucune donnée externe, aucun transport LINK.
