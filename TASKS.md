@@ -42,10 +42,12 @@
 ## Tâches en attente
 
 ### [ ] AUDIT-001 — Validation du brief produit
-- **Statut :** BLOCKED
+- **Statut :** IN_PROGRESS — brouillon consolidé prêt pour revue propriétaire ; validation finale en attente.
 - **Issue GitHub :** [#1](https://github.com/aladdinobywhiterock/ALADDINO-2.0/issues/1)
-- **Motif :** les fichiers ROADMAP et CHANGELOG fournis apportent une définition produit substantielle ; ils restent explicitement PROPOSITION / NON APPROUVÉE. Il faut une revue et une approbation explicites du propriétaire sur les décisions produit encore ouvertes.
-- **Sortie attendue :** `docs/PRODUCT_BRIEF.md` ou décision explicite de considérer la roadmap comme brief maître, après validation.
+- **Livrable :** `docs/PRODUCT_BRIEF.md` — vision, profils, parcours, capacités candidates, plateformes, intégrations, exigences non fonctionnelles, hypothèses et décisions ouvertes.
+- **Limite :** la roadmap fondatrice reste PROPOSITION / NON APPROUVÉE. Le brief distingue les faits du dépôt des propositions ; aucune décision produit n'est inventée ni réputée approuvée.
+- **Critères documentaires :** brief créé ; utilisateurs/profils et parcours décrits avec incertitudes explicites ; capacités priorisées à titre de proposition ; intégrations, plateformes et contraintes recensées ; décisions à confirmer listées.
+- **Condition de clôture :** confirmation/correction explicite du propriétaire sur la section 9 de `docs/PRODUCT_BRIEF.md`.
 
 ### [x] OPS-001 — Corriger le contrat des agents IA
 - **Statut :** DONE / CLOSED (obsolète)

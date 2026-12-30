@@ -1104,3 +1104,14 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/PHASE-DEV-051-test-matrix` (empilée sur PR #57).
 - **Risques ou points d'attention :** rapport non signé MAIN-AUDIT ; aucun test de charge ni scan de vulnérabilités.
 - **Prochaine action recommandée :** revue humaine du rapport, puis arbitrage MAIN-AUDIT sur les risques résiduels.
+
+### 2026-12-30 — AUDIT-001 — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** consolidation du brief produit à partir de la roadmap fondatrice et des décisions/contraintes déjà consignées. Les propositions sont distinguées des faits établis ; aucune décision produit n'est inventée.
+- **Fichiers modifiés :** `docs/PRODUCT_BRIEF.md`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** contrôle documentaire des sections attendues et cohérence des références ; aucune suite applicative exécutée (documentation uniquement).
+- **Résultat / preuves :** brief prêt pour revue propriétaire ; AUDIT-001 reste IN_PROGRESS jusqu'à confirmation explicite de la vision, des utilisateurs, des parcours et des priorités.
+- **Commit / PR :** branche `ai/AUDIT-001-product-brief-draft` ; PR à créer.
+- **Risques ou points d'attention :** la roadmap source est toujours PROPOSITION / NON APPROUVÉE ; aucune fonctionnalité, intégration ou autorisation différée n'est réputée validée.
+- **Prochaine action recommandée :** revue propriétaire du brief et correction des décisions ouvertes.
+
