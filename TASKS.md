@@ -871,3 +871,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Validation locale :** `python -m pytest tests/ --tb=short -o addopts=""` — 533 passed (79.80s) ; modules ciblés 26 passed.
 - **CI GitHub PR #57 :** `Run pytest suite` SUCCESS ; `Verify task handoff files` en cours de correction par la mise à jour des fichiers de transmission.
 - **Garde-fous :** aucun code applicatif modifié, aucun merge, aucun réseau/LINK, aucun secret, aucun déploiement.
+
+## PHASE-DEV-046 — Négociation de capacités ALADDINO LINK (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-046-capability-negotiation`.
+- **Objectif :** couvrir la roadmap PHASE 8 (négociation de capacités et fallback) côté logique pure, sans transport connecté.
+- **Livraison :**
+  - `src/aladdino/protocol/negotiation.py` : `parse_version`, `choose_version` (intersection de mineures, refus des versions interdites et des majeures divergentes), `PeerDeclaration`, `negotiate_capabilities` (intersection déterministe des capacités et types de message, refus des types interdits/inconnus), `NegotiationResult`.
+  - `tests/test_dev046_capability_negotiation.py` (15 tests).
+- **Validation locale :** modules ciblés 15 passed ; suite complète à lancer avant PR.
+- **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; réutilisation des contrats HELLO/CAPABILITIES existants sans duplication de protocole.

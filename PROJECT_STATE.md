@@ -1,3 +1,13 @@
+# État courant — 2026-12-30 — DEV-046 négociation de capacités (PHASE 8)
+
+- Branche : `ai/PHASE-DEV-046-capability-negotiation`, empilée sur la stabilisation CI (PR #57, HEAD `9488d29`).
+- Tâche : PHASE-DEV-046 — négociation pure de capacités et types de messages (roadmap PHASE 8), sans transport.
+- Livraison : `src/aladdino/protocol/negotiation.py` ; `tests/test_dev046_capability_negotiation.py` (15 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 548 passed (79.50 s).
+- Périmètre : offline uniquement ; aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK.
+
+---
+
 # État courant — 2026-12-30 — stabilisation CI post-DEV-044
 
 - main : `64f9752` (fusion PR #56, DEV-044).

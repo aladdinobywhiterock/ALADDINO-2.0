@@ -1035,3 +1035,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/phase1-ci-green-2026-12-30`, commit `5d356be`, PR #57.
 - **Risques ou points d'attention :** aucun code applicatif modifié ; les assertions reflètent le comportement actuel ; revue humaine requise avant fusion.
 - **Prochaine action recommandée :** vérifier CI verte complète sur PR #57 puis fusion.
+
+### 2026-12-30 — PHASE-DEV-046 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** négociation déterministe des capacités et types de messages ALADDINO LINK (roadmap PHASE 8) : intersection sûre, refus des versions majeures divergentes et des versions interdites, downgrade mineur explicite, refus des types de message interdits ou inconnus.
+- **Fichiers modifiés :** `src/aladdino/protocol/negotiation.py` (nouveau), `tests/test_dev046_capability_negotiation.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/00_BASELINE/ROADMAP_COVERAGE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev046_capability_negotiation.py -o addopts="" -q` (15 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (548 passed, 79.50 s).
+- **Résultat / preuves :** sélection déterministe et indépendante de l'ordre ; aucun I/O.
+- **Commit / PR :** branche `ai/PHASE-DEV-046-capability-negotiation` (empilée sur PR #57).
+- **Risques ou points d'attention :** les contrats HELLO/CAPABILITIES actuels imposent une version exacte ; la négociation inter-versions passe par `PeerDeclaration` sans modifier le contrat de transport.
+- **Prochaine action recommandée :** revue humaine et fusion après CI verte ; poursuivre PHASE 8 (politique de versions interdites configurable) ou durcir PHASE 7/11 (tests adverses offline).

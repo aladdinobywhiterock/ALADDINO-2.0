@@ -74,7 +74,7 @@
 | 5 Ingestion | offline only | DEV-021 |
 | 6 Moteurs quant | fait | DEV-023 |
 | 7 Board complet | partiel (Red/Fact/Risk modeles) | DEV-018->020 |
-| 8 Capacites/fallback | non fait | — |
+| 8 Capacites/fallback | partiel — negociation pure offline (DEV-046) ; aucun transport connecte | DEV-046 |
 | 9 Adaptateurs | partiel (routage role fait ; adaptateur DSH OpenAI-compat DEV-041) | DEV-034, 036, 041 |
 | 10 GO + allowlist | fait | DEV-024, 025, 033 |
 
