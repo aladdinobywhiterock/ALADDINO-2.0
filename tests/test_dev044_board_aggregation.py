@@ -116,3 +116,12 @@ def test_aggregated_probabilities_remain_normalized():
         "del-1", [_opinion("a1"), _opinion("a2"), _opinion("a3")]
     )
     assert sum(synthesis.distribution.values()) == pytest.approx(1.0)
+
+
+def test_revision_cycle_is_rejected():
+    first, second = _opinion("a1"), _opinion("a1")
+    first.opinion_id, second.opinion_id = "cycle-a", "cycle-b"
+    first.supersedes_opinion_id = second.opinion_id
+    second.supersedes_opinion_id = first.opinion_id
+    with pytest.raises(ValueError, match="cycle detected"):
+        select_active_opinions([first, second])
