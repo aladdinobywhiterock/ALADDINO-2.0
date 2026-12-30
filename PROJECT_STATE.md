@@ -1,3 +1,14 @@
+# État courant — 2026-12-30 — AUDIT-001 brief produit en revue
+
+- Branche : `ai/AUDIT-001-product-brief-draft`, créée depuis `main` @ `fa6b440998f69a22f8cf0c4c8297af097d3171b6`.
+- Livrable : `docs/PRODUCT_BRIEF.md`, brouillon consolidé à partir de la roadmap fondatrice et de l'architecture existante.
+- Statut : prêt pour revue propriétaire ; la roadmap source reste PROPOSITION / NON APPROUVÉE.
+- Décisions ouvertes : confirmation de la vision, des utilisateurs, des parcours, des priorités V1, des intégrations et des objectifs mesurables.
+- Aucun GO supplémentaire : pas de transport connecté, source externe, transaction, secret de production ou déploiement.
+- Prochaine action : revue propriétaire du brief ; clôture AUDIT-001 uniquement après confirmation explicite.
+
+---
+
 # État courant — 2026-12-30 — DEV-045 reproduction de délibération
 
 - Branche : `ai/PHASE-DEV-045-deliberation-reproduction`, issue de `main` @ `64f9752` (fusion PR #56).
