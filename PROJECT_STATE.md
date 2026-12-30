@@ -1,3 +1,13 @@
+# État courant — 2026-12-30 — DEV-049 anti-rejeu HELLO persistant
+
+- Branche : `ai/PHASE-DEV-049-hello-anti-replay`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`082a1fa`, DEV-046/047/048 fusionnés).
+- Tâche : PHASE-DEV-049 — anti-rejeu HELLO persistant (PHASE0-006 §12.8), strictement offline.
+- Livraison : `src/aladdino/protocol/hello_nonce.py` (`HelloNonceStore`, `nonce_hash`), `tests/test_dev049_hello_anti_replay.py` (10 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 586 passed (80.72 s) ; un test réseau préexistant a échoué une fois puis est repassé (relance complète verte).
+- Périmètre : aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK.
+
+---
+
 # État courant — 2026-12-30 — DEV-048 retry borné et DLQ locale LINK
 
 - Branche : `ai/PHASE-DEV-048-link-dlq`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`03db0fd`, DEV-046 et DEV-047 fusionnés).

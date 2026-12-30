@@ -51,7 +51,7 @@
 - [x] Canonical JSON + SHA-256 (DEV-022)
 - [x] Idempotence durable (DEV-022)
 - [x] Machine a etats (DEV-022)
-- [ ] HELLO / CAPABILITIES (contrats purs livrés : PHASE0-007 `handshake.py`, merge `e194c05` ; transport non connecté, aucun GO)
+- [x] HELLO / CAPABILITIES — contrats purs PHASE0-007 (`handshake.py`) + anti-rejeu persistant DEV-049 (`protocol/hello_nonce.py`) ; **transport toujours non connecté, aucun GO**
 - [x] Retry / backoff / DLQ — DEV-048 (`protocol/dlq.py` : décision de retry bornée, backoff exponentiel + jitter, DLQ SQLite locale sans payload ni secret, rejeu via opération typée autorisée) ; **hors transport connecté**
 - [ ] Serveur/client HTTPS inter-noeuds
 

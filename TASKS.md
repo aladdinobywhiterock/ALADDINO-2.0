@@ -902,3 +902,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `tests/test_dev048_link_dlq.py` (20 tests).
 - **Validation locale :** modules ciblés 20 passed ; suite complète 576 passed (81.06 s).
 - **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; valeurs reprises de PHASE0-006 §12.7 (5 tentatives, backoff 1 s → 30 s, jitter 0–25 %, DLQ 7 jours / 10 000 entrées).
+
+## PHASE-DEV-049 — Anti-rejeu HELLO persistant (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-049-hello-anti-replay`.
+- **Objectif :** section 12.8 de la spécification PHASE0-006 : unicité globale du nonce HELLO par paire `(node_id, instance_id)`, enregistrement atomique avant acceptation, TTL 120 s, purge et survie au redémarrage.
+- **Livraison :** `src/aladdino/protocol/hello_nonce.py` (`HelloNonceStore`, `nonce_hash`, `HelloReplayError`, `NONCE_TTL_SECONDS`) ; `tests/test_dev049_hello_anti_replay.py` (10 tests).
+- **Validation locale :** modules ciblés 10 passed ; suite complète 586 passed (80.72 s) après une relance (test `test_dev013_unpinned_http_cancel` instable isolément, repassé).
+- **Garde-fous :** aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK ; seul le SHA-256 du nonce est persisté, jamais le nonce en clair.
