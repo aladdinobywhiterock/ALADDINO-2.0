@@ -14,6 +14,9 @@ from aladdino.protocol.message_types import (
 
 PROTOCOL = "ALADDINO-LINK"
 PROTOCOL_VERSION = "1.0"
+MAX_ENVELOPE_BYTES = 1 * 1024 * 1024
+MAX_PAYLOAD_DEPTH = 32
+MAX_PAYLOAD_ITEMS = 50_000
 
 
 class EnvelopeError(ValueError):
@@ -48,6 +51,27 @@ def _parse_iso(ts: str) -> datetime:
         return datetime.fromisoformat(ts.replace("Z", "+00:00"))
     except ValueError as exc:
         raise EnvelopeError(f"timestamp invalide: {ts!r}") from exc
+
+
+def _measure_structure(value: Any, depth: int = 0) -> tuple[int, int]:
+    """Retourne (profondeur maximale, nombre total d'elements) du payload."""
+    if isinstance(value, dict):
+        child_depths = []
+        items = len(value)
+        for item in value.values():
+            child_depth, child_items = _measure_structure(item, depth + 1)
+            child_depths.append(child_depth)
+            items += child_items
+        return (max(child_depths, default=depth), items)
+    if isinstance(value, (list, tuple)):
+        child_depths = []
+        items = len(value)
+        for item in value:
+            child_depth, child_items = _measure_structure(item, depth + 1)
+            child_depths.append(child_depth)
+            items += child_items
+        return (max(child_depths, default=depth), items)
+    return depth, 0
 
 
 @dataclass(frozen=True)
@@ -110,6 +134,19 @@ class MessageEnvelope:
         if expected_size != self.payload_size_bytes:
             raise EnvelopeError(
                 f"payload_size_bytes mismatch: attendu {expected_size}, recu {self.payload_size_bytes}"
+            )
+        if expected_size > MAX_ENVELOPE_BYTES:
+            raise EnvelopeError(
+                f"payload trop volumineux: {expected_size} > {MAX_ENVELOPE_BYTES}"
+            )
+        depth, items = _measure_structure(self.payload)
+        if depth > MAX_PAYLOAD_DEPTH:
+            raise EnvelopeError(
+                f"payload trop profond: {depth} > {MAX_PAYLOAD_DEPTH}"
+            )
+        if items > MAX_PAYLOAD_ITEMS:
+            raise EnvelopeError(
+                f"payload trop d'elements: {items} > {MAX_PAYLOAD_ITEMS}"
             )
 
     def is_expired(self, now: datetime | None = None) -> bool:

@@ -1124,3 +1124,13 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche `ai/AUDIT-001-product-brief-draft` ; PR à créer.
 - **Risques ou points d'attention :** la roadmap source est toujours PROPOSITION / NON APPROUVÉE ; aucune fonctionnalité, intégration ou autorisation différée n'est réputée validée.
 - **Prochaine action recommandée :** revue propriétaire du brief et correction des décisions ouvertes.
+
+### 2026-12-30 — PHASE-DEV-053 — DONE
+- **Agent / modèle :** MAIN-LEAD.
+- **Résumé :** bornes contractuelles des enveloppes ALADDINO LINK : taille canonique max 1 MiB, profondeur max 32 niveaux, max 50 000 éléments ; refus explicites `EnvelopeError` (scénario adverse PHASE 11 « Payload trop volumineux/profond »).
+- **Fichiers modifiés :** `src/aladdino/protocol/envelope.py`, `tests/test_dev053_envelope_limits.py` (nouveau), `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** `python -m pytest tests/test_dev053_envelope_limits.py -o addopts="" -q` (7 passed) puis `python -m pytest tests/ --tb=short -o addopts=""` (622 passed, 1 skipped, 81.57 s).
+- **Résultat / preuves :** enveloppe normale acceptée ; payload profond, trop grand ou trop d'éléments refusé avant tout I/O ; hash et taille canoniques toujours contrôlés.
+- **Commit / PR :** branche `ai/PHASE-DEV-053-envelope-limits`.
+- **Risques ou points d'attention :** limites contractuelles uniquement ; aucune évaluation de charge réelle.
+- **Prochaine action recommandée :** CI et revue ; poursuivre PHASE 11 (chemins abusifs, injections) ou PHASE 9 (adaptateurs par rôle).

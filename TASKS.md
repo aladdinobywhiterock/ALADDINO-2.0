@@ -950,3 +950,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `tests/test_dev052_task_mapping.py` (12 tests).
 - **Validation locale :** modules ciblés 12 passed ; suite complète 615 passed, 1 skipped (81.82 s).
 - **Garde-fous :** aucun socket, TLS, secret, déploiement ni activation LINK ; un retour 1M/2M reste `SELF_REPORT` et ne peut jamais déclencher l'exécuteur ; gouvernance inchangée.
+
+## PHASE-DEV-053 — Bornes de taille et de profondeur des enveloppes LINK (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation et tests offline sur branche `ai/PHASE-DEV-053-envelope-limits`.
+- **Objectif :** scénario adverse PHASE 11 « Payload trop volumineux/profond » : borner l'enveloppe ALADDINO LINK en taille (1 MiB), profondeur (32 niveaux) et nombre d'éléments (50 000).
+- **Livraison :**
+  - `src/aladdino/protocol/envelope.py` : constantes `MAX_ENVELOPE_BYTES`, `MAX_PAYLOAD_DEPTH`, `MAX_PAYLOAD_ITEMS` ; `_measure_structure` ; rejets `EnvelopeError` documentés.
+  - `tests/test_dev053_envelope_limits.py` (7 tests).
+- **Validation locale :** modules ciblés 7 passed ; suite complète 622 passed, 1 skipped (81.57 s).
+- **Garde-fous :** contractuel uniquement, aucun socket, TLS, secret, déploiement ni activation LINK ; hash et taille canoniques toujours vérifiés.
