@@ -45,7 +45,7 @@ def test_revision_chain_uses_only_latest_opinion_for_quorum_and_synthesis():
     synthesis = aggregate_deliberation(
         "del-1", [first, peer_one, revised, peer_two]
     )
-    assert synthesis.source_opinion_ids == ("op-a1-v2", "op-a2", "op-a3")
+    assert synthesis.source_opinion_ids == ("op-a2", "op-a1-v2", "op-a3")
 
 
 def test_revision_requires_existing_parent_from_same_analyst():
