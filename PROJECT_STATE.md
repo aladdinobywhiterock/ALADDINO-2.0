@@ -1,3 +1,13 @@
+# État courant — 2026-12-30 — DEV-048 retry borné et DLQ locale LINK
+
+- Branche : `ai/PHASE-DEV-048-link-dlq`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`03db0fd`, DEV-046 et DEV-047 fusionnés).
+- Tâche : PHASE-DEV-048 — retry borné, backoff avec jitter et DLQ locale (roadmap §7), strictement offline.
+- Livraison : `src/aladdino/protocol/dlq.py` (`LinkErrorCode`, `decide_retry`, `compute_backoff_seconds`, `DeadLetterQueue`), `tests/test_dev048_link_dlq.py` (20 tests).
+- Validation locale : `python -m pytest tests/ --tb=short -o addopts=""` — 576 passed (81.06 s).
+- Périmètre : aucun socket, TLS, certificat réel, secret, déploiement ni activation LINK.
+
+---
+
 # État courant — 2026-12-30 — DEV-047 parsing JSON strict
 
 - Branche : `ai/PHASE-DEV-047-strict-json`, issue de `origin/ai/phase1-ci-green-2026-12-30` (`3ad733f`, DEV-046 fusionné).
