@@ -11,6 +11,51 @@ DEFAULT_MIN_ANALYSTS = 3
 DEFAULT_QUORUM = 3
 
 
+def select_active_opinions(opinions: Iterable[Opinion]) -> list[Opinion]:
+    """Return the latest opinion in each valid analyst revision chain."""
+    history = list(opinions)
+    by_id: dict[str, Opinion] = {}
+    for opinion in history:
+        if not opinion.opinion_id or opinion.opinion_id in by_id:
+            raise ValueError("opinion_id values must be non-empty and unique")
+        by_id[opinion.opinion_id] = opinion
+
+    successors: dict[str, str] = {}
+    for opinion in history:
+        parent_id = opinion.supersedes_opinion_id
+        if parent_id is None:
+            continue
+        parent = by_id.get(parent_id)
+        if parent is None:
+            raise ValueError(f"superseded opinion does not exist: {parent_id}")
+        if parent.analyst_id != opinion.analyst_id:
+            raise ValueError("an opinion can only supersede the same analyst's opinion")
+        if parent.deliberation_id != opinion.deliberation_id:
+            raise ValueError("a revision must remain in the same deliberation")
+        if parent_id in successors:
+            raise ValueError(f"revision chain branches from opinion: {parent_id}")
+        successors[parent_id] = opinion.opinion_id
+
+    for opinion in history:
+        seen: set[str] = set()
+        current = opinion.opinion_id
+        while current in successors:
+            if current in seen:
+                raise ValueError("opinion revision cycle detected")
+            seen.add(current)
+            current = successors[current]
+
+    active = [o for o in history if o.opinion_id not in successors]
+    active_by_analyst: set[str] = set()
+    for opinion in active:
+        if opinion.analyst_id in active_by_analyst:
+            raise ValueError(
+                f"multiple active opinion chains for analyst: {opinion.analyst_id}"
+            )
+        active_by_analyst.add(opinion.analyst_id)
+    return active
+
+
 def aggregate_deliberation(
     deliberation_id: str,
     opinions: Iterable[Opinion],
