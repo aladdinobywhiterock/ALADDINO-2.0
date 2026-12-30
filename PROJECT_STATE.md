@@ -1,11 +1,11 @@
-# État courant — 2026-12-30 — PHASE1-002 en cours
+# État courant — 2026-12-30 — réconciliation post-PR #53 / préparation PHASE1-003
 
-- `main` vérifiée : `a2a6c8e`.
-- **PHASE1-001 :** code et tests sur PR #53 ; CI run #184 SUCCESS sur `73502a2` (Verify task handoff files + Run pytest suite). PR ouverte, fusion humaine en attente.
-- **PHASE1-002 :** développement offline en cours sur `ai/phase1-002-adapter-observability`, branche empilée sur PHASE1-001.
-- **Changements :** `security_guard.py` étendu aux formats de secrets courants et à la redaction récursive des structures ; `AuditJournal.record` assainit les détails avant persistance ; tests dédiés ajoutés.
-- **Validation :** CI PHASE1-002 non encore lancée. Aucun PASS revendiqué.
-- **Garde-fous :** aucune action sur `main`, aucun merge, aucune activation LINK, aucun réseau/socket/secret réel/déploiement.
+- `main` vérifiée : `d4cedfca00c3b5f2bcae4e5136ae959a9a5e1068` (merge PR #53, base précédente `a2a6c8e`, HEAD PR `fdeb52d`).
+- **PHASE1-001 :** code/tests intégrés dans `main` par PR #53 ; clôture formelle en attente de confirmation CI finale sur le HEAD fusionné.
+- **PHASE1-002 :** code/tests intégrés à la même livraison via PR #54 empilée puis PR #53 ; `security_guard.py` et `AuditJournal.record` expurgent les valeurs sensibles avant persistance.
+- **Tests :** HUMAIN rapporte `511 passed in 79.69s` après correction de l'assertion historique dans `test_dev037_operations_audit.py` (FACT_REPORTED). Le dernier run GitHub observé avant cette correction finale échouait sur cette assertion ; le HEAD fusionné doit encore obtenir une CI verte pour preuve indépendante.
+- **PHASE1-003 :** préparation offline consignée dans `docs/PHASE1/PHASE1_003_OFFLINE_READINESS.md`. Spécification détaillée existante réutilisée ; revue MAIN-AUDIT et décision HUMAIN requises avant les prochaines tranches.
+- **Garde-fous :** aucune modification directe de `main`, aucun merge par MAIN-LEAD, aucun socket/transport connecté, aucun certificat ou secret réel, aucun déploiement. LINK reste OFF.
 
 ---
 
