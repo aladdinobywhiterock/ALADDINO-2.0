@@ -232,7 +232,7 @@ class MainLeadCoordinator:
         )
         return updated
 
-    def select_and_reserve_task(self, task_id: str) -> TaskRecord:
+    def select_and_reserve_task(self, task_id: str, *, excluded_roles: tuple[AgentRole, ...] = ()) -> TaskRecord:
         """Atomically select and reserve an agent for an unassigned task.
 
         Unlike ``assign_task``, this claims task TODO->IN_PROGRESS and agent
@@ -253,6 +253,7 @@ class MainLeadCoordinator:
             role=task.preferred_role,
             producer_agent_id=task.producer_agent_id,
             required_capabilities=task.required_capabilities,
+            excluded_roles=excluded_roles,
         )
         if chosen is None:
             raise NoEligibleAgentError(

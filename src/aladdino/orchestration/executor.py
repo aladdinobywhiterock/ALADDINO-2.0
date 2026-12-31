@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from aladdino.domain.models import (
     AgentRecord,
+    AgentRole,
     AgentStatus,
     ExecutionStatus,
     TaskExecution,
@@ -21,6 +22,7 @@ from aladdino.domain.models import (
     utc_now_iso,
 )
 from aladdino.storage.sqlite_store import SqliteStore
+from aladdino.governance.kill_switch import KillSwitch
 from .coordinator import MainLeadCoordinator, NoEligibleAgentError
 from .message_bus import MessageBus
 
@@ -72,6 +74,7 @@ class OrchestratorEngine:
         coordinator: MainLeadCoordinator | None = None,
         bus: MessageBus | None = None,
         isolation: str = "thread",
+        kill_switch: KillSwitch | None = None,
     ) -> None:
         if isolation not in ("thread", "process"):
             raise ValueError(f"isolation invalide: {isolation!r} (attendu: 'thread' ou 'process')")
@@ -80,6 +83,22 @@ class OrchestratorEngine:
         self.coordinator = coordinator or MainLeadCoordinator(store, bus=self.bus)
         self._handlers: dict[str, OperationHandler] = {}
         self.isolation = isolation
+        self.kill_switch = kill_switch or KillSwitch(store.db_path)
+
+    def close(self) -> None:
+        self.kill_switch.close()
+
+    def _assert_not_stopped(self, task_id: str, role: AgentRole | None = None) -> None:
+        blocked, reason = self.kill_switch.is_blocked(
+            task_id=task_id, role=role.value if role is not None else None
+        )
+        if blocked:
+            self.store.record_audit(
+                "TASK_BLOCKED_BY_KILL_SWITCH", "ORCHESTRATOR",
+                {"reason": reason, "role": role.value if role is not None else None},
+                target_id=task_id,
+            )
+            raise PermissionError(f"Kill switch actif pour {task_id}: {reason}")
 
     def register_operation(self, operation_id: str, handler: OperationHandler) -> None:
         """Register an explicitly allowed typed operation handler."""
@@ -118,6 +137,14 @@ class OrchestratorEngine:
         if task.status == TaskStatus.IN_PROGRESS:
             raise RuntimeError(f"Tâche {task_id} déjà en cours d'exécution (IN_PROGRESS)")
 
+        self._assert_not_stopped(task_id)
+        blocked_roles = tuple(
+            role for role in AgentRole
+            if self.kill_switch.is_blocked(role=role.value)[0]
+        )
+        if task.preferred_role in blocked_roles:
+            self._assert_not_stopped(task_id, task.preferred_role)
+
         if task.operation_id not in self._handlers:
             raise DisallowedOperationError(
                 f"Opération non autorisée (hors allowlist): {task.operation_id}"
@@ -129,7 +156,7 @@ class OrchestratorEngine:
         if task.assigned_agent_id is None:
             # Atomic select + reserve (task TODO->IN_PROGRESS, agent AVAILABLE->BUSY).
             try:
-                self.coordinator.select_and_reserve_task(task_id)
+                self.coordinator.select_and_reserve_task(task_id, excluded_roles=blocked_roles)
             except NoEligibleAgentError as exc:
                 self._enqueue_role_retry(task, exc)
                 raise
@@ -141,6 +168,7 @@ class OrchestratorEngine:
             agent = self.store.get_agent(task.assigned_agent_id)
             if agent is None:
                 raise KeyError(f"Agent assigné introuvable: {task.assigned_agent_id}")
+            self._assert_not_stopped(task_id, agent.role)
             if agent.status != AgentStatus.AVAILABLE:
                 error = NoEligibleAgentError(
                     f"Agent assigné {agent.agent_id} indisponible ({agent.status.value})"

@@ -1179,3 +1179,11 @@ Avant de céder la main, l'agent doit :
 - Fichiers : src/aladdino/protocol/schema_validator.py, tests/test_dev055_schema_validator.py, TASKS.md, PROJECT_STATE.md.
 - Tests ciblés ajoutés ; CI requise, aucune exécution locale revendiquée.
 - Aucun réseau, secret, déploiement ou activation LINK.
+
+
+### 2026-12-31 — PHASE-DEV-059 — Kill switch effectif sur l'exécution
+- Objectif : rendre DEV-056 opérant au point d'entrée d'exécution, plutôt que de laisser le composant isolé.
+- Implémentation : OrchestratorEngine partage le stockage SQLite avec KillSwitch ; vérification GLOBAL/TASK avant réservation, filtrage ROLE dans le routage, blocage des tâches à rôle préféré/agent affecté ; audit TASK_BLOCKED_BY_KILL_SWITCH.
+- Tests : tests/test_dev059_executor_kill_switch.py (5 scénarios).
+- Garde-fous : aucune action réseau, aucun secret, aucun transport LINK ni déploiement.
+- Validation : CI requise avant fusion.

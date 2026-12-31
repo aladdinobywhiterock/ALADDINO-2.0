@@ -972,14 +972,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Garde-fous :** aucune I/O réseau, aucun secret ; un blocage de portée ROLE/TASK ne masque pas les autres cibles ; GLOBAL prime sur tout.
 
 
-## PHASE-DEV-057 — Espace Board : sélection des délibérations (IN_PROGRESS)
+## PHASE-DEV-057 — Espace Board : sélection des délibérations (DONE)
 
 - **Objectif :** rendre le Board local utilisable sans saisir manuellement un identifiant de délibération.
 - **Livraison :** liste actualisable des délibérations enregistrées via `GET /api/deliberations`, affichage du sujet/ID/état/date, sélection qui renseigne le dossier et ouvre sa vue détaillée.
 - **Sécurité UI :** valeurs serveur insérées via `textContent`, jamais interprétées comme HTML ; aucune nouvelle permission ni action sensible.
 - **Tests ajoutés :** `tests/test_dev057_board_deliberation_picker.py`.
-- **Critère de clôture :** CI verte sur la PR et vérification de la navigation Board.
-- **Branche :** `ai/PHASE-DEV-057-board-workspace`.
+- **Clôture :** PR #71 fusionnée ; suite CI complète verte ensuite sur le HEAD canonique.
 
 
 ## PHASE-DEV-054 — Baux d’écriture et quotas de staging (DONE, 2026-12-30)
@@ -1006,3 +1005,12 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Refus des mots-clés inconnus, enums vides et nombres non finis dans les contraintes et les données.
 - Tests de non-régression ajoutés ; validation CI attendue sur la PR.
 - Bibliothèque standard uniquement ; aucun réseau, secret, transport LINK ou déploiement.
+
+
+## PHASE-DEV-059 — Kill switch effectif sur l'exécution (IN_PROGRESS)
+
+- Le moteur consulte le kill switch persistant avant toute réservation de tâche/agent.
+- STOP GLOBAL et TASK refusent l'exécution ; STOP ROLE exclut le rôle de la sélection automatique et bloque une tâche explicitement affectée à ce rôle.
+- Les refus sont tracés sous TASK_BLOCKED_BY_KILL_SWITCH.
+- Tests couvrant STOP GLOBAL, TASK, ROLE, routage alternatif et agent déjà affecté.
+- Stockage SQLite partagé avec l'orchestrateur ; aucun transport réseau ni déploiement.
