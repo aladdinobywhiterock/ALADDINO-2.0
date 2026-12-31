@@ -1016,10 +1016,18 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Stockage SQLite partagé avec l'orchestrateur ; aucun transport réseau ni déploiement.
 
 
-### [ ] PHASE-DEV-060 — API locale du kill switch
-- **Statut :** IN_PROGRESS — implémentation livrée sur branche dédiée, CI en attente.
+### [x] PHASE-DEV-060 — API locale du kill switch
+- **Statut :** DONE — PR #74 fusionnée le 2026-12-31 ; CI complète : 691 passed.
 - **Objectif :** rendre le STOP GLOBAL/ROLE/TASK administrable depuis l'API locale, sans accès direct SQLite.
 - **Routes :** GET /api/kill-switch ; POST /api/kill-switch/engage ; POST /api/kill-switch/release.
 - **Garde-fous :** confirmation obligatoire confirm=true, acteur HUMAIN imposé, raison bornée, scopes fermés ; les rôles de nœud ne reçoivent pas MANAGE_KILL_SWITCH.
 - **Tests :** tests/test_dev060_kill_switch_api.py couvre confirmation, validation, journal et persistance.
 - **Périmètre :** local uniquement ; aucun transport LINK, secret ou déploiement.
+
+### [ ] PHASE-DEV-061 — Console UI du kill switch
+- **Statut :** IN_PROGRESS — implémentation livrée sur branche dédiée ; CI requise.
+- **Objectif :** rendre le kill switch utilisable depuis la console locale sans accès direct SQLite.
+- **Livraison :** écran dédié affichant les arrêts actifs et le journal ; formulaire d’activation/libération GLOBAL/ROLE/TASK ; confirmation explicite, motif obligatoire et transmission du token de nœud existant.
+- **Sécurité :** l’UI ne constitue pas une frontière d’autorisation ; les permissions HUMAIN et les validations restent imposées par l’API. Rendu des valeurs serveur via `textContent`.
+- **Tests :** `tests/test_dev061_kill_switch_console.py` vérifie les contrôles, routes, confirmation, validation de portée et rendu sans HTML interprété.
+- **Périmètre :** interface locale uniquement ; aucun transport LINK, secret, accès réseau ou déploiement.

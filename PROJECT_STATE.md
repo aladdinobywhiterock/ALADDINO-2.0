@@ -891,3 +891,12 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Tests ajoutés : tests/test_dev060_kill_switch_api.py (3 scénarios).
 - Validation : CI GitHub attendue ; aucune exécution locale revendiquée.
 - Aucun réseau, transport LINK, secret ou déploiement.
+
+## État courant — 2026-12-31 — DEV-061 console UI du kill switch
+- Branche : `ai/PHASE-DEV-061-kill-switch-console`, créée depuis main @ `8f3286a0106adb57bcf48bec4236506e87744874`.
+- Livraison : écran Console Kill switch pour consulter les arrêts actifs et le journal, activer/libérer GLOBAL/ROLE/TASK, confirmer l’action et saisir un motif.
+- Authentification : réutilise le champ X-Node-Token existant ; l’autorisation HUMAIN reste vérifiée exclusivement côté API.
+- Sécurité UI : valeurs distantes insérées via `textContent`, validation cible/motif et confirmation avant POST.
+- Tests ajoutés : `tests/test_dev061_kill_switch_console.py` (3 tests statiques).
+- Validation : CI GitHub requise ; aucune exécution locale revendiquée.
+- Aucun merge, transport LINK, secret ou déploiement.
