@@ -881,3 +881,13 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - GLOBAL/TASK bloquent avant réservation ; ROLE bloque la cible préférée/affectée et retire les rôles arrêtés du routage automatique.
 - Chaque refus est audité ; les états sont conservés dans la base SQLite de l'orchestrateur.
 - Validation CI attendue sur la PR ; aucune exécution locale revendiquée.
+
+
+---
+
+# État courant — 2026-12-31 — DEV-060 API locale du kill switch
+- Branche : ai/PHASE-DEV-060-kill-switch-api, issue de main @ bd73b6c17ecc5d2561d6ee2b34d063e248c0703d.
+- Livraison : endpoints API de lecture, engagement et libération du STOP GLOBAL/ROLE/TASK ; contrôle MANAGE_KILL_SWITCH réservé à HUMAIN ; confirmation explicite et audit.
+- Tests ajoutés : tests/test_dev060_kill_switch_api.py (3 scénarios).
+- Validation : CI GitHub attendue ; aucune exécution locale revendiquée.
+- Aucun réseau, transport LINK, secret ou déploiement.

@@ -1187,3 +1187,13 @@ Avant de céder la main, l'agent doit :
 - Tests : tests/test_dev059_executor_kill_switch.py (5 scénarios).
 - Garde-fous : aucune action réseau, aucun secret, aucun transport LINK ni déploiement.
 - Validation : CI requise avant fusion.
+
+
+### 2026-12-31 — PHASE-DEV-060 — API locale du kill switch — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (GPT-6).
+- **Résumé :** exposition de l'état et du journal du kill switch, ainsi que des transitions engage/release, via l'API HTTP locale.
+- **Fichiers modifiés :** src/aladdino/api/server.py, src/aladdino/governance/access_matrix.py, tests/test_dev060_kill_switch_api.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
+- **Validation exécutée :** non exécutée localement ; CI requise.
+- **Garde-fous :** Action MANAGE_KILL_SWITCH sans attribution aux rôles de nœuds ; actor HUMAIN et confirm=true obligatoires ; motif borné ; audit SQLite.
+- **Commit / PR :** branche ai/PHASE-DEV-060-kill-switch-api ; commit à créer.
+- **Prochaine action :** CI complète, revue de diff et correction des éventuels échecs.

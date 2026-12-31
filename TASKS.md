@@ -1014,3 +1014,12 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - Les refus sont tracés sous TASK_BLOCKED_BY_KILL_SWITCH.
 - Tests couvrant STOP GLOBAL, TASK, ROLE, routage alternatif et agent déjà affecté.
 - Stockage SQLite partagé avec l'orchestrateur ; aucun transport réseau ni déploiement.
+
+
+### [ ] PHASE-DEV-060 — API locale du kill switch
+- **Statut :** IN_PROGRESS — implémentation livrée sur branche dédiée, CI en attente.
+- **Objectif :** rendre le STOP GLOBAL/ROLE/TASK administrable depuis l'API locale, sans accès direct SQLite.
+- **Routes :** GET /api/kill-switch ; POST /api/kill-switch/engage ; POST /api/kill-switch/release.
+- **Garde-fous :** confirmation obligatoire confirm=true, acteur HUMAIN imposé, raison bornée, scopes fermés ; les rôles de nœud ne reçoivent pas MANAGE_KILL_SWITCH.
+- **Tests :** tests/test_dev060_kill_switch_api.py couvre confirmation, validation, journal et persistance.
+- **Périmètre :** local uniquement ; aucun transport LINK, secret ou déploiement.
