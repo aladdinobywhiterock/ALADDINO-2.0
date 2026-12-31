@@ -18,6 +18,7 @@ compilation (``SchemaDefinitionError``) ; toute donnée invalide produit un
 from __future__ import annotations
 
 import copy
+import math
 import re
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
@@ -133,14 +134,14 @@ def compile_schema(schema: Mapping[str, Any]) -> dict[str, Any]:
                 raise SchemaDefinitionError(f"{keyword} doit être numérique")
             if isinstance(value, float) and keyword != "multipleOf":
                 raise SchemaDefinitionError(f"{keyword} doit être entier")
-            if isinstance(value, bool) or value < 0:
+            if isinstance(value, bool) or (isinstance(value, float) and not math.isfinite(value)) or value < 0:
                 raise SchemaDefinitionError(f"{keyword} invalide")
     if "multipleOf" in schema and schema["multipleOf"] <= 0:
         raise SchemaDefinitionError("multipleOf doit être > 0")
     for keyword in ("minimum", "maximum"):
         if keyword in schema:
             value = schema[keyword]
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or (isinstance(value, float) and not math.isfinite(value)):
                 raise SchemaDefinitionError(f"{keyword} doit être numérique")
     if "pattern" in schema:
         pattern = schema["pattern"]
@@ -150,8 +151,8 @@ def compile_schema(schema: Mapping[str, Any]) -> dict[str, Any]:
             re.compile(pattern)
         except re.error as exc:
             raise SchemaDefinitionError(f"pattern invalide: {pattern!r}") from exc
-    if "enum" in schema and not isinstance(schema["enum"], list):
-        raise SchemaDefinitionError("enum doit être une liste")
+    if "enum" in schema and (not isinstance(schema["enum"], list) or not schema["enum"]):
+        raise SchemaDefinitionError("enum doit être une liste non vide")
     for keyword in ("anyOf", "oneOf", "allOf"):
         if keyword in schema:
             branches = schema[keyword]
@@ -164,7 +165,7 @@ def compile_schema(schema: Mapping[str, Any]) -> dict[str, Any]:
 
 def validate(data: Any, schema: Mapping[str, Any], *, path: str = "") -> None:
     """Valide ``data`` contre ``schema`` et lève au premier défaut."""
-    schema = compile_schema(schema) if not isinstance(schema, dict) else schema
+    schema = compile_schema(schema)
 
     if "const" in schema and data != schema["const"]:
         raise SchemaValidationError(path, f"valeur attendue {schema['const']!r}")
@@ -236,6 +237,8 @@ def validate(data: Any, schema: Mapping[str, Any], *, path: str = "") -> None:
         if "pattern" in schema and re.search(schema["pattern"], data) is None:
             raise SchemaValidationError(path, "motif non respecte")
     elif isinstance(data, (int, float)) and not isinstance(data, bool):
+        if isinstance(data, float) and not math.isfinite(data):
+            raise SchemaValidationError(path, "nombre non fini interdit")
         if "minimum" in schema and data < schema["minimum"]:
             raise SchemaValidationError(path, f"valeur < minimum {schema['minimum']}")
         if "maximum" in schema and data > schema["maximum"]:

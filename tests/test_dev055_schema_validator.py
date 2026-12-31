@@ -204,3 +204,23 @@ def test_schema_is_deterministic_and_not_mutated():
     compiled = compile_schema(original)
     compiled["properties"]["a"]["type"] = "integer"
     assert original["properties"]["a"]["type"] == "string"
+
+def test_validate_compiles_plain_dict_schema_and_rejects_unknown_keywords():
+    with pytest.raises(SchemaDefinitionError, match="non support"):
+        validate("value", {"type": "string", "format": "email"})
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_schema_rejects_non_finite_numeric_constraints(value):
+    with pytest.raises(SchemaDefinitionError):
+        compile_schema({"type": "number", "minimum": value})
+    with pytest.raises(SchemaDefinitionError):
+        compile_schema({"type": "number", "multipleOf": value})
+
+def test_schema_rejects_empty_enum():
+    with pytest.raises(SchemaDefinitionError, match="enum"):
+        validate("anything", {"enum": []})
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_validation_rejects_non_finite_numbers(value):
+    with pytest.raises(SchemaValidationError, match="non fini"):
+        validate(value, {"type": "number"})
