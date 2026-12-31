@@ -10,13 +10,14 @@ from pathlib import Path
 import pytest
 
 from aladdino.api.server import AladdinoControlApp, create_http_server
+from aladdino.governance.node_registry import NodeRegistryStore
 
 
-def _req(base_url: str, method: str, path: str, body: dict | None = None):
+def _req(base_url: str, method: str, path: str, body: dict | None = None, headers: dict | None = None):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     request = urllib.request.Request(
         f"{base_url}{path}", data=data,
-        headers={"Content-Type": "application/json"}, method=method,
+        headers={"Content-Type": "application/json", **(headers or {})}, method=method,
     )
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
@@ -103,3 +104,23 @@ def test_kill_switch_api_role_and_task_scopes_are_persisted(live_server):
     assert {(item.scope.value, item.target) for item in active} == {
         ("ROLE", "1M"), ("TASK", "TASK-060")
     }
+
+
+def test_registered_non_human_node_cannot_manage_kill_switch(live_server, tmp_path):
+    base_url, app = live_server
+    nodes = NodeRegistryStore(app.db_path.parent / "nodes.db")
+    try:
+        _record, token = nodes.register(node_id="worker-node", roles=("ORCHESTRATOR",))
+    finally:
+        nodes.close()
+
+    body = {"scope": "GLOBAL", "reason": "attempt", "actor": "HUMAIN", "confirm": True}
+    code, raw = _req(base_url, "POST", "/api/kill-switch/engage", body)
+    assert code == 401
+
+    code, raw = _req(
+        base_url, "POST", "/api/kill-switch/engage", body,
+        headers={"X-Node-Token": token},
+    )
+    assert code == 403
+    assert app.engine.kill_switch.is_blocked()[0] is False
