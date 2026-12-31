@@ -1090,3 +1090,67 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
   else bind();
 })();
+
+/* DEV-061 — Console humaine du kill switch. Les transitions restent autorisées côté API uniquement. */
+(function () {
+  "use strict";
+  function byId(id) { return document.getElementById(id); }
+  function textCell(value) { return value === null || value === undefined || value === "" ? "—" : String(value); }
+  function tokenHeaders() { var token = (byId("node-token") || {}).value || ""; return token ? { "X-Node-Token": token } : {}; }
+  async function request(path, options) {
+    var response = await fetch(path, Object.assign({ headers: Object.assign({ "Content-Type": "application/json", "Accept": "application/json" }, tokenHeaders()) }, options || {}));
+    var payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    return payload;
+  }
+  function cell(row, value) { var td = document.createElement("td"); td.textContent = textCell(value); row.appendChild(td); }
+  function renderTable(container, columns, items, empty) {
+    container.replaceChildren();
+    if (!items.length) { var note = document.createElement("p"); note.className = "notice"; note.textContent = empty; container.appendChild(note); return; }
+    var table = document.createElement("table"); var head = document.createElement("thead"); var headerRow = document.createElement("tr");
+    columns.forEach(function (column) { var th = document.createElement("th"); th.textContent = column.label; headerRow.appendChild(th); });
+    head.appendChild(headerRow); table.appendChild(head); var body = document.createElement("tbody");
+    items.forEach(function (item) { var row = document.createElement("tr"); columns.forEach(function (column) { cell(row, item[column.key]); }); body.appendChild(row); });
+    table.appendChild(body); container.appendChild(table);
+  }
+  async function refresh() {
+    var status = byId("kill-switch-status"); status.textContent = "Lecture de l’état du kill switch…";
+    try {
+      var snapshot = await request("/api/kill-switch");
+      var active = Array.isArray(snapshot.active_stops) ? snapshot.active_stops : [];
+      var journal = Array.isArray(snapshot.journal) ? snapshot.journal : [];
+      renderTable(byId("kill-switch-active"), [
+        { key: "scope", label: "Portée" }, { key: "target", label: "Cible" }, { key: "reason", label: "Motif" }, { key: "actor", label: "Acteur" }, { key: "updated_at", label: "Mis à jour le" }
+      ], active, "Aucun arrêt actif. L’orchestration n’est pas bloquée par le kill switch.");
+      renderTable(byId("kill-switch-journal"), [
+        { key: "action", label: "Action" }, { key: "scope", label: "Portée" }, { key: "target", label: "Cible" }, { key: "reason", label: "Motif" }, { key: "actor", label: "Acteur" }, { key: "at", label: "Date" }
+      ], journal, "Aucune transition enregistrée.");
+      status.textContent = active.length + " arrêt(s) actif(s) · " + journal.length + " transition(s) dans le journal.";
+    } catch (error) { status.textContent = "Lecture refusée ou indisponible : " + error.message; }
+  }
+  function syncScope() { var scope = byId("kill-switch-scope").value; var target = byId("kill-switch-target"); target.disabled = scope === "GLOBAL"; target.required = scope !== "GLOBAL"; if (scope === "GLOBAL") target.value = ""; }
+  function syncAction() { byId("kill-switch-submit").textContent = byId("kill-switch-action").value === "engage" ? "Activer l’arrêt" : "Lever l’arrêt"; }
+  function bind() {
+    if (!byId("kill-switch-form")) return;
+    byId("kill-switch-refresh").addEventListener("click", refresh);
+    var tab = document.querySelector('[data-screen="kill-switch"]'); if (tab) tab.addEventListener("click", refresh);
+    byId("kill-switch-scope").addEventListener("change", syncScope);
+    byId("kill-switch-action").addEventListener("change", syncAction);
+    byId("kill-switch-form").addEventListener("submit", async function (event) {
+      event.preventDefault(); var action = byId("kill-switch-action").value; var scope = byId("kill-switch-scope").value;
+      var target = byId("kill-switch-target").value.trim(); var reason = byId("kill-switch-reason").value.trim();
+      if (!byId("kill-switch-confirm").checked) { byId("kill-switch-status").textContent = "Cochez la confirmation humaine avant de continuer."; return; }
+      if (!reason || reason.length > 500 || (scope !== "GLOBAL" && !target)) { byId("kill-switch-status").textContent = "Motif et cible de portée obligatoires (cible non requise pour GLOBAL)."; return; }
+      var description = (action === "engage" ? "ACTIVER" : "LEVER") + " le STOP " + scope + (target ? " sur " + target : "") + " ?\n\nMotif : " + reason;
+      if (!window.confirm(description)) return;
+      var button = byId("kill-switch-submit"); button.disabled = true;
+      try {
+        await request("/api/kill-switch/" + action, { method: "POST", body: JSON.stringify({ scope: scope, target: target || null, reason: reason, actor: "HUMAIN", confirm: true }) });
+        byId("kill-switch-confirm").checked = false; byId("kill-switch-reason").value = ""; await refresh();
+      } catch (error) { byId("kill-switch-status").textContent = "Transition refusée : " + error.message; }
+      finally { button.disabled = false; }
+    });
+    syncScope(); syncAction();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
+})();
