@@ -1197,3 +1197,11 @@ Avant de céder la main, l'agent doit :
 - **Garde-fous :** Action MANAGE_KILL_SWITCH sans attribution aux rôles de nœuds ; actor HUMAIN et confirm=true obligatoires ; motif borné ; audit SQLite.
 - **Commit / PR :** branche ai/PHASE-DEV-060-kill-switch-api ; commit à créer.
 - **Prochaine action :** CI complète, revue de diff et correction des éventuels échecs.
+
+### 2026-12-31 — PHASE-DEV-061 — Console UI du kill switch — IN_PROGRESS
+- **Agent / modèle :** MAIN-LEAD (GPT-6).
+- **Résumé :** écran de supervision du kill switch avec liste des arrêts actifs, journal des transitions et formulaire de transition GLOBAL/ROLE/TASK.
+- **Sécurité :** confirmation explicite côté UI, motif borné, cible obligatoire pour ROLE/TASK, réutilisation de X-Node-Token ; l’API demeure l’autorité RBAC et impose HUMAIN. Les données serveur sont rendues par textContent.
+- **Fichiers modifiés :** src/aladdino/ui/static/index.html, src/aladdino/ui/static/app.js, src/aladdino/ui/static/styles.css, tests/test_dev061_kill_switch_console.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
+- **Validation :** CI requise sur le HEAD de la PR ; tests locaux non revendiqués.
+- **Commit / PR :** branche ai/PHASE-DEV-061-kill-switch-console ; commit à créer.

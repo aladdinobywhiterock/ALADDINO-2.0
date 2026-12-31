@@ -156,3 +156,15 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .board-deliberation-item strong{font-size:13px;overflow-wrap:anywhere}
 .board-deliberation-item span{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:640px){.board-deliberations-heading{flex-direction:column}.board-deliberations-heading button{width:100%}}
+
+/* DEV-061 — interface du kill switch */
+.kill-switch-warning{border-left:3px solid var(--amber);margin-bottom:14px}
+.kill-switch-warning strong{color:var(--amber)}
+#screen-kill-switch .card{margin-bottom:14px}
+#screen-kill-switch .card h3{margin:0 0 10px;font-size:15px}
+#kill-switch-status{margin:12px 0}
+#kill-switch-submit{min-width:170px}
+#kill-switch-submit.danger{background:var(--red, #c2414b);color:#fff;border-color:transparent}
+#kill-switch-submit:disabled{opacity:.55;cursor:wait}
+#kill-switch-active,#kill-switch-journal{overflow-x:auto}
+#kill-switch-confirm{width:auto;height:auto;margin-right:8px}
