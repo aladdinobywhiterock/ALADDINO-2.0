@@ -1172,3 +1172,10 @@ Avant de céder la main, l'agent doit :
 - **Fichiers modifiés :** `src/aladdino/protocol/schema_validator.py`, `tests/test_dev055_schema_validator.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
 - **Validation :** 17 tests ciblés et 639 passed / 1 skipped rapportés sur la branche initiale ; exécution CI sur la branche réconciliée en cours.
 - **Garde-fous :** aucun réseau, secret, déploiement ou activation LINK ; sous-ensemble de schéma explicitement limité.
+
+
+### 2026-12-31 — PHASE-DEV-058 — Durcissement du validateur
+- Fermeture du contournement où validate sautait compile_schema pour les dictionnaires ; refus explicite des enums vides et nombres non finis.
+- Fichiers : src/aladdino/protocol/schema_validator.py, tests/test_dev055_schema_validator.py, TASKS.md, PROJECT_STATE.md.
+- Tests ciblés ajoutés ; CI requise, aucune exécution locale revendiquée.
+- Aucun réseau, secret, déploiement ou activation LINK.

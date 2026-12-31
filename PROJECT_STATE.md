@@ -865,3 +865,11 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Validateur offline sans dépendance externe : compilation stricte du sous-ensemble de schéma, validation des types/contraintes/combinaisons et collecte d'erreurs avec chemins précis.
 - Tests dédiés : 17 ; suite complète rapportée sur la branche initiale : 639 passed, 1 skipped. La CI de la branche réconciliée fait foi avant fusion.
 - Aucun réseau, secret, déploiement ou activation LINK.
+
+
+## PHASE-DEV-058 — Durcissement du validateur (2026-12-31)
+
+- Compilation systématique des schémas à la frontière publique de validation.
+- Refus des mots-clés inconnus, enums vides et valeurs numériques non finies.
+- Tests de non-régression ajoutés ; validation CI attendue sur la PR.
+- Aucun transport, réseau, secret ou déploiement.

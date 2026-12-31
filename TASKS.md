@@ -998,3 +998,11 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Livraison :** `src/aladdino/protocol/schema_validator.py` : compilation du sous-ensemble pris en charge, refus des mots-clés inconnus/définitions mal formées, validation des types JSON, required/properties/additionalProperties, enum/const, items, bornes, pattern, multipleOf et anyOf/oneOf/allOf ; collecte des erreurs avec chemins.
 - **Tests :** `tests/test_dev055_schema_validator.py` (17 tests). Suite complète rapportée sur la branche initiale : 639 passed, 1 skipped ; CI de la branche réconciliée à confirmer.
 - **Garde-fous :** bibliothèque standard uniquement ; aucun réseau, secret, déploiement ni activation LINK.
+
+
+## PHASE-DEV-058 — Durcissement des frontières du validateur (IN_PROGRESS)
+
+- Compilation systématique de toute définition transmise à l'API publique validate, y compris les dictionnaires ordinaires.
+- Refus des mots-clés inconnus, enums vides et nombres non finis dans les contraintes et les données.
+- Tests de non-régression ajoutés ; validation CI attendue sur la PR.
+- Bibliothèque standard uniquement ; aucun réseau, secret, transport LINK ou déploiement.
