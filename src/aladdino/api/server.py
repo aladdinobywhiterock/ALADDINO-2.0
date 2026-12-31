@@ -50,6 +50,7 @@ from aladdino.orchestration.sandbox import Sandbox
 from aladdino.protocol.canonical import parse_strict_json
 from aladdino.storage.board_store import BoardStore
 from aladdino.governance.access_matrix import Action, Zone
+from aladdino.governance.kill_switch import KillSwitchError, StopScope
 from aladdino.governance.allowlist import validate_args
 from aladdino.governance.identity import verify_request
 from aladdino.governance.node_registry import NodeRegistryError, NodeRegistryStore
@@ -172,6 +173,7 @@ class AladdinoControlApp:
         return enriched
 
     def close(self) -> None:
+        self.engine.close()
         self.store.close()
 
     def dashboard_snapshot(self) -> dict[str, Any]:
@@ -1283,6 +1285,46 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             })
             return False, None, decision.reason
         return True, decision.role, "OK"
+    def _handle_get_kill_switch(self) -> None:
+        ok, _role, _mode = self._require_node_auth(Action.READ_AUDIT, Zone.AUDIT_LOG)
+        if not ok:
+            return
+        switch = self.app.engine.kill_switch
+        self._send_json(200, {
+            "active_stops": [state.to_dict() for state in switch.active_stops()],
+            "journal": switch.journal(limit=100),
+        })
+
+    def _handle_kill_switch_transition(self, action: str) -> None:
+        ok, _role, _mode = self._require_node_auth(Action.MANAGE_KILL_SWITCH, Zone.CANONICAL)
+        if not ok:
+            return
+        try:
+            body = self._read_json_body_strict()
+            if body.get("confirm") is not True:
+                raise ValueError("Confirmation humaine explicite requise (confirm=true)")
+            if body.get("actor") != "HUMAIN":
+                raise ValueError("actor doit être HUMAIN")
+            scope = StopScope(body["scope"])
+            target = body.get("target")
+            reason = body["reason"]
+            if not isinstance(reason, str) or not reason.strip() or len(reason) > 500:
+                raise ValueError("reason doit contenir 1 à 500 caractères")
+            if target is not None and (not isinstance(target, str) or len(target) > 128):
+                raise ValueError("target invalide")
+            transition = self.app.engine.kill_switch.engage if action == "engage" else self.app.engine.kill_switch.release
+            state = transition(scope, target=target, actor="HUMAIN", reason=reason)
+        except (KeyError, ValueError, KillSwitchError) as exc:
+            self._send_json(400, {"error": str(exc), "code": "KILL_SWITCH_INVALID"})
+            return
+        self.app.store.record_audit(
+            "KILL_SWITCH_" + action.upper(),
+            "HUMAIN",
+            {"scope": scope.value, "target": target, "reason": reason},
+            target_id=target or scope.value,
+        )
+        self._send_json(200, {"state": state.to_dict()})
+
     def _handle_list_role_retries(self) -> None:
         try:
             items = self.app.store.list_role_retries(limit=100)
@@ -1438,6 +1480,9 @@ class ControlApiHandler(BaseHTTPRequestHandler):
         elif path.startswith("/api/deliberations/") and self.command == "GET":
             self._handle_get_deliberation(path)
             return
+        elif path == "/api/kill-switch" and self.command == "GET":
+            self._handle_get_kill_switch()
+            return
         elif path == "/api/role-retries" and self.command == "GET":
             self._handle_list_role_retries()
             return
@@ -1486,6 +1531,12 @@ class ControlApiHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/go":
             self._handle_create_go()
+            return
+        if path == "/api/kill-switch/engage":
+            self._handle_kill_switch_transition("engage")
+            return
+        if path == "/api/kill-switch/release":
+            self._handle_kill_switch_transition("release")
             return
         if path == "/api/role-retries/process":
             self._handle_process_role_retries()
