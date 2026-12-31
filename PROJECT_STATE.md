@@ -858,3 +858,10 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Implémentation offline : baux SQLite par livrable, jetons de fencing monotones, reprise après expiration et quotas configurables (octets, fichiers, profondeur, TTL).
 - Tests dédiés : 17 ; suite complète rapportée sur la branche initiale : 639 passed, 1 skipped. La CI de la branche réconciliée fait foi avant fusion.
 - Aucun transport connecté, secret, déploiement ou activation LINK.
+
+
+## DEV-055 — Validateur de schéma déterministe (2026-12-30)
+
+- Validateur offline sans dépendance externe : compilation stricte du sous-ensemble de schéma, validation des types/contraintes/combinaisons et collecte d'erreurs avec chemins précis.
+- Tests dédiés : 17 ; suite complète rapportée sur la branche initiale : 639 passed, 1 skipped. La CI de la branche réconciliée fait foi avant fusion.
+- Aucun réseau, secret, déploiement ou activation LINK.

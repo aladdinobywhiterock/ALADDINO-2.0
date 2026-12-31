@@ -989,3 +989,12 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Livraison :** `src/aladdino/storage/staging_lease.py` : stockage SQLite, bail par livrable, jeton de fencing monotone, renouvellement, reprise après expiration, validation d’écriture, libération, purge et quotas (octets, fichiers, profondeur, TTL).
 - **Tests :** `tests/test_dev054_staging_lease.py` (17 tests). Suite complète rapportée sur la branche initiale : 639 passed, 1 skipped ; CI de la branche réconciliée à confirmer.
 - **Garde-fous :** local/offline uniquement ; aucun socket, TLS, secret, déploiement ni activation LINK.
+
+
+## PHASE-DEV-055 — Validateur de schéma déterministe (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation offline et sans dépendance externe.
+- **Objectif :** couvrir la roadmap PHASE 2 « Implémenter le validateur de schéma déterministe et validation stricte ».
+- **Livraison :** `src/aladdino/protocol/schema_validator.py` : compilation du sous-ensemble pris en charge, refus des mots-clés inconnus/définitions mal formées, validation des types JSON, required/properties/additionalProperties, enum/const, items, bornes, pattern, multipleOf et anyOf/oneOf/allOf ; collecte des erreurs avec chemins.
+- **Tests :** `tests/test_dev055_schema_validator.py` (17 tests). Suite complète rapportée sur la branche initiale : 639 passed, 1 skipped ; CI de la branche réconciliée à confirmer.
+- **Garde-fous :** bibliothèque standard uniquement ; aucun réseau, secret, déploiement ni activation LINK.
