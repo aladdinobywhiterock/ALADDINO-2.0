@@ -851,3 +851,10 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - **Qualification :** MAIN-AUDIT doit contrôler les résultats bruts/CSV et décider FACT_VERIFIED ou consigner les écarts. MAIN-LEAD n'a pas exécuté le runner localement.
 - **Gouvernance :** PHASE0-001 IN_PROGRESS ; Q-02 OPEN ; Phase 1 BLOCKED ; LINK OFFLINE/non activé. Aucun GO réseau, transport connecté, secret, certificat réel ou déploiement.
 - **Prochaine action unique :** revue indépendante MAIN-AUDIT du dossier `docs/00_BASELINE/PHASE0-001_MAIN_AUDIT_TRANSFER_2026-12-28.md`.
+
+
+## DEV-054 — Baux de staging (2026-12-30)
+
+- Implémentation offline : baux SQLite par livrable, jetons de fencing monotones, reprise après expiration et quotas configurables (octets, fichiers, profondeur, TTL).
+- Tests dédiés : 17 ; suite complète rapportée sur la branche initiale : 639 passed, 1 skipped. La CI de la branche réconciliée fait foi avant fusion.
+- Aucun transport connecté, secret, déploiement ou activation LINK.

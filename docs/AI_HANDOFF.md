@@ -1156,3 +1156,11 @@ Avant de céder la main, l'agent doit :
 - **Risques ou points d'attention :** ne crée pas de nouvelle délibération ; le flux d'écriture reste protégé par les contrôles d'authentification existants.
 - **Prochaine action recommandée :** vérifier les deux contrôles CI puis traiter les parcours locaux Board.
 
+
+
+### 2026-12-31 — PHASE-DEV-054 — DONE / PR réconciliée
+- **Agent / modèle :** MAIN-LEAD (GPT-6).
+- **Résumé :** baux de staging par livrable avec jeton de fencing monotone, reprise après expiration, libération contrôlée, purge et quotas configurables.
+- **Fichiers modifiés :** `src/aladdino/storage/staging_lease.py`, `tests/test_dev054_staging_lease.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation :** 17 tests ciblés et 639 passed / 1 skipped rapportés sur la branche initiale ; exécution CI sur la branche réconciliée en cours.
+- **Garde-fous :** stockage local uniquement ; aucune activation LINK, I/O réseau, secret ou déploiement.
