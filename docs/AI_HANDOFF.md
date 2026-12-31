@@ -1164,3 +1164,11 @@ Avant de céder la main, l'agent doit :
 - **Fichiers modifiés :** `src/aladdino/storage/staging_lease.py`, `tests/test_dev054_staging_lease.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
 - **Validation :** 17 tests ciblés et 639 passed / 1 skipped rapportés sur la branche initiale ; exécution CI sur la branche réconciliée en cours.
 - **Garde-fous :** stockage local uniquement ; aucune activation LINK, I/O réseau, secret ou déploiement.
+
+
+### 2026-12-31 — PHASE-DEV-055 — DONE / PR réconciliée (empilée après DEV-054)
+- **Agent / modèle :** MAIN-LEAD (GPT-6).
+- **Résumé :** validateur de schéma déterministe offline, sans dépendance externe, avec compilation stricte et diagnostics localisés.
+- **Fichiers modifiés :** `src/aladdino/protocol/schema_validator.py`, `tests/test_dev055_schema_validator.py`, `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation :** 17 tests ciblés et 639 passed / 1 skipped rapportés sur la branche initiale ; exécution CI sur la branche réconciliée en cours.
+- **Garde-fous :** aucun réseau, secret, déploiement ou activation LINK ; sous-ensemble de schéma explicitement limité.
