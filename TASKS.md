@@ -1024,10 +1024,10 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Tests :** tests/test_dev060_kill_switch_api.py couvre confirmation, validation, journal et persistance.
 - **Périmètre :** local uniquement ; aucun transport LINK, secret ou déploiement.
 
-### [ ] PHASE-DEV-061 — Console UI du kill switch
-- **Statut :** IN_PROGRESS — implémentation livrée sur branche dédiée ; CI requise.
+### [x] PHASE-DEV-061 — Console UI du kill switch
+- **Statut :** DONE — PR #75 fusionnée le 2026-12-31 ; CI complète : 693 passed, 1 skipped (local).
 - **Objectif :** rendre le kill switch utilisable depuis la console locale sans accès direct SQLite.
 - **Livraison :** écran dédié affichant les arrêts actifs et le journal ; formulaire d’activation/libération GLOBAL/ROLE/TASK ; confirmation explicite, motif obligatoire et transmission du token de nœud existant.
 - **Sécurité :** l’UI ne constitue pas une frontière d’autorisation ; les permissions HUMAIN et les validations restent imposées par l’API. Rendu des valeurs serveur via `textContent`.
-- **Tests :** `tests/test_dev061_kill_switch_console.py` vérifie les contrôles, routes, confirmation, validation de portée et rendu sans HTML interprété.
+- **Tests :** `tests/test_dev061_kill_switch_console.py` (3) + `tests/test_dev060_kill_switch_api.py` (3) verts ; suite complète 693 passed, 1 skipped.
 - **Périmètre :** interface locale uniquement ; aucun transport LINK, secret, accès réseau ou déploiement.

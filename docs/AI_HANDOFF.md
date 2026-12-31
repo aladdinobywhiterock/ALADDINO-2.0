@@ -1198,10 +1198,12 @@ Avant de céder la main, l'agent doit :
 - **Commit / PR :** branche ai/PHASE-DEV-060-kill-switch-api ; commit à créer.
 - **Prochaine action :** CI complète, revue de diff et correction des éventuels échecs.
 
-### 2026-12-31 — PHASE-DEV-061 — Console UI du kill switch — IN_PROGRESS
-- **Agent / modèle :** MAIN-LEAD (GPT-6).
-- **Résumé :** écran de supervision du kill switch avec liste des arrêts actifs, journal des transitions et formulaire de transition GLOBAL/ROLE/TASK.
-- **Sécurité :** confirmation explicite côté UI, motif borné, cible obligatoire pour ROLE/TASK, réutilisation de X-Node-Token ; l’API demeure l’autorité RBAC et impose HUMAIN. Les données serveur sont rendues par textContent.
-- **Fichiers modifiés :** src/aladdino/ui/static/index.html, src/aladdino/ui/static/app.js, src/aladdino/ui/static/styles.css, tests/test_dev061_kill_switch_console.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
-- **Validation :** CI requise sur le HEAD de la PR ; tests locaux non revendiqués.
-- **Commit / PR :** HEAD `9470d1338dae25a22b1707ebd934543b3598aca4` ; PR #75 ouverte vers main, non fusionnée.
+### 2026-12-31 — PHASE-DEV-061 — Console UI du kill switch — DONE
+- **Agent / modèle :** MAIN-LEAD (GPT-6), transmission confirmée ; suite complète exécutée localement sur main @ `85030e2`.
+- **Résumé :** DEV-060 et DEV-061 fusionnés via PR #75 (`4f5f652`). La console expose les arrêts actifs, le journal et le formulaire GLOBAL/ROLE/TASK avec confirmation et motif ; l'API reste l'autorité RBAC.
+- **Fichiers modifiés :** `TASKS.md`, `PROJECT_STATE.md`, `docs/AI_HANDOFF.md`.
+- **Validation exécutée :** suite complète `tests/` : 693 passed, 1 skipped en 85,01 s ; tests dev060/dev061 : 7 passed.
+- **Résultat / preuves :** tous les commits liés au kill switch sont sur main ; `PHASE-DEV-058`, `PHASE-DEV-059`, `PHASE-DEV-061` passés DONE dans `TASKS.md`.
+- **Commit / PR :** PR #75 fusionnée par le propriétaire (`4f5f652`) ; modifications de registre non commitées ici (`85030e2` est HEAD, une modification `TASKS.md` en attente).
+- **Risques ou points d'attention :** PHASE0-001 (runner/baseline) reste IN_PROGRESS en attente de PR ; MAIN-AUDIT reste DRAFT / NOT_SIGNED ; Phase 1 verrouillée ; DEV-062 à DEV-066 non définis — pas de périmètre inventé.
+- **Prochaine action recommandée :** propriétaire valide MAIN-AUDIT / débloque Phase 1, ou définit l'évolution atomique suivante (DEV-062+ ou résolution PHASE0-001).

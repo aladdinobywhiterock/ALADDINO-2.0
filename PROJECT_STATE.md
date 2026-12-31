@@ -893,10 +893,17 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Aucun réseau, transport LINK, secret ou déploiement.
 
 ## État courant — 2026-12-31 — DEV-061 console UI du kill switch
-- Branche : `ai/PHASE-DEV-061-kill-switch-console`, créée depuis main @ `8f3286a0106adb57bcf48bec4236506e87744874`.
+- Branche : `ai/PHASE-DEV-061-kill-switch-console`, créée depuis main @ `8f3286a0106adb57bcf48bec4236506e87744874` ; fusionnée dans main via PR #75 (`4f5f652`).
 - Livraison : écran Console Kill switch pour consulter les arrêts actifs et le journal, activer/libérer GLOBAL/ROLE/TASK, confirmer l’action et saisir un motif.
 - Authentification : réutilise le champ X-Node-Token existant ; l’autorisation HUMAIN reste vérifiée exclusivement côté API.
 - Sécurité UI : valeurs distantes insérées via `textContent`, validation cible/motif et confirmation avant POST.
 - Tests ajoutés : `tests/test_dev061_kill_switch_console.py` (3 tests statiques).
-- Validation : CI GitHub requise ; aucune exécution locale revendiquée.
-- Aucun merge, transport LINK, secret ou déploiement.
+- Validation : suite complète exécutée localement sur main @ `85030e2` : 693 passed, 1 skipped (85,01 s) ; CI GitHub observée SUCCESS sur la PR avant fusion par le propriétaire.
+- Aucun merge par l’agent, transport LINK, secret ou déploiement.
+
+## État vérifié — main après fusion DEV-060/DEV-061 (2026-12-31)
+- origin/main = `4f5f652` (fusion PR #75) ; main locale = `85030e2`, un commit au-dessus (runner PHASE0-001/baseline, en attente de PR).
+- Kill switch : composant `KillSwitch` (DEV-056), intégration orchestrateur (DEV-059), API locale (DEV-060), console UI (DEV-061) — tous fusionnés.
+- Suite complète locale : 693 passed, 1 skipped. Cible de tests dev060/dev061 : 7 passed.
+- Statuts registre : PHASE-DEV-058/059/061 désormais DONE ; PHASE-DEV-044 et PHASE0-001 restent IN_PROGRESS ; PHASE-DEV-062..066 non définis.
+- Prochaine action unique : définir avec le propriétaire le périmètre de la prochaine évolution atomique (DEV-062..066 ou résolution PHASE0-001/MAIN-AUDIT).
