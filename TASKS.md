@@ -970,3 +970,13 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
   - `tests/test_dev056_kill_switch.py` (15 tests).
 - **Validation locale :** modules ciblés 15 passed ; suite complète 637 passed, 1 skipped (81.57 s).
 - **Garde-fous :** aucune I/O réseau, aucun secret ; un blocage de portée ROLE/TASK ne masque pas les autres cibles ; GLOBAL prime sur tout.
+
+
+## PHASE-DEV-057 — Espace Board : sélection des délibérations (IN_PROGRESS)
+
+- **Objectif :** rendre le Board local utilisable sans saisir manuellement un identifiant de délibération.
+- **Livraison :** liste actualisable des délibérations enregistrées via `GET /api/deliberations`, affichage du sujet/ID/état/date, sélection qui renseigne le dossier et ouvre sa vue détaillée.
+- **Sécurité UI :** valeurs serveur insérées via `textContent`, jamais interprétées comme HTML ; aucune nouvelle permission ni action sensible.
+- **Tests ajoutés :** `tests/test_dev057_board_deliberation_picker.py`.
+- **Critère de clôture :** CI verte sur la PR et vérification de la navigation Board.
+- **Branche :** `ai/PHASE-DEV-057-board-workspace`.

@@ -1037,3 +1037,56 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
   else bind();
 })();
+
+/* DEV-057 — Sélection des délibérations existantes dans le Board. */
+(function () {
+  function node(id) { return document.getElementById(id); }
+  async function refreshDeliberations() {
+    var status = node("board-deliberations-status");
+    var list = node("board-deliberations-list");
+    if (!status || !list) return;
+    status.textContent = "Chargement des délibérations…";
+    list.replaceChildren();
+    try {
+      var response = await fetch("/api/deliberations", { headers: { "Accept": "application/json" } });
+      var payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+      var items = Array.isArray(payload.items) ? payload.items : [];
+      if (!items.length) {
+        status.textContent = "Aucune délibération enregistrée. Créez une première opinion ou chargez le jeu de démonstration.";
+        return;
+      }
+      status.textContent = items.length + " délibération(s) disponible(s).";
+      items.forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "board-deliberation-item";
+        var heading = document.createElement("strong");
+        heading.textContent = item.subject || item.deliberation_id;
+        var meta = document.createElement("span");
+        meta.textContent = item.deliberation_id + " · " + item.status + " · " + item.created_at;
+        button.append(heading, meta);
+        button.addEventListener("click", function () {
+          var field = node("board-delib-id");
+          if (field) field.value = item.deliberation_id;
+          var review = node("board-review-deliberation");
+          if (review) review.value = item.deliberation_id;
+          var open = node("board-refresh");
+          if (open) open.click();
+        });
+        list.appendChild(button);
+      });
+    } catch (error) {
+      status.textContent = "Impossible de charger les délibérations : " + error.message;
+    }
+  }
+  function bind() {
+    var refresh = node("board-deliberations-refresh");
+    if (refresh) refresh.addEventListener("click", refreshDeliberations);
+    var boardTab = document.querySelector('[data-screen="board"]');
+    if (boardTab) boardTab.addEventListener("click", refreshDeliberations);
+    refreshDeliberations();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();

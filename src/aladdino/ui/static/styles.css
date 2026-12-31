@@ -145,3 +145,14 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .board-review-table th,.board-review-table td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
 .board-review-limit{margin-top:12px;line-height:1.55}
 @media(min-width:1200px){.board-review-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* DEV-057 — workspace de sélection des délibérations. */
+.board-deliberations-panel{margin-bottom:16px}
+.board-deliberations-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+.board-deliberations-heading h3{margin:0 0 5px}
+.board-deliberations-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.board-deliberation-item{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--card2);text-align:left;min-width:0}
+.board-deliberation-item:hover,.board-deliberation-item:focus-visible{border-color:var(--accent);outline:none}
+.board-deliberation-item strong{font-size:13px;overflow-wrap:anywhere}
+.board-deliberation-item span{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:640px){.board-deliberations-heading{flex-direction:column}.board-deliberations-heading button{width:100%}}

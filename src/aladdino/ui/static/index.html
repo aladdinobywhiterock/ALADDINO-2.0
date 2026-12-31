@@ -243,6 +243,17 @@
     </section>
     <section id="screen-board" class="screen">
       <div class="pagehead"><h2>Board — Déliberations</h2></div>
+      <section class="card board-deliberations-panel" aria-labelledby="board-deliberations-title">
+        <div class="board-deliberations-heading">
+          <div><h3 id="board-deliberations-title">Délibérations enregistrées</h3>
+            <p class="notice">Sélectionnez un dossier existant pour consulter ses opinions, son état et sa synthèse.</p>
+          </div>
+          <button class="btn secondary small" id="board-deliberations-refresh" type="button">Actualiser</button>
+        </div>
+        <div id="board-deliberations-status" class="notice" role="status" aria-live="polite">Chargement des délibérations…</div>
+        <div id="board-deliberations-list" class="board-deliberations-list"></div>
+      </section>
+      <div class="pagehead"><h2>Board — Déliberations</h2></div>
       <div class="card" style="margin-bottom:16px">
         <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <input id="board-delib-id" placeholder="deliberation_id" style="min-width:200px"/>
