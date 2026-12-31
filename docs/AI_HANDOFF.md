@@ -1204,4 +1204,4 @@ Avant de céder la main, l'agent doit :
 - **Sécurité :** confirmation explicite côté UI, motif borné, cible obligatoire pour ROLE/TASK, réutilisation de X-Node-Token ; l’API demeure l’autorité RBAC et impose HUMAIN. Les données serveur sont rendues par textContent.
 - **Fichiers modifiés :** src/aladdino/ui/static/index.html, src/aladdino/ui/static/app.js, src/aladdino/ui/static/styles.css, tests/test_dev061_kill_switch_console.py, TASKS.md, PROJECT_STATE.md, docs/AI_HANDOFF.md.
 - **Validation :** CI requise sur le HEAD de la PR ; tests locaux non revendiqués.
-- **Commit / PR :** branche ai/PHASE-DEV-061-kill-switch-console ; commit à créer.
+- **Commit / PR :** HEAD `9470d1338dae25a22b1707ebd934543b3598aca4` ; PR #75 ouverte vers main, non fusionnée.
