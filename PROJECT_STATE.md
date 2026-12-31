@@ -873,3 +873,11 @@ PHASE0-001 reste `IN_PROGRESS` : inventaire des autres nœuds, permissions/zones
 - Refus des mots-clés inconnus, enums vides et valeurs numériques non finies.
 - Tests de non-régression ajoutés ; validation CI attendue sur la PR.
 - Aucun transport, réseau, secret ou déploiement.
+
+
+## PHASE-DEV-059 — Intégration du kill switch (2026-12-31)
+
+- Kill switch câblé au point d'entrée OrchestratorEngine.execute_task.
+- GLOBAL/TASK bloquent avant réservation ; ROLE bloque la cible préférée/affectée et retire les rôles arrêtés du routage automatique.
+- Chaque refus est audité ; les états sont conservés dans la base SQLite de l'orchestrateur.
+- Validation CI attendue sur la PR ; aucune exécution locale revendiquée.

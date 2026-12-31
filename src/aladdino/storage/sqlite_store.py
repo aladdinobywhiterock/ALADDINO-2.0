@@ -201,6 +201,7 @@ class SqliteStore:
         role: AgentRole | None,
         producer_agent_id: str | None,
         required_capabilities: tuple[str, ...],
+        excluded_roles: tuple[AgentRole, ...] = (),
     ) -> AgentRecord | None:
         """Atomically select and reserve the best available agent for a task.
 
@@ -218,6 +219,8 @@ class SqliteStore:
         filtered = []
         for a in candidates:
             if role is not None and a.role != role:
+                continue
+            if a.role in excluded_roles:
                 continue
             if producer_agent_id and a.agent_id == producer_agent_id:
                 continue
