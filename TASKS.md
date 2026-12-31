@@ -980,3 +980,12 @@ Cette section fait foi en cas de contradiction avec les notes opérationnelles h
 - **Tests ajoutés :** `tests/test_dev057_board_deliberation_picker.py`.
 - **Critère de clôture :** CI verte sur la PR et vérification de la navigation Board.
 - **Branche :** `ai/PHASE-DEV-057-board-workspace`.
+
+
+## PHASE-DEV-054 — Baux d’écriture et quotas de staging (DONE, 2026-12-30)
+
+- **Statut :** DONE — implémentation offline sur branche dédiée.
+- **Objectif :** isoler les livrables de staging et bloquer les écritures concurrentes sans bail valide, avec quotas configurables.
+- **Livraison :** `src/aladdino/storage/staging_lease.py` : stockage SQLite, bail par livrable, jeton de fencing monotone, renouvellement, reprise après expiration, validation d’écriture, libération, purge et quotas (octets, fichiers, profondeur, TTL).
+- **Tests :** `tests/test_dev054_staging_lease.py` (17 tests). Suite complète rapportée sur la branche initiale : 639 passed, 1 skipped ; CI de la branche réconciliée à confirmer.
+- **Garde-fous :** local/offline uniquement ; aucun socket, TLS, secret, déploiement ni activation LINK.
